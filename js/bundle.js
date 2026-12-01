@@ -5,6 +5,20 @@
       __defProp(target, name, { get: all[name], enumerable: true });
   };
 
+  // js/evolution.js
+  var EVOLUTIONS = [
+    { id: "frog", level: 1, name: "\u1EBEch Linh", description: "\u1EBEch nh\u1ECF th\u1EE9c t\u1EC9nh linh l\u1EF1c, chi\u1EBFn \u0111\u1EA5u b\u1EB1ng \u0111\xF4i tay." },
+    { id: "warrior", level: 10, name: "\u1EBEch Chi\u1EBFn Binh", description: "\u0110\u1EE9ng th\u1EB3ng, kho\xE1c v\xF5 ph\u1EE5c v\xE0 tung li\xEAn ho\xE0n quy\u1EC1n." },
+    { id: "hybrid", level: 30, name: "B\xE1n Nh\xE2n C\xF3 S\u1EEBng", description: "Gi\u1EEF l\xE0n da \u1EBFch, m\u1ECDc s\u1EEBng v\xE0 l\xE0m ch\u1EE7 ma ph\xE1p." },
+    { id: "horned", level: 60, name: "Ng\u01B0\u1EDDi C\xF3 S\u1EEBng", description: "H\xECnh th\xE1i tr\u01B0\u1EDFng th\xE0nh: v\xF5 thu\u1EADt k\u1EBFt h\u1EE3p linh l\u1EF1c." }
+  ];
+  function getEvolution(level3 = 1) {
+    return [...EVOLUTIONS].reverse().find((e) => level3 >= e.level) || EVOLUTIONS[0];
+  }
+  function nextEvolution(level3 = 1) {
+    return EVOLUTIONS.find((e) => e.level > level3) || null;
+  }
+
   // js/data/items.js
   var ACADEMIES = {
     hoa: {
@@ -114,9 +128,9 @@
     { id: "rong_xanh", name: "R\u1ED3ng Thi\xEAng \u0110\u1EA1i Vi\u1EC7t", domain: "Th\u1EA7n Tho\u1EA1i", speedBonus: 1.25, costGold: 13e4, desc: "[Th\u1EA7n Tho\u1EA1i] +125% T\u1ED1c \u0110\u1ED9 & h\xE0o quang r\u1ED3ng thi\xEAng r\u1EF1c s\xE1ng." }
   ];
   var EQUIP_SLOTS = [
-    { id: "staff", name: "Tr\u01B0\u1EE3ng Ph\xE9p", stat: "atk", base: 18 },
+    { id: "staff", name: "H\u1ED9 Th\u1EE7 Linh Quy\u1EC1n", stat: "atk", base: 18 },
     { id: "robe", name: "\xC1o Cho\xE0ng", stat: "def", base: 12 },
-    { id: "hat", name: "M\u0169 Ph\xF9 Th\u1EE7y", stat: "maxHp", base: 140 },
+    { id: "hat", name: "B\u0103ng V\xF5 S\u0129", stat: "maxHp", base: 140 },
     { id: "ring", name: "Nh\u1EABn C\u1ED5 Ng\u1EEF", stat: "maxMp", base: 90 }
   ];
   var DRAGON_JEWELS = [
@@ -143,6 +157,78 @@
     { id: "stone_pack", name: "T\xFAi 10 \u0110\xE1 Linh Th\u1EA1ch Cao C\u1EA5p", currency: "diamond", basePrice: 8, type: "stone", amount: 10, desc: "\u0110\u1EADp Ph\xE1p Kh\xED m\u1ED1c +9 tr\u1EDF l\xEAn." },
     { id: "jewel_chest", name: "M\u1EA3nh Ng\u1ECDc Linh C\u1ED5 Ng\u1EEF", currency: "diamond", basePrice: 25, type: "jewel", amount: 1, desc: "Nh\u1EADn ngay 1 vi\xEAn Ng\u1ECDc Linh Vi\u1EC7t c\xF2n thi\u1EBFu." }
   ];
+
+  // js/data/provinceVisuals.js
+  var PROVINCE_VISUALS = {
+    hanoi: ["H\xE0 N\u1ED9i", "city", "Th\xE1p R\xF9a \xB7 H\u1ED3 Ho\xE0n Ki\u1EBFm", 21.03, 105.85],
+    haiphong: ["H\u1EA3i Ph\xF2ng", "coast", "H\u1EA3i c\u1EA3ng \xB7 \u0110\u1EA3o C\xE1t B\xE0", 20.86, 106.68],
+    bacninh: ["B\u1EAFc Ninh", "temple", "Ch\xF9a D\xE2u \xB7 Mi\u1EC1n Quan H\u1ECD", 21.18, 106.07],
+    hungyen: ["H\u01B0ng Y\xEAn", "village", "Ph\u1ED1 Hi\u1EBFn \xB7 \u0110\u1ED3ng l\xFAa", 20.65, 106.06],
+    quangninh: ["Qu\u1EA3ng Ninh", "bay", "V\u1ECBnh H\u1EA1 Long \xB7 N\xFAi \u0111\xE1 v\xF4i", 20.95, 107.08],
+    ninhbinh: ["Ninh B\xECnh", "karst", "Tr\xE0ng An \xB7 Tam C\u1ED1c", 20.25, 105.97],
+    phutho: ["Ph\xFA Th\u1ECD", "temple", "\u0110\u1EC1n H\xF9ng \xB7 \u0110\u1ED3i c\u1ECD", 21.32, 105.4],
+    thainguyen: ["Th\xE1i Nguy\xEAn", "hills", "\u0110\u1ED3i ch\xE8 \xB7 H\u1ED3 Ba B\u1EC3", 21.59, 105.85],
+    tuyenquang: ["Tuy\xEAn Quang", "karst", "\u0110\u1ED3ng V\u0103n \xB7 C\u1ED5ng Tr\u1EDDi", 22.15, 105.22],
+    langson: ["L\u1EA1ng S\u01A1n", "gate", "\u1EA2i Chi L\u0103ng \xB7 Th\xE0nh c\u1ED5", 21.85, 106.76],
+    caobang: ["Cao B\u1EB1ng", "waterfall", "Th\xE1c B\u1EA3n Gi\u1ED1c", 22.67, 106.26],
+    laocai: ["L\xE0o Cai", "terraces", "Sa Pa \xB7 Ru\u1ED9ng b\u1EADc thang", 22.34, 104],
+    sonla: ["S\u01A1n La", "hills", "M\u1ED9c Ch\xE2u \xB7 \u0110\u1ED3i ch\xE8", 21.32, 103.91],
+    dienbien: ["\u0110i\u1EC7n Bi\xEAn", "terraces", "Thung l\u0169ng M\u01B0\u1EDDng Thanh", 21.38, 103.02],
+    laichau: ["Lai Ch\xE2u", "mountain", "\u0110\u1EC9nh Putaleng \xB7 M\xE2y n\xFAi", 22.39, 103.47],
+    thanhhoa: ["Thanh H\xF3a", "gate", "Th\xE0nh Nh\xE0 H\u1ED3", 19.81, 105.78],
+    nghean: ["Ngh\u1EC7 An", "village", "L\xE0ng Sen \xB7 D\xF2ng Lam", 18.68, 105.68],
+    hatinh: ["H\xE0 T\u0129nh", "mountain", "N\xFAi H\u1ED3ng \xB7 S\xF4ng La", 18.34, 105.9],
+    quangtri: ["Qu\u1EA3ng Tr\u1ECB", "cave", "Phong Nha \xB7 S\xF4ng B\u1EBFn H\u1EA3i", 16.75, 107.18],
+    hue: ["Hu\u1EBF", "citadel", "\u0110\u1EA1i N\u1ED9i \xB7 S\xF4ng H\u01B0\u01A1ng", 16.46, 107.59],
+    danang: ["\u0110\xE0 N\u1EB5ng", "bridge", "C\u1EA7u R\u1ED3ng \xB7 Ph\u1ED1 c\u1ED5 H\u1ED9i An", 16.05, 108.2],
+    quangngai: ["Qu\u1EA3ng Ng\xE3i", "coast", "\u0110\u1EA3o L\xFD S\u01A1n \xB7 N\xFAi Ng\u1ECDc Linh", 15.12, 108.8],
+    gialai: ["Gia Lai", "volcanic", "Ch\u01B0 \u0110\u0103ng Ya \xB7 Th\xE1p Ch\u0103m", 13.98, 108],
+    daklak: ["\u0110\u1EAFk L\u1EAFk", "waterfall", "Th\xE1c Dray Nur \xB7 Nh\xE0 d\xE0i", 12.67, 108.04],
+    khanhhoa: ["Kh\xE1nh H\xF2a", "cham", "Th\xE1p B\xE0 \xB7 Bi\u1EC3n Nha Trang", 12.24, 109.19],
+    lamdong: ["L\xE2m \u0110\u1ED3ng", "pine", "\u0110\xE0 L\u1EA1t \xB7 R\u1EEBng th\xF4ng", 11.94, 108.44],
+    dongnai: ["\u0110\u1ED3ng Nai", "forest", "R\u1EEBng C\xE1t Ti\xEAn \xB7 S\xF4ng \u0110\u1ED3ng Nai", 10.95, 106.82],
+    tayninh: ["T\xE2y Ninh", "mountain", "N\xFAi B\xE0 \u0110en \xB7 Th\xE1nh th\u1EA5t", 11.31, 106.1],
+    hcm: ["Th\xE0nh ph\u1ED1 H\u1ED3 Ch\xED Minh", "city", "B\u1EBFn Nh\xE0 R\u1ED3ng \xB7 \u0110\xF4 th\u1ECB", 10.78, 106.7],
+    dongthap: ["\u0110\u1ED3ng Th\xE1p", "lotus", "Tr\xE0m Chim \xB7 \u0110\u1ED3ng sen", 10.46, 105.63],
+    vinhlong: ["V\u0129nh Long", "coconut", "C\xF9 lao \xB7 V\u01B0\u1EDDn d\u1EEBa", 10.25, 105.97],
+    cantho: ["C\u1EA7n Th\u01A1", "market", "Ch\u1EE3 n\u1ED5i C\xE1i R\u0103ng", 10.03, 105.78],
+    angiang: ["An Giang", "island", "Th\u1EA5t S\u01A1n \xB7 Ph\xFA Qu\u1ED1c", 10.39, 105.44],
+    camau: ["C\xE0 Mau", "mangrove", "\u0110\u1EA5t M\u0169i \xB7 R\u1EEBng U Minh", 9.18, 105.15]
+  };
+  var PALETTES = {
+    coast: ["#163b61", "#28759b", "#a0d7d9"],
+    bay: ["#123545", "#387886", "#8dc5b8"],
+    karst: ["#213c4a", "#4d737a", "#a6c4ad"],
+    city: ["#19213d", "#343954", "#7d6e69"],
+    village: ["#233d3a", "#52795b", "#c9c27a"],
+    temple: ["#29243d", "#5a4d65", "#b48a76"],
+    hills: ["#173b3d", "#407663", "#a6c79a"],
+    gate: ["#25313c", "#58696b", "#bcad8e"],
+    waterfall: ["#153a4d", "#427e86", "#9ed4ce"],
+    terraces: ["#234747", "#5d8c73", "#ccce88"],
+    mountain: ["#293f58", "#667f91", "#b5c9c8"],
+    cave: ["#121c30", "#263a50", "#5e938a"],
+    citadel: ["#362b44", "#765d73", "#d19d8a"],
+    bridge: ["#223855", "#4f7994", "#e4b28a"],
+    volcanic: ["#332539", "#794b4c", "#cd9b69"],
+    cham: ["#342b43", "#996d62", "#e7c493"],
+    pine: ["#183843", "#456d70", "#a2bbac"],
+    forest: ["#153b34", "#32614e", "#88b68d"],
+    lotus: ["#283d49", "#5e8b7a", "#b7b99b"],
+    coconut: ["#214440", "#4a8d7e", "#c2d1a2"],
+    market: ["#1d3f4c", "#4e818c", "#d7ba8c"],
+    island: ["#143951", "#388b9a", "#acdcca"],
+    mangrove: ["#182f35", "#3c6c5d", "#a1ad8b"]
+  };
+  function provinceVisual(id) {
+    const [name, biome, landmark, lat, lon] = PROVINCE_VISUALS[id] || PROVINCE_VISUALS.hanoi;
+    const sky = PALETTES[biome];
+    return { name, biome, landmark, lat, lon, sky, ground: [sky[0], sky[1], sky[2], sky[0]] };
+  }
+  function destinationPoint(id) {
+    const v = provinceVisual(id);
+    return { x: 12 + (v.lon - 102) * 10, y: 6 + (23.5 - v.lat) * 5.9 };
+  }
 
   // js/data/provinces.js
   var REGIONS = [
@@ -569,6 +655,13 @@
       boss: { name: "Ma V\u01B0\u01A1ng H\u1EAFc \xC1m Th\xF4n Thi\xEAn", fx: "flying-skull", hp: 35e5, atk: 10500, exp: 3e6, gold: 75e4 }
     }
   ];
+  for (const province of PROVINCES) {
+    const visual = provinceVisual(province.id);
+    province.previousName = province.name;
+    province.name = visual.name;
+    province.landmark = visual.landmark;
+    Object.assign(province, destinationPoint(province.id));
+  }
   function getProvince(id) {
     return PROVINCES.find((p) => p.id === id) || PROVINCES[0];
   }
@@ -788,6 +881,7 @@
     return { ok: true, msg: `\u0110\xE3 t\u0103ng +${addAmt} ${key} (${state2.stats[key]}/${STAT_CAP}).` };
   }
   function grantExp(state2, amount) {
+    const oldForm = getEvolution(state2.level);
     state2.exp += Math.max(0, Math.floor(amount));
     let leveled = 0;
     while (state2.level < 120) {
@@ -806,6 +900,8 @@
       recalcVitality(state2, true);
       addLog(state2, `Th\u0103ng c\u1EA5p Lv.${state2.level}! Nh\u1EADn +${leveled * 5} \u0111i\u1EC3m Ti\u1EC1m N\u0103ng (Cap ${STAT_CAP}).`);
     }
+    const newForm = getEvolution(state2.level);
+    if (newForm.id !== oldForm.id) addLog(state2, `\u2728 TI\u1EBEN H\xD3A: ${oldForm.name} \u2192 ${newForm.name}!`);
     return leveled;
   }
   function getWaypointStatus(state2, province) {
@@ -6370,7 +6466,7 @@
 
   // js/combat.js
   var SKILLS = [
-    { id: "basic", key: "J", alt: "Space", name: "Li\xEAn Ho\xE0n Tr\u01B0\u1EE3ng Ph\xE1p", mp: 0, cd: 0.32, desc: "3 nh\u1ECBp \u0111\xE1nh \xE1p s\xE1t, h\u1ED3i +5 MP \u0111\xF2n th\u1EE9 3." },
+    { id: "basic", key: "J", alt: "Space", name: "Li\xEAn Ho\xE0n Quy\u1EC1n", mp: 0, cd: 0.32, desc: "3 nh\u1ECBp \u0111\xE1nh \xE1p s\xE1t, h\u1ED3i +5 MP \u0111\xF2n th\u1EE9 3." },
     { id: "fireball", key: "Z", alt: "1", name: "C\u1EA7u L\u1EEDa Ph\u01B0\u1EE3ng Ho\xE0ng", mp: 14, cd: 1.3, desc: "Ph\xF3ng c\u1EA7u l\u1EEDa PixelFX n\u1ED5 lan khi ch\u1EA1m m\u1EE5c ti\xEAu." },
     { id: "icelance", key: "X", alt: "2", name: "B\u0103ng Ti\u1EC5n H\xE0n B\u0103ng", mp: 18, cd: 2, desc: "B\u1EAFn 3 m\u0169i b\u0103ng xuy\xEAn m\u1EE5c ti\xEAu & l\xE0m ch\u1EADm 40% trong 3s." },
     { id: "lightning", key: "K", alt: "3", name: "Thi\xEAn L\xF4i Gi\xE1ng Th\u1EBF", mp: 28, cd: 3.5, desc: "S\xE9t gi\u1EADt lan t\u1ED1i \u0111a 4 qu\xE1i v\u1EADt xung quanh." },
@@ -6714,6 +6810,119 @@
       }
     }
   };
+
+  // js/provinceScenery.js
+  var box = (c, x, y, w, h, col) => {
+    c.fillStyle = col;
+    c.fillRect(Math.round(x), Math.round(y), w, h);
+  };
+  function poly(c, pts, col) {
+    c.fillStyle = col;
+    c.beginPath();
+    pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y));
+    c.closePath();
+    c.fill();
+  }
+  function roof(c, x, y, w, col) {
+    poly(c, [[x - 4, y], [x + w / 2, y - 12], [x + w + 4, y]], col);
+    box(c, x - 5, y, w + 10, 3, "#d4ac78");
+  }
+  function drawProvinceScenery(c, province, ox, t, baseY) {
+    const v = provinceVisual(province.id), kind = v.biome, x = 390 - ox * 0.28, y = baseY - 16;
+    c.save();
+    c.translate(x, y);
+    const water = ["city", "bay", "karst", "coast", "market", "island", "coconut", "lotus", "mangrove", "bridge", "citadel", "waterfall"].includes(kind);
+    if (water) {
+      box(c, -650, -18, 1600, 38, "#3d778c");
+      for (let i = -80; i < 100; i++) box(c, i * 11 + Math.sin(t + i) * 2, -8 + i % 4 * 7, 7, 1, "#8ab6bb88");
+    }
+    const mountain = ["karst", "bay", "mountain", "pine", "terraces", "hills", "volcanic", "island", "waterfall", "forest", "mangrove", "cave"].includes(kind);
+    if (mountain) {
+      for (let i = -3; i < 4; i++) {
+        const px = i * 94, h = kind === "bay" || kind === "karst" ? 80 + i % 3 * 15 : 45 + Math.abs(Math.sin(i * 7)) * 72;
+        poly(c, [[px - 52, 0], [px - 30, -h * 0.6], [px - 11, -h], [px + 8, -h + 5], [px + 30, -h * 0.5], [px + 52, 0]], i % 2 ? "#395968" : "#4f7375");
+        if (kind === "terraces" || kind === "hills") for (let j = 0; j < 5; j++) box(c, px - 32 + j * 3, -j * 12, 64 - j * 7, 3, j % 2 ? "#b6ba7d" : "#6c996c");
+        if (kind === "volcanic") poly(c, [[px - 12, -h], [px + 9, -h + 5], [px + 17, -h + 17], [px, -h + 12]], "#dc9569");
+      }
+    }
+    if (["temple", "citadel", "gate", "cham", "city", "village"].includes(kind)) {
+      const red2 = kind === "citadel" ? "#aa665d" : "#7a6a55";
+      if (kind === "cham") {
+        for (let i = 0; i < 4; i++) box(c, -25 + i * 4, -15 - i * 15, 50 - i * 8, 16, "#aa795e");
+        roof(c, -12, -74, 24, "#634948");
+      } else if (kind === "city") {
+        if (province.id === "hanoi") {
+          box(c, -20, -38, 40, 38, "#d6c49a");
+          for (let i = 0; i < 3; i++) {
+            box(c, -13 + i * 11, -23, 6, 20, "#3d5260");
+          }
+          roof(c, -22, -39, 44, "#57586a");
+          box(c, -14, -55, 28, 13, "#c3b497");
+          roof(c, -16, -56, 32, "#5a6270");
+          box(c, -5, -72, 10, 12, "#d2bd94");
+          roof(c, -7, -73, 14, "#5a6270");
+        } else {
+          for (let i = 0; i < 5; i++) {
+            const h = 35 + i % 3 * 20;
+            box(c, -65 + i * 29, -h, 23, h, "#7a8391");
+            for (let j = 0; j < h / 9; j++) for (let k = 0; k < 2; k++) box(c, -61 + i * 29 + k * 9, -h + 5 + j * 9, 3, 4, "#e6c88f");
+          }
+          box(c, 35, -112, 13, 112, "#a9a591");
+          box(c, 30, -92, 24, 6, "#d5c9a5");
+        }
+      } else {
+        const w = kind === "citadel" ? 130 : kind === "gate" ? 86 : 68;
+        box(c, -w / 2, -39, w, 39, "#b5a17d");
+        box(c, -w / 2 - 8, -16, w + 16, 16, "#857c6a");
+        for (let i = -1; i <= 1; i++) {
+          box(c, i * 23 - 6, -28, 12, 28, "#39434d");
+          box(c, i * 23 - 7, -31, 14, 4, "#5a5360");
+        }
+        roof(c, -w / 2 - 3, -40, w + 6, red2);
+        box(c, -20, -59, 40, 17, "#b8a177");
+        roof(c, -26, -60, 52, red2);
+      }
+    }
+    if (kind === "bridge") {
+      for (let i = 0; i < 11; i++) {
+        box(c, -100 + i * 20, -25 - Math.sin(i / 10 * Math.PI) * 22, 16, 5, "#d3b577");
+        box(c, -100 + i * 20, -20, 2, 20, "#bba26c");
+      }
+      box(c, -110, -20, 230, 5, "#a9825f");
+    }
+    if (kind === "waterfall") {
+      box(c, -16, -91, 33, 94, "#68b8d1");
+      for (let i = 0; i < 7; i++) box(c, -14 + i * 5, -88 + (t * 35 + i * 11) % 60, 2, 26, "#caf7f1");
+      for (let i = 0; i < 9; i++) box(c, -26 + i * 6, -3 + Math.sin(t * 8 + i) * 3, 5, 3, "#c0ece6");
+    }
+    if (kind === "cave") {
+      poly(c, [[-66, 0], [-55, -60], [-12, -95], [43, -74], [70, 0]], "#3e5262");
+      poly(c, [[-32, 0], [-26, -42], [0, -61], [26, -40], [36, 0]], "#111f32");
+      for (let i = 0; i < 5; i++) box(c, -20 + i * 10, -39 + Math.abs(i - 2) * 5, 3, 13, "#7bc4ba");
+    }
+    if (["forest", "pine", "coconut", "mangrove", "village", "lotus", "market"].includes(kind)) {
+      for (let i = -3; i <= 3; i++) {
+        const px = i * 65, h = 48 + i % 2 * 10;
+        box(c, px, -h, 4, h, "#7f8064");
+        if (kind === "coconut" || kind === "market") {
+          for (let s = -1; s <= 1; s++) poly(c, [[px, -h], [px + s * 31, -h - 9], [px + s * 39, -h + 6], [px, -h + 3]], "#62a28b");
+        } else if (kind !== "lotus") for (let j = 0; j < 3; j++) poly(c, [[px - 18 - j * 4, -h + 18 + j * 13], [px + 1, -h - 12 + j * 13], [px + 22 + j * 4, -h + 18 + j * 13]], "#568879");
+      }
+    }
+    if (["market", "coast", "island", "coconut", "lotus"].includes(kind)) {
+      for (let i = -1; i < 3; i++) {
+        const px = i * 80;
+        poly(c, [[px - 22, -4], [px + 28, -4], [px + 15, 5], [px - 12, 5]], "#b18c64");
+        box(c, px, -42, 2, 38, "#b8b095");
+        if (kind !== "lotus") poly(c, [[px + 3, -40], [px + 3, -9], [px + 24, -9]], "#ded0a0");
+        else {
+          box(c, px - 12, -9, 25, 2, "#7ca98a");
+          box(c, px - 3, -15, 6, 6, "#dd9fb4");
+        }
+      }
+    }
+    c.restore();
+  }
 
   // pixelfx/fx/critters/slime.js
   var slime_exports = {};
@@ -8762,10 +8971,10 @@
       const type = enemy.isBoss && enemy.name.includes("C\xF3c") ? "frog" : enemy.fx;
       let sprite = this.textures.get(enemy);
       if (!sprite || sprite.type !== type) {
-        const canvas = document.createElement("canvas");
-        canvas.width = WIDTH;
-        canvas.height = HEIGHT;
-        const textureCtx = canvas.getContext("2d");
+        const canvas2 = document.createElement("canvas");
+        canvas2.width = WIDTH;
+        canvas2.height = HEIGHT;
+        const textureCtx = canvas2.getContext("2d");
         const offset = ["bat", "butterfly"].includes(type) ? -17 : type === "jellyfish" ? -28 : 0;
         const options = {
           x: ANCHOR_X,
@@ -8778,7 +8987,7 @@
         if (enemy.isBoss && type === "slime") options.palette = ["#2b100d", "#623017", "#9c5319", "#d68b28", "#efb84d", "#ffe298", "#fff7d9"];
         sprite = {
           type,
-          canvas,
+          canvas: canvas2,
           ctx: textureCtx,
           frame: createFrame(WIDTH, HEIGHT),
           image: textureCtx.createImageData(WIDTH, HEIGHT),
@@ -8816,7 +9025,7 @@
         ctx.stroke();
       }
       ctx.scale(enemy.flip ? -1 : 1, 1);
-      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingEnabled = false;
       ctx.imageSmoothingQuality = "high";
       if (enemy.hitFlash > 0) ctx.filter = "brightness(1.8)";
       ctx.drawImage(sprite.canvas, -ANCHOR_X * scale2, -ANCHOR_Y * scale2, WIDTH * scale2, HEIGHT * scale2);
@@ -8857,7 +9066,7 @@
     c.restore();
   }
   function drawForest(c, ox, t, region, groundY) {
-    const warm = region.id === 4, col = warm ? "#ffb670" : "#8ee8d4";
+    const warm = region.biome === "volcanic", col = warm ? "#ffb670" : "#8ee8d4";
     for (let i = -1; i < 12; i++) {
       const x = i * 82 - ox * 0.32 % 82, h = 36 + (Math.sin(i * 7.2) + 1) * 24;
       c.fillStyle = "#183b4c";
@@ -8883,7 +9092,7 @@
     c.globalAlpha = 1;
   }
   function drawTerrain(c, ox, y, region, t) {
-    const lava = region.id === 4;
+    const lava = region.biome === "volcanic";
     const colors = lava ? ["#77574d", "#4c3c43", "#ffad67"] : ["#758e9d", "#3a5266", "#a8dbc1"];
     c.fillStyle = colors[1];
     c.fillRect(ox - 4, y, 648, 60);
@@ -8920,7 +9129,7 @@
     }
   }
   function drawRuinPlatform(c, p, region) {
-    const { x, y, w } = p, lava = region.id === 4;
+    const { x, y, w } = p, lava = region.biome === "volcanic";
     c.save();
     shape(c, [[x, y], [x + w, y], [x + w - 3, y + 12], [x + w - 17, y + 22], [x + 19, y + 20], [x + 3, y + 11]], "#4c6275");
     for (let i = 0; i < w - 8; i += 24) {
@@ -9271,567 +9480,227 @@
     for (let i = -3; i <= 3; i++) p.glow(i * 7, -1, 16, C[5], 0.12 * pulse);
   }
 
-  // js/animeCharacter2d.js
-  var INK3 = "#161224";
-  var SKIN = "#ffe3cb";
-  var SKIN_SHADE = "#f0b995";
-  var BLUSH = "rgba(255, 130, 155, 0.55)";
-  function roundRectPath(ctx, x, y, w, h, r) {
-    ctx.beginPath();
-    ctx.roundRect(x, y, w, h, r);
+  // js/pixelCharacter.js
+  var canvas = typeof document !== "undefined" ? document.createElement("canvas") : null;
+  if (canvas) {
+    canvas.width = 80;
+    canvas.height = 88;
   }
-  function drawAnimeMage2D(ctx, x, y, opts = {}) {
-    const {
-      academy = "hoa",
-      hat = "witch",
-      animState = "idle",
-      animTime = 0,
-      flip = false,
-      isDisciple = false,
-      alpha = 1,
-      upgradeLv = 0,
-      awakened = false,
-      combo = 0
-    } = opts;
-    const acad = ACADEMIES[academy] || ACADEMIES.hoa;
-    const robeMain = isDisciple ? "#2eb872" : acad.palette.robe[1];
-    const robeLight = isDisciple ? "#6be8a5" : acad.palette.robe[0];
-    const robeDark = isDisciple ? "#156e42" : acad.palette.robe[2];
-    const trimCol = isDisciple ? "#fde047" : acad.palette.trim[1];
-    const hairMain = isDisciple ? "#4a2c22" : academy === "loi" ? "#4b4573" : academy === "thuy" ? "#263b6b" : "#222536";
-    const hairHi = isDisciple ? "#784938" : academy === "loi" ? "#7e76b8" : academy === "thuy" ? "#476ab5" : "#444b69";
-    const eyeCol = isDisciple ? "#10b981" : acad.palette.crystal[2];
-    const gemCol = isDisciple ? "#6ee7b7" : acad.palette.crystal[1];
-    const dir = flip ? -1 : 1;
-    const isWalk = animState === "walk";
-    const isJump = animState === "jump";
-    const isFly = animState === "fly";
-    const isAtk = animState === "attack";
-    const isCast = animState === "cast";
-    const isDash = animState === "dash";
-    const walkPh = animTime * 11;
-    const stride = isWalk ? Math.sin(walkPh) : 0;
-    const bob2 = isWalk ? Math.abs(Math.cos(walkPh)) * 1.8 : isFly ? Math.sin(animTime * 5) * 2.2 : Math.sin(animTime * 3) * 0.8;
-    const lean = isWalk ? 0.08 : isFly ? 0.18 : isDash ? 0.32 : isAtk ? 0.14 : 0;
-    ctx.save();
-    ctx.globalAlpha = alpha;
-    ctx.translate(x, y);
-    ctx.scale(dir, 1);
-    if (upgradeLv >= 6 || awakened) {
-      const auraCol = awakened ? "#fde047" : upgradeLv >= 12 ? "#facc15" : upgradeLv >= 9 ? "#c084fc" : "#38bdf8";
-      if (upgradeLv >= 15 || awakened) {
-        const flap = Math.sin(animTime * 6) * 3;
-        ctx.save();
-        ctx.globalAlpha *= 0.85;
-        ctx.fillStyle = auraCol;
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = 0.8;
-        for (const side of [-1, 1]) {
-          ctx.beginPath();
-          ctx.moveTo(-2, -26 - bob2);
-          ctx.quadraticCurveTo(side * 16, -42 - bob2 + flap, side * 22, -28 - bob2 + flap);
-          ctx.quadraticCurveTo(side * 12, -22 - bob2, -2, -20 - bob2);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
+  function rect(c, x, y, w, h, col) {
+    c.fillStyle = col;
+    c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+  }
+  function oval2(c, x, y, rx, ry, col) {
+    c.fillStyle = col;
+    for (let yy = -ry; yy <= ry; yy++) {
+      const w = Math.floor(rx * Math.sqrt(Math.max(0, 1 - yy * yy / (ry * ry))));
+      c.fillRect(Math.round(x - w), Math.round(y + yy), w * 2 + 1, 1);
+    }
+  }
+  function limb(c, x, y, ex, ey, width, col, light) {
+    const len2 = Math.max(1, Math.ceil(Math.hypot(ex - x, ey - y)));
+    for (let i = 0; i <= len2; i++) {
+      const a = i / len2;
+      rect(c, x + (ex - x) * a - width / 2, y + (ey - y) * a - width / 2, width, width, "#102321");
+    }
+    for (let i = 0; i <= len2; i++) {
+      const a = i / len2;
+      rect(c, x + (ex - x) * a - width / 2 + 1, y + (ey - y) * a - width / 2 + 1, width - 2, width - 2, col);
+    }
+    if (light) rect(c, x - 1, y - 1, 2, 3, light);
+  }
+  function drawPixelFighter(ctx, x, y, o = {}) {
+    if (!canvas) return;
+    const c = canvas.getContext("2d");
+    c.clearRect(0, 0, 80, 88);
+    c.save();
+    c.translate(40, 76);
+    const form = getEvolution(o.level || 1).id, t = o.animTime || 0, walk2 = o.animState === "walk", attack = o.animState === "attack", cast = o.animState === "cast", flying = ["fly", "jump", "dash"].includes(o.animState);
+    const stride = walk2 ? Math.round(Math.sin(t * 11) * 4) : 0, bob2 = walk2 ? Math.round(Math.abs(Math.cos(t * 11))) : Math.round(Math.sin(t * 3) * 0.5);
+    c.translate(0, -bob2);
+    const skin = form === "horned" ? "#d7b993" : "#60af6d", light = form === "horned" ? "#f4d9b1" : "#b6df86", dark = form === "horned" ? "#9f7760" : "#307153";
+    const robe = o.academy === "thuy" ? "#357db4" : o.academy === "loi" ? "#8156a4" : "#ae4d42";
+    const rim = "#15252d", gold = "#efc773";
+    if (form === "frog") {
+      oval2(c, -6, -5 - stride * 0.3, 7, 4, rim);
+      oval2(c, -6, -5 - stride * 0.3, 5, 3, dark);
+      oval2(c, 6, -5 + stride * 0.3, 7, 4, rim);
+      oval2(c, 6, -5 + stride * 0.3, 5, 3, skin);
+      oval2(c, 0, -13, 10, 10, rim);
+      oval2(c, 0, -13, 9, 9, skin);
+      oval2(c, 2, -10, 6, 5, "#d6d28a");
+      oval2(c, 0, -23, 13, 9, rim);
+      oval2(c, 0, -23, 12, 8, skin);
+      oval2(c, -5, -29, 5, 5, rim);
+      oval2(c, 6, -29, 5, 5, rim);
+      oval2(c, -5, -29, 4, 4, light);
+      oval2(c, 6, -29, 4, 4, light);
+      for (const ex of [-4, 7]) {
+        rect(c, ex, -31, 3, 5, "#faf2c9");
+        rect(c, ex + 1, -30, 2, 4, "#142b25");
+        rect(c, ex + 1, -31, 1, 1, "#ffffff");
+      }
+      rect(c, -8, -22, 17, 1, dark);
+      rect(c, 3, -21, 4, 1, light);
+      rect(c, -10, -16, 20, 3, robe);
+      rect(c, -10, -13, 4, 9, robe);
+      rect(c, -11, -6, 3, 4, gold);
+      const punch = attack ? 15 : cast ? 9 : 0;
+      limb(c, -7, -15, -12 - stride, -7, 5, dark, light);
+      limb(c, 8, -15, 10 + punch, -10 - (cast ? 9 : 0), 5, skin, light);
+      oval2(c, 11 + punch, -10 - (cast ? 9 : 0), 4, 3, rim);
+      oval2(c, 11 + punch, -10 - (cast ? 9 : 0), 3, 2, light);
+      for (const [px, py] of [[-8, -25], [0, -28], [7, -24]]) rect(c, px, py, 2, 2, dark);
+    } else {
+      const high = form === "warrior" ? 0 : 4, headY = -33 - high;
+      rect(c, -9, -26 - high, 4, 18, robe);
+      rect(c, -12, -11, 6, 4, robe);
+      limb(c, -4, -15, -5 - stride, flying ? -5 : -2, 6, "#243b49", "#4b6570");
+      limb(c, 4, -15, 5 + stride, flying ? -7 : -2, 6, "#2f4b59", "#597782");
+      rect(c, -9 - stride, -3, 8, 4, "#111e2a");
+      rect(c, 3 + stride, -3, 9, 4, "#111e2a");
+      rect(c, 4 + stride, -3, 5, 1, gold);
+      limb(c, -6, -27 - high, -10 - stride, -17 - high, 6, dark, skin);
+      rect(c, -7, -29 - high, 14, 16, rim);
+      rect(c, -6, -28 - high, 12, 14, robe);
+      rect(c, -4, -26 - high, 3, 9, "#f2c77d");
+      rect(c, 3, -25 - high, 3, 9, "#ffffff22");
+      rect(c, -7, -16, 14, 3, "#253844");
+      rect(c, -1, -16, 3, 3, gold);
+      rect(c, 0, -13, 2, 5, gold);
+      oval2(c, 0, headY, 9, 8, rim);
+      oval2(c, 1, headY, 8, 7, skin);
+      oval2(c, 4, headY + 2, 4, 4, light);
+      if (form === "warrior") {
+        oval2(c, -5, headY - 6, 4, 4, dark);
+        oval2(c, 5, headY - 6, 4, 4, skin);
+        for (const ex of [-4, 5]) {
+          rect(c, ex, headY - 7, 3, 4, "#f8efc4");
+          rect(c, ex + 1, headY - 6, 2, 3, "#142d26");
         }
-        ctx.restore();
+      } else {
+        for (const side of [-1, 1]) {
+          rect(c, side * 8 - 1, headY - 10, 3, 7, rim);
+          rect(c, side * 9 - 1, headY - 14, 3, 6, rim);
+          rect(c, side * 10 - 1, headY - 16, 2, 4, gold);
+          rect(c, side * 9, headY - 13, 1, 7, "#fff0b2");
+        }
+        rect(c, -8, headY - 7, 16, 5, "#1c3038");
+        rect(c, -9, headY - 9, 5, 5, "#203946");
+        rect(c, -3, headY - 10, 6, 5, "#31505c");
+        rect(c, 4, headY - 8, 5, 5, "#152a34");
+        for (const ex of [0, 6]) {
+          rect(c, ex, headY, 3, 3, "#f9efcb");
+          rect(c, ex + 1, headY, 2, 3, "#153e3a");
+          rect(c, ex, headY - 1, 4, 1, "#152a2d");
+        }
       }
-      ctx.save();
-      ctx.globalAlpha *= 0.32;
-      ctx.fillStyle = auraCol;
-      ctx.beginPath();
-      ctx.ellipse(0, -1, 12, 3.5, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
+      rect(c, 2, headY + 5, 4, 1, dark);
+      if (o.hat !== "none") {
+        rect(c, -8, headY - 4, 16, 2, gold);
+        rect(c, -11, headY - 3, 4, 7, robe);
+      }
+      const punch = attack ? (o.combo || 0) % 2 ? 9 : 6 : 0;
+      limb(c, 6, -26 - high, attack ? 12 + punch : cast ? 13 : 10 - stride, -18 - high - (cast ? 10 : 0), 6, skin, light);
+      oval2(c, attack ? 13 + punch : cast ? 14 : 10 - stride, -18 - high - (cast ? 10 : 0), 4, 3, rim);
+      oval2(c, attack ? 13 + punch : cast ? 14 : 10 - stride, -18 - high - (cast ? 10 : 0), 3, 2, light);
+      rect(c, attack ? 10 + punch : cast ? 11 : 7 - stride, -20 - high - (cast ? 10 : 0), 2, 5, robe);
     }
-    ctx.translate(0, -bob2);
-    ctx.rotate(lean);
-    const capeWave = isWalk || isFly || isDash ? 6 + Math.sin(animTime * 12) * 2.2 : 2 + Math.sin(animTime * 3) * 0.8;
-    ctx.fillStyle = robeDark;
-    ctx.strokeStyle = INK3;
-    ctx.lineWidth = 1.25;
-    ctx.beginPath();
-    ctx.moveTo(-3, -27);
-    ctx.quadraticCurveTo(-10 - capeWave * 0.6, -18, -11 - capeWave, -7);
-    ctx.quadraticCurveTo(-5, -6, -1, -11);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    const drawLeg = (hipX, swing, isFar) => {
-      ctx.save();
-      ctx.translate(hipX, -13);
-      ctx.rotate(isJump ? isFar ? 0.45 : -0.35 : isFly ? 0.35 : swing * 0.55);
-      ctx.fillStyle = isFar ? "#1e2235" : "#2b3048";
-      ctx.strokeStyle = INK3;
-      ctx.lineWidth = 1.2;
-      roundRectPath(ctx, -2.5, 0, 5, 8, 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = isFar ? "#4a2c1d" : "#6b3e26";
-      roundRectPath(ctx, -2.6, 6, 5.8, 6.5, 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.ellipse(1.4, 12, 3.3, 1.8, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.restore();
-    };
-    drawLeg(-2, -stride, true);
+    if (attack) {
+      rect(c, 29, -21, 5, 1, "#fff3b1");
+      rect(c, 31, -18, 6, 1, "#ffca69");
+      rect(c, 28, -15, 5, 1, "#fff3b1");
+    }
+    if (cast) {
+      oval2(c, 22, -35, 4, 4, "#679fc2");
+      rect(c, 20, -37, 4, 4, "#d2f9ff");
+    }
+    if (o.awakened || (o.upgradeLv || 0) >= 6) {
+      for (let i = 0; i < 7; i++) {
+        const a = t * 3 + i * 6.28 / 7;
+        rect(c, Math.cos(a) * 17, -20 + Math.sin(a) * 23, 1, 2, gold);
+      }
+    }
+    c.restore();
     ctx.save();
-    ctx.translate(3, -25);
-    ctx.rotate(isCast ? -1.9 : isJump ? -2.2 : stride * 0.5);
-    ctx.fillStyle = robeDark;
-    ctx.strokeStyle = INK3;
-    ctx.lineWidth = 1.15;
-    roundRectPath(ctx, -2, 0, 4.2, 9.5, 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = SKIN_SHADE;
-    ctx.beginPath();
-    ctx.arc(0.2, 10, 2.2, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
-    drawLeg(2, stride, false);
-    ctx.fillStyle = robeMain;
-    ctx.strokeStyle = INK3;
-    ctx.lineWidth = 1.25;
-    ctx.beginPath();
-    ctx.moveTo(-4.8, -28);
-    ctx.lineTo(4.8, -28);
-    ctx.lineTo(6.5, -13);
-    ctx.quadraticCurveTo(0, -10.5, -6.5, -13);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = robeLight;
-    ctx.beginPath();
-    ctx.moveTo(-2.5, -26.5);
-    ctx.lineTo(3.5, -26.5);
-    ctx.lineTo(4.2, -19);
-    ctx.lineTo(-1.5, -19);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = "#3f2419";
-    ctx.fillRect(-5.2, -17.5, 10.4, 2.6);
-    ctx.fillStyle = trimCol;
-    ctx.strokeStyle = INK3;
-    ctx.lineWidth = 0.9;
-    ctx.fillRect(-1.8, -18, 3.6, 3.4);
-    ctx.strokeRect(-1.8, -18, 3.6, 3.4);
-    ctx.fillStyle = robeLight;
-    ctx.strokeStyle = INK3;
-    ctx.lineWidth = 1.1;
-    ctx.beginPath();
-    ctx.ellipse(0, -28, 6, 2.5, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.save();
-    ctx.translate(0.5, -36.5);
-    ctx.fillStyle = hairMain;
-    ctx.strokeStyle = INK3;
-    ctx.lineWidth = 1.25;
-    ctx.beginPath();
-    if (isDisciple) {
-      ctx.moveTo(-5, -4);
-      ctx.quadraticCurveTo(-11, 2, -9 - capeWave * 0.3, 12);
-      ctx.quadraticCurveTo(-5, 10, -3, 5);
-    } else {
-      ctx.moveTo(-6, -3);
-      ctx.lineTo(-10.5, 2);
-      ctx.lineTo(-7.5, 4);
-      ctx.lineTo(-9.5, 7.5);
-      ctx.lineTo(-4, 6);
-    }
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = SKIN;
-    ctx.strokeStyle = INK3;
-    ctx.lineWidth = 1.25;
-    ctx.beginPath();
-    ctx.ellipse(0.5, 0.5, 7.6, 7.4, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = SKIN_SHADE;
-    ctx.beginPath();
-    ctx.ellipse(0, 6.2, 5, 1.8, 0, 0, Math.PI);
-    ctx.fill();
-    const drawAnimeEye = (ex, ey, w, h) => {
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath();
-      ctx.ellipse(ex, ey, w, h, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = eyeCol;
-      ctx.beginPath();
-      ctx.ellipse(ex + 0.3, ey + 0.2, w * 0.72, h * 0.82, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = INK3;
-      ctx.beginPath();
-      ctx.arc(ex + 0.4, ey + 0.3, w * 0.42, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = INK3;
-      ctx.lineWidth = 1.3;
-      ctx.beginPath();
-      ctx.arc(ex, ey, w + 0.2, Math.PI * 1.1, Math.PI * 1.9);
-      ctx.stroke();
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath();
-      ctx.arc(ex - 0.5, ey - 0.8, 0.9, 0, Math.PI * 2);
-      ctx.arc(ex + 0.7, ey + 0.9, 0.45, 0, Math.PI * 2);
-      ctx.fill();
-    };
-    drawAnimeEye(1.5, 1.3, 1.85, 2.35);
-    drawAnimeEye(5.7, 1.3, 1.55, 2.25);
-    ctx.fillStyle = BLUSH;
-    ctx.beginPath();
-    ctx.ellipse(0.2, 3.8, 1.5, 0.8, 0, 0, Math.PI * 2);
-    ctx.ellipse(6.4, 3.7, 1.1, 0.7, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = "#b5695b";
-    ctx.lineWidth = 0.85;
-    ctx.beginPath();
-    ctx.arc(3.8, 4.4, 1.1, 0.15, Math.PI - 0.25);
-    ctx.stroke();
-    ctx.fillStyle = hairMain;
-    ctx.strokeStyle = INK3;
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.arc(0, -1.5, 8.2, Math.PI * 0.88, Math.PI * 2.08);
-    ctx.lineTo(7.8, -0.5);
-    ctx.lineTo(5.6, -2.5);
-    ctx.lineTo(4.2, 0.2);
-    ctx.lineTo(2.4, -2.8);
-    ctx.lineTo(0.2, 0.2);
-    ctx.lineTo(-1.8, -2.2);
-    ctx.lineTo(-3.6, 3.2);
-    ctx.lineTo(-5.8, 1);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    ctx.strokeStyle = hairHi;
-    ctx.lineWidth = 1.1;
-    ctx.beginPath();
-    ctx.arc(-0.5, -3.5, 5.2, Math.PI * 1.15, Math.PI * 1.75);
-    ctx.stroke();
-    if (hat === "witch") {
-      ctx.save();
-      ctx.translate(-0.5, -7.2);
-      ctx.rotate(-0.08);
-      ctx.fillStyle = robeDark;
-      ctx.strokeStyle = INK3;
-      ctx.lineWidth = 1.25;
-      ctx.beginPath();
-      ctx.ellipse(0, 0.8, 12.5, 3.2, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(-6.2, 0.5);
-      ctx.quadraticCurveTo(-4, -9, -8.5, -13.5);
-      ctx.quadraticCurveTo(-1, -10.5, 6.2, 0.5);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = trimCol;
-      ctx.fillRect(-5.6, -1.5, 11.2, 2.2);
-      ctx.strokeRect(-5.6, -1.5, 11.2, 2.2);
-      ctx.restore();
-    } else if (hat === "nonla") {
-      ctx.save();
-      ctx.translate(0.2, -6.5);
-      ctx.fillStyle = "#e8c468";
-      ctx.strokeStyle = INK3;
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.moveTo(-12.5, 1.5);
-      ctx.lineTo(0, -8.8);
-      ctx.lineTo(12.5, 1.5);
-      ctx.quadraticCurveTo(0, 3.6, -12.5, 1.5);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.strokeStyle = "#b58b35";
-      ctx.lineWidth = 0.7;
-      ctx.beginPath();
-      ctx.moveTo(-8, -1.8);
-      ctx.quadraticCurveTo(0, -0.3, 8, -1.8);
-      ctx.moveTo(-4, -5.2);
-      ctx.quadraticCurveTo(0, -4.3, 4, -5.2);
-      ctx.stroke();
-      ctx.fillStyle = "#ef4444";
-      ctx.strokeStyle = INK3;
-      ctx.lineWidth = 0.9;
-      ctx.fillRect(8.5, 1.5, 2.4, 7.5);
-      ctx.strokeRect(8.5, 1.5, 2.4, 7.5);
-      ctx.restore();
-    }
-    ctx.restore();
-    ctx.save();
-    ctx.translate(-2.5, -24.5);
-    const armAngle = isAtk ? combo % 2 === 0 ? -0.8 : 0.65 : isCast ? -2.25 : isJump ? -1.4 : -stride * 0.5;
-    ctx.rotate(armAngle);
-    ctx.fillStyle = robeMain;
-    ctx.strokeStyle = INK3;
-    ctx.lineWidth = 1.2;
-    roundRectPath(ctx, -2.2, 0, 4.4, 9.5, 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = SKIN;
-    ctx.beginPath();
-    ctx.arc(0, 10, 2.2, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    if (!isDisciple) {
-      ctx.save();
-      ctx.translate(0, 9.5);
-      ctx.rotate(isCast ? 0.35 : -0.65);
-      ctx.fillStyle = upgradeLv >= 5 ? "#6b3e26" : "#6ea83b";
-      ctx.strokeStyle = INK3;
-      ctx.lineWidth = 1.1;
-      roundRectPath(ctx, -1.3, -24, 2.6, 34, 1.2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = trimCol;
-      ctx.beginPath();
-      ctx.arc(0, -24, 3.2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = gemCol;
-      ctx.shadowColor = gemCol;
-      ctx.shadowBlur = 7;
-      ctx.beginPath();
-      ctx.arc(0, -27.5, 3.2 + Math.sin(animTime * 6) * 0.4, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.shadowBlur = 0;
-      ctx.stroke();
-      ctx.fillStyle = "#ff4757";
-      ctx.beginPath();
-      ctx.moveTo(1.5, -22);
-      ctx.lineTo(6.5, -18 + Math.sin(animTime * 8) * 1.5);
-      ctx.lineTo(2, -16);
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
-    } else {
-      ctx.save();
-      ctx.translate(0, 9.5);
-      ctx.rotate(-0.5);
-      ctx.fillStyle = "#7c4a2b";
-      ctx.strokeStyle = INK3;
-      ctx.lineWidth = 1;
-      roundRectPath(ctx, -1, -13, 2, 16, 1);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = "#6ee7b7";
-      ctx.beginPath();
-      ctx.arc(0, -14.5, 2.2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.restore();
-    }
-    ctx.restore();
+    ctx.globalAlpha *= o.alpha ?? 1;
+    ctx.translate(Math.round(x), Math.round(y));
+    ctx.scale(o.flip ? -1 : 1, 1);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(canvas, -40, -76);
     ctx.restore();
   }
-  function drawBeastMount2D(ctx, x, y, flip, mountId, timeSec2) {
-    if (!mountId || mountId === "none") return;
-    const dir = flip ? -1 : 1;
-    const bob2 = Math.sin(timeSec2 * 6) * 1.8;
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.scale(dir, 1);
-    ctx.strokeStyle = INK3;
-    ctx.lineWidth = 1.3;
-    if (mountId === "su_tu") {
-      const run = Math.sin(timeSec2 * 12) * 0.45;
-      ctx.strokeStyle = "#d97706";
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.moveTo(-14, -12);
-      ctx.quadraticCurveTo(-22, -20 + bob2, -18, -24 + bob2);
-      ctx.stroke();
-      ctx.fillStyle = "#f97316";
-      ctx.beginPath();
-      ctx.arc(-18, -24 + bob2, 3, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = INK3;
-      ctx.lineWidth = 1.3;
-      for (const [lx, ph] of [[-9, run], [8, -run]]) {
-        ctx.save();
-        ctx.translate(lx, -7);
-        ctx.rotate(ph);
-        ctx.fillStyle = "#d97706";
-        roundRectPath(ctx, -2.5, 0, 5, 8, 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.restore();
+  var mountCanvas = typeof document !== "undefined" ? document.createElement("canvas") : null;
+  if (mountCanvas) {
+    mountCanvas.width = 112;
+    mountCanvas.height = 80;
+  }
+  function drawPixelMount(ctx, x, y, flip, id, t) {
+    if (!mountCanvas || id === "none") return;
+    const c = mountCanvas.getContext("2d");
+    c.clearRect(0, 0, 112, 80);
+    c.save();
+    c.translate(56, 62);
+    const flap = Math.round(Math.sin(t * 9) * 7), step = Math.round(Math.sin(t * 12) * 3), ink = "#13232e";
+    if (id === "su_tu") {
+      for (const lx of [-14, 12]) {
+        limb(c, lx, -10, lx + step, 0, 6, "#b17629", "#edbb58");
+        rect(c, lx + step - 3, -1, 9, 3, ink);
       }
-      ctx.fillStyle = "#f59e0b";
-      ctx.beginPath();
-      ctx.ellipse(0, -11, 15, 7.5, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = "#ea580c";
-      ctx.beginPath();
-      ctx.arc(11, -15, 8.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = "#fbbf24";
-      ctx.beginPath();
-      ctx.arc(13, -15, 5.8, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = "#fef08a";
-      ctx.beginPath();
-      ctx.arc(15, -16.5, 1.3, 0, Math.PI * 2);
-      ctx.fill();
-    } else if (mountId === "dai_bang") {
-      const wing = Math.sin(timeSec2 * 12) * 8;
-      ctx.fillStyle = "#92400e";
-      ctx.beginPath();
-      ctx.moveTo(-2, -13);
-      ctx.quadraticCurveTo(-16, -27 + wing, -24, -18 + wing);
-      ctx.quadraticCurveTo(-12, -11, -2, -9);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = "#78350f";
-      ctx.beginPath();
-      ctx.ellipse(0, -11 + bob2 * 0.5, 14, 6.5, -0.1, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = "#fef3c7";
-      ctx.beginPath();
-      ctx.moveTo(-12, -10 + bob2 * 0.5);
-      ctx.lineTo(-23, -14 + bob2 * 0.5);
-      ctx.lineTo(-21, -6 + bob2 * 0.5);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = "#fffbeb";
-      ctx.beginPath();
-      ctx.arc(13, -15 + bob2 * 0.5, 5.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = "#facc15";
-      ctx.beginPath();
-      ctx.moveTo(17, -16 + bob2 * 0.5);
-      ctx.lineTo(23, -13 + bob2 * 0.5);
-      ctx.lineTo(17, -12 + bob2 * 0.5);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = "#b45309";
-      ctx.beginPath();
-      ctx.moveTo(2, -11 + bob2 * 0.5);
-      ctx.quadraticCurveTo(-6, -28 - wing, -18, -19 - wing);
-      ctx.quadraticCurveTo(-6, -8, 2, -9 + bob2 * 0.5);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-    } else if (mountId === "ca_map") {
-      ctx.fillStyle = "rgba(56, 189, 248, 0.7)";
-      ctx.beginPath();
-      ctx.ellipse(0, -2, 22, 4.5, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#0284c7";
-      ctx.beginPath();
-      ctx.moveTo(-2, -16 + bob2 * 0.4);
-      ctx.lineTo(-6, -26 + bob2 * 0.4);
-      ctx.lineTo(5, -16 + bob2 * 0.4);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(-14, -11 + bob2 * 0.4);
-      ctx.lineTo(-24, -19 + bob2 * 0.4);
-      ctx.lineTo(-19, -11 + bob2 * 0.4);
-      ctx.lineTo(-23, -3 + bob2 * 0.4);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = "#0ea5e9";
-      ctx.beginPath();
-      ctx.ellipse(1, -11 + bob2 * 0.4, 17, 7, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = "#e0f2fe";
-      ctx.beginPath();
-      ctx.ellipse(2, -8 + bob2 * 0.4, 13, 3.6, 0, 0, Math.PI);
-      ctx.fill();
-      ctx.fillStyle = "#fde047";
-      ctx.beginPath();
-      ctx.arc(12, -13 + bob2 * 0.4, 1.4, 0, Math.PI * 2);
-      ctx.fill();
-    } else if (mountId === "ca_voi") {
-      ctx.strokeStyle = "#7dd3fc";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(8, -19 + bob2);
-      ctx.quadraticCurveTo(4, -29 + bob2, -1, -26 + bob2);
-      ctx.moveTo(8, -19 + bob2);
-      ctx.quadraticCurveTo(12, -29 + bob2, 16, -26 + bob2);
-      ctx.stroke();
-      ctx.strokeStyle = INK3;
-      ctx.lineWidth = 1.3;
-      ctx.fillStyle = "#2563eb";
-      ctx.beginPath();
-      ctx.moveTo(-15, -11 + bob2);
-      ctx.lineTo(-25, -17 + bob2);
-      ctx.lineTo(-21, -11 + bob2);
-      ctx.lineTo(-24, -5 + bob2);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = "#1d4ed8";
-      ctx.beginPath();
-      ctx.ellipse(0, -12 + bob2, 18, 9, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = "#dbeafe";
-      ctx.beginPath();
-      ctx.ellipse(2, -7.5 + bob2, 14, 4.2, 0, 0, Math.PI);
-      ctx.fill();
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath();
-      ctx.arc(11, -12 + bob2, 1.5, 0, Math.PI * 2);
-      ctx.fill();
-    } else if (mountId === "rong_xanh") {
-      const w = Math.sin(timeSec2 * 8) * 3;
-      ctx.fillStyle = "#10b981";
-      for (let i = -2; i <= 1; i++) {
-        const sy = -11 + (i % 2 === 0 ? w : -w) * 0.6;
-        ctx.beginPath();
-        ctx.ellipse(i * 8, sy, 7.5, 5.5, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = "#facc15";
-        ctx.beginPath();
-        ctx.moveTo(i * 8 - 2, sy - 5);
-        ctx.lineTo(i * 8, sy - 9);
-        ctx.lineTo(i * 8 + 2, sy - 5);
-        ctx.closePath();
-        ctx.fill();
-        ctx.fillStyle = "#10b981";
+      oval2(c, -2, -17, 21, 10, ink);
+      oval2(c, -2, -17, 20, 9, "#c48d37");
+      oval2(c, -3, -20, 16, 5, "#e8b95b");
+      limb(c, -20, -19, -30, -29, 3, "#aa6d30");
+      oval2(c, -30, -30, 4, 6, "#f17d35");
+      oval2(c, 18, -23, 13, 14, ink);
+      oval2(c, 18, -23, 12, 13, "#a45529");
+      oval2(c, 20, -24, 8, 9, "#e3ac4b");
+      rect(c, 22, -27, 4, 2, "#fff4ae");
+      rect(c, 27, -22, 4, 4, ink);
+      rect(c, 18, -16, 8, 3, "#f3d18b");
+    } else if (id === "dai_bang") {
+      oval2(c, 0, -16, 19, 9, ink);
+      oval2(c, 0, -16, 18, 8, "#86654b");
+      for (let i = 0; i < 5; i++) limb(c, -3, -18, -22 - i * 3, -35 + flap + i * 3, 5, "#b18f60", "#e2d4a2");
+      oval2(c, 19, -22, 8, 8, "#f0e4c6");
+      rect(c, 21, -24, 3, 2, ink);
+      rect(c, 26, -21, 8, 3, "#e5b456");
+      for (let i = 0; i < 3; i++) rect(c, -30, -16 + i * 3, 15, 2, "#e6d7a8");
+    } else if (id === "ca_map" || id === "ca_voi") {
+      const whale = id === "ca_voi";
+      oval2(c, 0, -17, whale ? 29 : 27, whale ? 13 : 10, ink);
+      oval2(c, 0, -17, whale ? 28 : 26, whale ? 12 : 9, whale ? "#426da3" : "#539bb7");
+      oval2(c, 4, -12, 21, 5, "#b8dce0");
+      for (let i = 0; i < 9; i++) rect(c, -30 - i, -22 - i / 2, 3, 12 - i, "#477e9b");
+      rect(c, 16, -21, 3, 3, "#f5e2a5");
+      rect(c, 17, -21, 2, 2, ink);
+      if (!whale) for (let i = 0; i < 10; i++) rect(c, -6 + i / 2, -33 + i, 2, i / 2 + 2, "#42768d");
+      else {
+        limb(c, 12, -29, 10, -43, 2, "#9ddde7");
+        limb(c, 10, -43, 4, -47, 2, "#d5fcff");
+        limb(c, 10, -43, 17, -46, 2, "#a4e4ee");
       }
-      const hy = -14 + w * 0.4;
-      ctx.fillStyle = "#059669";
-      ctx.beginPath();
-      ctx.ellipse(15, hy, 7.5, 5.5, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.strokeStyle = "#fde047";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(12, hy - 4);
-      ctx.lineTo(7, hy - 12);
-      ctx.stroke();
-      ctx.fillStyle = "#ff4757";
-      ctx.beginPath();
-      ctx.arc(18, hy - 1.5, 1.5, 0, Math.PI * 2);
-      ctx.fill();
+      for (let i = 0; i < 8; i++) rect(c, -32 + i * 9, 1 + Math.sin(t * 5 + i) * 2, 6, 1, "#8bdce9");
+    } else {
+      for (let i = 0; i < 8; i++) {
+        const px = -31 + i * 7, py = -14 + Math.round(Math.sin(t * 5 + i * 0.8) * 4);
+        oval2(c, px, py, 7, 7, ink);
+        oval2(c, px, py, 6, 6, i % 2 ? "#3f9c70" : "#6cb981");
+        rect(c, px, py - 10, 2, 5, "#e8c97f");
+      }
+      oval2(c, 25, -23, 11, 8, "#458e65");
+      rect(c, 24, -26, 5, 3, "#f5db89");
+      rect(c, 25, -26, 2, 2, "#253b38");
+      limb(c, 18, -28, 12, -40, 3, "#e6c987");
+      limb(c, 29, -29, 33, -40, 3, "#e6c987");
+      rect(c, 32, -19, 10, 2, "#c8dab5");
     }
+    c.restore();
+    ctx.save();
+    ctx.translate(Math.round(x), Math.round(y));
+    ctx.scale(flip ? -1 : 1, 1);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(mountCanvas, -56, -62);
     ctx.restore();
   }
 
@@ -9853,12 +9722,16 @@
     "arcane-orb": arcane_orb_exports
   };
   var PixelRenderer = class {
-    constructor(canvas, textCanvas) {
-      this.canvas = canvas;
+    constructor(canvas2, textCanvas) {
+      this.canvas = canvas2;
       this.canvas.width = 1280;
       this.canvas.height = 720;
-      this.ctx = canvas.getContext("2d");
-      this.ctx.imageSmoothingEnabled = true;
+      this.ctx = canvas2.getContext("2d");
+      this.ctx.imageSmoothingEnabled = false;
+      this.pixelScene = document.createElement("canvas");
+      this.pixelScene.width = VIEW_W;
+      this.pixelScene.height = VIEW_H;
+      this.pixelCtx = this.pixelScene.getContext("2d");
       this.textCanvas = textCanvas;
       if (this.textCanvas) {
         this.textCanvas.width = 1280;
@@ -9886,7 +9759,7 @@
       ctx.save();
       ctx.clearRect(0, 0, 1280, 720);
       ctx.scale(2, 2);
-      const reg = world2.region;
+      const reg = { ...world2.region, ...provinceVisual(world2.province.id) };
       const skyCols = reg.sky;
       const gndCols = reg.ground;
       const skyEndY = GROUND_Y - VIEW_OY;
@@ -9939,6 +9812,7 @@
       ctx.closePath();
       ctx.fill();
       drawForest(ctx, ox, timeSec2, reg, skyEndY);
+      drawProvinceScenery(ctx, world2.province, ox, timeSec2, skyEndY);
       ctx.save();
       ctx.translate(-ox, -VIEW_OY);
       drawTerrain(ctx, ox, GROUND_Y, reg, timeSec2);
@@ -9976,7 +9850,8 @@
           ctx.ellipse(disciple2.x, GROUND_Y + 1, 8, 2.5, 0, 0, Math.PI * 2);
           ctx.fill();
         }
-        drawAnimeMage2D(ctx, disciple2.x, disciple2.y, {
+        drawPixelFighter(ctx, disciple2.x, disciple2.y, {
+          level: state2.level,
           academy: state2.academy,
           hat: "nonla",
           animState: disciple2.animState,
@@ -9987,7 +9862,8 @@
         });
       }
       for (const c of combat2.clones) {
-        drawAnimeMage2D(ctx, c.x, c.y, {
+        drawPixelFighter(ctx, c.x, c.y, {
+          level: state2.level,
           academy: state2.academy,
           hat: state2.hat,
           animState: "fly",
@@ -10003,7 +9879,8 @@
         ctx.fill();
       }
       for (const g of player2.ghosts) {
-        drawAnimeMage2D(ctx, g.x, g.y, {
+        drawPixelFighter(ctx, g.x, g.y, {
+          level: state2.level,
           academy: state2.academy,
           hat: state2.hat,
           animState: "dash",
@@ -10012,16 +9889,17 @@
           alpha: g.alpha * 0.55
         });
       }
-      const mountOffsetY = state2.activeMount !== "none" ? -12 : 0;
+      const mountOffsetY = state2.activeMount !== "none" ? -24 : 0;
       if (state2.activeMount !== "none") {
-        drawBeastMount2D(ctx, player2.x, player2.y, player2.flip, state2.activeMount, timeSec2);
+        drawPixelMount(ctx, player2.x, player2.y, player2.flip, state2.activeMount, timeSec2);
       } else if (player2.isFlying) {
         ctx.fillStyle = "rgba(56, 189, 248, 0.45)";
         ctx.beginPath();
         ctx.ellipse(player2.x, player2.y + 1, 11, 3.2, 0, 0, Math.PI * 2);
         ctx.fill();
       }
-      drawAnimeMage2D(ctx, player2.x, player2.y + mountOffsetY, {
+      drawPixelFighter(ctx, player2.x, player2.y + mountOffsetY, {
+        level: state2.level,
         academy: state2.academy,
         hat: state2.hat,
         animState: player2.animState,
@@ -10057,7 +9935,7 @@
       composite(f, this.img.data, null);
       this.fxCtx.putImageData(this.img, 0, 0);
       ctx.save();
-      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingEnabled = false;
       ctx.drawImage(this.fxCanvas, 0, 0, 1280, 720);
       ctx.restore();
       ctx.save();
@@ -10068,6 +9946,12 @@
       if (activePet) drawSpiritPet(ctx, player2.x + (player2.flip ? 24 : -24), player2.y - 28, timeSec2);
       drawSmoothMagic(ctx, combat2, timeSec2);
       ctx.restore();
+      this.pixelCtx.imageSmoothingEnabled = false;
+      this.pixelCtx.clearRect(0, 0, VIEW_W, VIEW_H);
+      this.pixelCtx.drawImage(this.canvas, 0, 0, VIEW_W, VIEW_H);
+      ctx.imageSmoothingEnabled = false;
+      ctx.clearRect(0, 0, 1280, 720);
+      ctx.drawImage(this.pixelScene, 0, 0, 1280, 720);
       this.drawCrispLabels(ox, state2, world2, player2, disciple2);
     }
     drawPlatform2D(ctx, plat, gndCols, accentCol) {
@@ -10232,11 +10116,53 @@
       if (disciple2) {
         drawLbl(disciple2.x, disciple2.y - 49, state2.disciple.name, "#6ee7b7", 12);
       }
-      const mountOffsetY = state2.activeMount !== "none" ? -12 : 0;
+      const mountOffsetY = state2.activeMount !== "none" ? -24 : 0;
       drawLbl(player2.x, player2.y + mountOffsetY - 54, `${state2.playerName} (Lv.${state2.level})`, state2.awakenedTimer > 0 ? "#fde047" : "#ffffff", 13);
       ctx.restore();
     }
   };
+
+  // js/data/vietnamOutline.js
+  var VIETNAM_OUTLINE = "M35.34,82.78L44.00,80.40L54.50,79.98L50.11,76.40L66.91,71.86L68.15,64.79L65.83,60.86L67.65,54.96L65.13,50.79L57.56,46.68L51.26,41.49L42.95,34.51L30.97,30.99L33.83,28.86L40.23,27.32L36.35,22.17L24.04,22.13L19.55,16.77L13.70,12.11L19.07,10.67L27.05,10.70L36.77,10.02L45.29,6.87L50.11,9.09L59.25,10.16L57.67,13.56L62.43,15.96L72.50,17.49L59.15,22.54L50.82,28.11L48.62,32.21L56.27,38.43L65.62,46.14L74.69,49.78L80.77,54.52L85.35,65.44L84.00,75.82L75.66,79.70L64.21,83.50L56.05,88.42L43.58,93.91L39.95,90.13L42.76,86.13L35.34,82.78Z";
+
+  // js/mapView.js
+  function mapPins(provinces) {
+    const pins = provinces.map((p) => ({ id: p.id, x: p.x, y: p.y, ax: p.x, ay: p.y }));
+    for (let pass = 0; pass < 140; pass++) {
+      for (let i = 0; i < pins.length; i++) for (let j = i + 1; j < pins.length; j++) {
+        const a = pins[i], b = pins[j], dx = b.x - a.x, dy = (b.y - a.y) * 1.25;
+        const d = Math.hypot(dx, dy) || 0.01, min = 5.3;
+        if (d < min) {
+          const f = (min - d) / d * 0.35, ux = d === 0.01 ? 0.5 : dx, uy = d === 0.01 ? 0.5 : dy;
+          a.x -= ux * f;
+          a.y -= uy * f / 1.25;
+          b.x += ux * f;
+          b.y += uy * f / 1.25;
+        }
+      }
+      for (const p of pins) {
+        p.x += (p.ax - p.x) * 0.012;
+        p.y += (p.ay - p.y) * 0.012;
+        p.x = Math.max(6, Math.min(93, p.x));
+        p.y = Math.max(5, Math.min(94, p.y));
+      }
+    }
+    return pins;
+  }
+  function renderProvinceMap(provinces, state2, current, status) {
+    const pins = mapPins(provinces);
+    return `<svg class="vn-outline" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+  <defs><linearGradient id="vn-land" x2="1" y2="1"><stop stop-color="#3a6765"/><stop offset="1" stop-color="#22484e"/></linearGradient></defs>
+  <path d="${VIETNAM_OUTLINE}" fill="url(#vn-land)" stroke="#8daaa0" stroke-width=".35"/>
+  ${pins.map((p) => `<line x1="${p.ax}" y1="${p.ay}" x2="${p.x}" y2="${p.y}" stroke="#8bb3b0" stroke-width=".16"/><circle cx="${p.ax}" cy="${p.ay}" r=".35" fill="#c1d0ba"/>`).join("")}
+  <text x="80" y="43" fill="#7ea3ae" font-size="2.7" text-anchor="middle">BI\u1EC2N \u0110\xD4NG</text>
+  </svg>
+  ${provinces.map((p, i) => {
+      const pin = pins[i], st = status(state2, p);
+      return `<button class="map-node ${st} ${p.id === current.id ? "current" : ""}" style="left:${pin.x}%;top:${pin.y}%" data-prov="${p.id}" aria-label="${p.name}, c\u1EA5p ${p.minLevel}" title="${i + 1}. ${p.name} \xB7 Lv.${p.minLevel} \xB7 ${p.landmark}"><span class="node-dot">${i + 1}</span><span class="node-lbl">${p.name}</span></button>`;
+    }).join("")}
+  <div class="map-caption">34 \u0111i\u1EC3m \u0111\u1EBFn \xB7 B\u1EA5m s\u1ED1 \u0111\u1EC3 ch\u1ECDn<br><small>S\u01A1 \u0111\u1ED3 h\xE0nh tr\xECnh, kh\xF4ng th\u1EC3 hi\u1EC7n ranh gi\u1EDBi t\u1EC9nh</small></div>`;
+  }
 
   // js/farming.js
   var WILT_OVERDUE_SEC = 86400;
@@ -10405,6 +10331,7 @@
   var UIManager = class {
     constructor(callbacks) {
       this.cb = callbacks;
+      this.previewLevel = 1;
       this.activeModal = null;
       this.selectedSeed = "huyet_nguyet";
       this.breedSelection = [];
@@ -10415,6 +10342,12 @@
         loadBtn.classList.remove("hidden");
         loadBtn.onclick = onLoadSaved;
       }
+      document.querySelectorAll("[data-preview-level]").forEach((btn) => {
+        btn.onclick = () => {
+          this.previewLevel = Number(btn.dataset.previewLevel);
+          document.querySelectorAll("[data-preview-level]").forEach((b) => b.classList.toggle("active", b === btn));
+        };
+      });
       const startBtn = document.getElementById("btn-start-game");
       startBtn.onclick = () => {
         const name = (document.getElementById("inp-char-name").value || "").trim() || "Ti\u1EC3u Ph\xF9 Th\u1EE7y";
@@ -10454,11 +10387,16 @@
       ctx.beginPath();
       ctx.ellipse(0, 0, 21, 5, 0, 0, Math.PI * 2);
       ctx.fill();
-      drawAnimeMage2D(ctx, 0, 0, { academy, hat, animState: "idle", animTime: timeSec2 });
+      drawPixelFighter(ctx, 0, 0, { level: this.previewLevel, academy, hat, animState: "idle", animTime: timeSec2 });
       ctx.restore();
     }
     updateHud(state2, world2, player2, combat2) {
       const d = state2.derived;
+      const evolutionText = document.getElementById("hud-evolution");
+      if (evolutionText) {
+        const form = getEvolution(state2.level), next = nextEvolution(state2.level);
+        evolutionText.textContent = `${form.name} \xB7 ${next ? `Ti\u1EBFn h\xF3a Lv.${next.level}` : "Ti\u1EBFn h\xF3a ho\xE0n ch\u1EC9nh"}`;
+      }
       const needExp = expForNextLevel(state2.level);
       document.getElementById("hud-name").textContent = state2.playerName;
       document.getElementById("hud-level").textContent = `Lv.${state2.level}`;
@@ -10564,7 +10502,7 @@
         const needExp = expForNextLevel(state2.level);
         const d = state2.derived;
         const statDefs = [
-          { k: "STR", name: "S\u1EE9c M\u1EA1nh (STR)", desc: "T\u0103ng s\xE1t th\u01B0\u01A1ng Tr\u01B0\u1EE3ng v\u1EADt l\xFD & c\u1EADn chi\u1EBFn" },
+          { k: "STR", name: "S\u1EE9c M\u1EA1nh (STR)", desc: "T\u0103ng s\xE1t th\u01B0\u01A1ng \u0111\u1EA5m tay & c\u1EADn chi\u1EBFn" },
           { k: "AGI", name: "Nhanh Nh\u1EB9n (AGI)", desc: "T\u0103ng T\u1ED1c \u0111\u1ED9 di chuy\u1EC3n, thi tri\u1EC3n, N\xE9 & Ch\xED M\u1EA1ng" },
           { k: "VIT", name: "Th\u1EC3 L\u1EF1c (VIT)", desc: "T\u0103ng HP t\u1ED1i \u0111a & Ph\xF2ng th\u1EE7 ch\u1ED1ng ch\u1ECBu" },
           { k: "INT", name: "Tr\xED Tu\u1EC7 (INT)", desc: "T\u0103ng MP t\u1ED1i \u0111a & S\xE1t th\u01B0\u01A1ng ph\xE9p thu\u1EADt" },
@@ -10579,6 +10517,7 @@
           <div class="info-pill">Th\u1EE7: <b>${d.def}</b> | Ch\xED M\u1EA1ng: <b>${Math.round(d.critRate * 100)}%</b></div>
           <div class="info-pill">C\xF4ng th\u1EE9c: <code>\u230A100 \xD7 Level^2.5\u230B</code></div>
         </div>
+        <div class="evolution-roadmap">${EVOLUTIONS.map((e) => `<div class="evolution-step ${state2.level >= e.level ? "unlocked" : ""}"><b>Lv.${e.level} \xB7 ${e.name}</b><small>${e.description}</small></div>`).join("")}</div>
         <div class="stat-rows">
           ${statDefs.map((sd) => {
           const val = state2.stats[sd.k];
@@ -10715,7 +10654,7 @@
           this.renderModal(state2, world2);
         };
       } else if (this.activeModal === "map") {
-        titleEl.textContent = "\u{1F5FA}\uFE0F B\u1EA3n \u0110\u1ED3 34 \u0110\u1EA1i Linh T\u1EC9nh (Waypoints 3 M\xE0u)";
+        titleEl.textContent = "\u{1F5FA}\uFE0F Vi\u1EC7t Nam \xB7 H\xE0nh Tr\xECnh 34 T\u1EC9nh Th\xE0nh";
         const curProv = world2.province;
         bodyEl.innerHTML = `
         <div class="map-legend">
@@ -10725,19 +10664,7 @@
         </div>
         <div class="map-layout">
           <div class="vn-map-board">
-            ${PROVINCES.map((p) => {
-          const st = getWaypointStatus(state2, p);
-          const isCur = p.id === curProv.id;
-          const isNeighbor = curProv.neighbors.includes(p.id);
-          return `
-                <button class="map-node ${st} ${isCur ? "current" : ""} ${isNeighbor ? "neighbor" : ""}"
-                  style="left:${p.x}%; top:${p.y}%;"
-                  data-prov="${p.id}"
-                  title="${p.name} (Lv.${p.minLevel}+)${isNeighbor ? " [T\u1EC9nh l\xE2n c\u1EADn]" : ""}">
-                  <span class="node-dot"></span>
-                  <span class="node-lbl">${p.name.split(" - ")[0]}</span>
-                </button>`;
-        }).join("")}
+            ${renderProvinceMap(PROVINCES, state2, curProv, getWaypointStatus)}
           </div>
           <div class="region-list">
             ${REGIONS.map((r) => `
@@ -10751,7 +10678,7 @@
           const label = st === "green" ? "D\u1ECBch chuy\u1EC3n" : canWalk ? "\u0110i b\u1ED9 sang" : `Lv.${p.minLevel}`;
           return `
                       <button class="prov-row ${st} ${p.id === curProv.id ? "current" : ""}" data-prov="${p.id}">
-                        <span>${p.name}</span>
+                        <span>${PROVINCES.indexOf(p) + 1}. ${p.name}</span>
                         <small>${label}</small>
                       </button>`;
         }).join("")}
@@ -11340,10 +11267,10 @@
     const jThumb = document.getElementById("joystick-thumb");
     if (jBase && jThumb) {
       const updateJoy = (clientX, clientY) => {
-        const rect = jBase.getBoundingClientRect();
-        const cx = rect.left + rect.width / 2;
-        const cy = rect.top + rect.height / 2;
-        const maxR = rect.width / 2 - 10;
+        const rect2 = jBase.getBoundingClientRect();
+        const cx = rect2.left + rect2.width / 2;
+        const cy = rect2.top + rect2.height / 2;
+        const maxR = rect2.width / 2 - 10;
         let dx = clientX - cx, dy = clientY - cy;
         const dist = Math.hypot(dx, dy);
         if (dist > maxR) {
@@ -11710,9 +11637,9 @@
     requestAnimationFrame(loop);
   }
   function initApp() {
-    const canvas = document.getElementById("game-canvas");
+    const canvas2 = document.getElementById("game-canvas");
     const textCanvas = document.getElementById("ui-text-canvas");
-    renderer = new PixelRenderer(canvas, textCanvas);
+    renderer = new PixelRenderer(canvas2, textCanvas);
     ui = new UIManager({ travelToProvince });
     const loaded = loadState();
     if (loaded?.tampered) {

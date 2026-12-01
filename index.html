@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Làng Phù Thủy Việt Nam — Huyền Tích 34 Linh Tỉnh</title>
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=frog-evolution-1">
 </head>
 <body>
   <div id="app-root">
@@ -15,18 +15,24 @@
         <div class="title-header">
           <div class="badge-top">WIZARD VILLAGE · HÀNH TRÌNH PHÉP THUẬT</div>
           <h1>Làng Phù Thủy</h1>
-          <p class="subtitle">Bước qua cánh cổng cổ. Đánh thức phép thuật trong bạn.</p>
+          <p class="subtitle">Từ Ếch Linh đến Người Có Sừng · Võ thuật & Ma pháp · 34 tỉnh thành</p>
         </div>
 
         <div class="create-layout">
           <div class="preview-pane">
             <canvas id="preview-mage-canvas" width="72" height="68"></canvas>
-            <div class="preview-caption">Người giữ linh mạch · Hành trình của bạn bắt đầu từ đây</div>
+            <div class="preview-caption">Xem trước tiến hóa · Nhân vật mới luôn bắt đầu ở Lv.1</div>
+            <div class="evolution-preview">
+              <button class="active" data-preview-level="1">Lv.1 · Ếch Linh</button>
+              <button data-preview-level="10">Lv.10 · Chiến Binh</button>
+              <button data-preview-level="30">Lv.30 · Bán Nhân</button>
+              <button data-preview-level="60">Lv.60 · Có Sừng</button>
+            </div>
             <div class="hat-selector">
-              <span>Trang Phục Đầu:</span>
-              <button class="hat-btn active" data-hat="witch">🧙 Mũ Phù Thủy</button>
-              <button class="hat-btn" data-hat="nonla">🎋 Nón Lá Bùa</button>
-              <button class="hat-btn" data-hat="none">💇 Tóc Tự Do</button>
+              <span>Phụ kiện:</span>
+              <button class="hat-btn active" data-hat="witch">🥋 Băng Võ Sĩ</button>
+              <button class="hat-btn" data-hat="nonla">🎋 Băng Cổ Ngữ</button>
+              <button class="hat-btn" data-hat="none">Không Phụ Kiện</button>
             </div>
           </div>
 
@@ -84,6 +90,7 @@
                 <b id="hud-name">Phù Thủy</b>
                 <span class="lv-pill" id="hud-level">Lv.1</span>
               </div>
+              <div id="hud-evolution" class="evolution-hud">Ếch Linh · Tiến hóa Lv.10</div>
               <div class="bar-wrap"><div class="bar-fill hp" id="hud-hp-fill"></div><span id="hud-hp-text">HP</span></div>
               <div class="bar-wrap"><div class="bar-fill mp" id="hud-mp-fill"></div><span id="hud-mp-text">MP</span></div>
               <div class="bar-wrap"><div class="bar-fill exp" id="hud-exp-fill"></div><span id="hud-exp-text">EXP</span></div>
@@ -142,9 +149,9 @@
               <button class="act-btn" id="btn-mount-hud">🐉 Thú Cưỡi [R]</button>
             </div>
             <div class="skill-row">
-              <button class="sk-btn main" id="skill-btn-basic" title="Liên Hoàn Trượng Pháp [Space / J]">
-                <svg viewBox="0 0 24 24" class="sk-ico"><path d="M4 20L16 8M14 6l4-2-2 4-2-2z" stroke="#fde047" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="17" cy="7" r="2.6" fill="#fef08a"/></svg>
-                <span class="sk-key">J</span><small>Trượng</small><span class="sk-cd"></span>
+              <button class="sk-btn main" id="skill-btn-basic" title="Liên Hoàn Quyền [Space / J]">
+                <svg viewBox="0 0 24 24" class="sk-ico"><path d="M5 13V8h3V5h3v1h3v1h3v2h3v7l-5 5H8l-3-8z" fill="#ebc88a" stroke="#734a35" stroke-width="1.5"/><path d="M8 8v5m3-6v6m3-5v5m3-3v4" stroke="#9c714e"/></svg>
+                <span class="sk-key">J</span><small>Đấm Tay</small><span class="sk-cd"></span>
               </button>
               <button class="sk-btn fire" id="skill-btn-fireball" title="Cầu Lửa Phượng Hoàng [Z / 1] • 14 MP">
                 <svg viewBox="0 0 24 24" class="sk-ico"><path d="M12 3c2 3 5 5 5 9a5 5 0 1 1-10 0c0-2 1-4 2-5 0 2 1 3 2 3-1-2 0-5 1-7z" fill="#fb923c" stroke="#fde047" stroke-width="1.2"/></svg>
@@ -197,6 +204,6 @@
     </div>
   </div>
 
-  <script src="js/bundle.js"></script>
+  <script src="js/bundle.js?v=frog-evolution-1"></script>
 </body>
 </html>

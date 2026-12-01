@@ -1,3 +1,4 @@
+import { provinceVisual, destinationPoint } from "./provinceVisuals.js";
 // 34 Đại Linh Tỉnh Việt Nam chia theo 6 Vùng Linh Mạch (Level 1 - 120)
 
 export const REGIONS = [
@@ -260,6 +261,15 @@ export const PROVINCES = [
     boss: { name: "Ma Vương Hắc Ám Thôn Thiên", fx: "flying-skull", hp: 3500000, atk: 10500, exp: 3000000, gold: 750000 }
   }
 ];
+
+// Preserve save IDs and gameplay links while displaying the current 34 province names.
+for (const province of PROVINCES) {
+  const visual = provinceVisual(province.id);
+  province.previousName = province.name;
+  province.name = visual.name;
+  province.landmark = visual.landmark;
+  Object.assign(province, destinationPoint(province.id));
+}
 
 export function getProvince(id) {
   return PROVINCES.find(p => p.id === id) || PROVINCES[0];

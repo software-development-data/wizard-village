@@ -24,7 +24,7 @@ import { DRAGON_JEWELS } from "./data/items.js";
 import { WORLD_W, GROUND_Y } from "./world.js";
 
 export const SKILLS = [
-  { id: "basic", key: "J", alt: "Space", name: "Liên Hoàn Trượng Pháp", mp: 0, cd: 0.32, desc: "3 nhịp đánh áp sát, hồi +5 MP đòn thứ 3." },
+  { id: "basic", key: "J", alt: "Space", name: "Liên Hoàn Quyền", mp: 0, cd: 0.32, desc: "3 nhịp đánh áp sát, hồi +5 MP đòn thứ 3." },
   { id: "fireball", key: "Z", alt: "1", name: "Cầu Lửa Phượng Hoàng", mp: 14, cd: 1.3, desc: "Phóng cầu lửa PixelFX nổ lan khi chạm mục tiêu." },
   { id: "icelance", key: "X", alt: "2", name: "Băng Tiễn Hàn Băng", mp: 18, cd: 2.0, desc: "Bắn 3 mũi băng xuyên mục tiêu & làm chậm 40% trong 3s." },
   { id: "lightning", key: "K", alt: "3", name: "Thiên Lôi Giáng Thế", mp: 28, cd: 3.5, desc: "Sét giật lan tối đa 4 quái vật xung quanh." },

@@ -1,3 +1,4 @@
+import { getEvolution } from "./evolution.js";
 // Trạng thái Game Toàn Cục - Làng Phù Thủy (Stat Cap 201, EXP n^2.5, Anti-Cheat Farm Signature, Waypoints 34 Tỉnh)
 
 import { ACADEMIES, HERBS, PETS_CATALOG, MARKET_ITEMS_BASE, MARKET_TAX } from "./data/items.js";
@@ -226,6 +227,7 @@ export function allocateStat(state, key, amount = 1) {
 }
 
 export function grantExp(state, amount) {
+  const oldForm = getEvolution(state.level);
   state.exp += Math.max(0, Math.floor(amount));
   let leveled = 0;
   while (state.level < 120) {
@@ -244,6 +246,8 @@ export function grantExp(state, amount) {
     recalcVitality(state, true);
     addLog(state, `Thăng cấp Lv.${state.level}! Nhận +${leveled * 5} điểm Tiềm Năng (Cap ${STAT_CAP}).`);
   }
+  const newForm = getEvolution(state.level);
+  if (newForm.id !== oldForm.id) addLog(state, `✨ TIẾN HÓA: ${oldForm.name} → ${newForm.name}!`);
   return leveled;
 }
 

@@ -419,3 +419,33 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
  .hud-bottom { gap:4px; } .skills-dock { max-width:270px; }
  #joystick-base { width:68px; height:68px; }
 }
+
+/* One pixel grid for the entire game world; HUD text stays readable. */
+#game-canvas, #preview-mage-canvas { image-rendering: pixelated; }
+.evolution-preview { display:grid; grid-template-columns:1fr 1fr; gap:5px; width:100%; }
+.evolution-preview button { padding:7px 4px; color:#b8ccc4; font-size:11px; background:#142a35; border:1px solid #466569; border-radius:4px; cursor:pointer; }
+.evolution-preview button.active { border-color:#ebcb85; color:#f0d79f; background:#5f573b55; }
+.evolution-hud { color:#c5e5a2; font-size:10px; margin:4px 0; }
+.evolution-roadmap { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:12px 0 18px; }
+.evolution-step { padding:10px; border:1px solid #436069; background:#172d38; color:#90a8ac; font-size:12px; }
+.evolution-step small { display:block; line-height:1.5; margin-top:6px; }
+.evolution-step.unlocked { border-color:#d4bb7c; color:#e6d6ae; }
+.modal-window { width:min(1120px,100%); }
+.map-layout { grid-template-columns:420px 1fr; gap:16px; }
+.vn-map-board { height:570px; background:linear-gradient(140deg,#172b43,#102439); border-color:#49646e; }
+.vn-outline { width:100%; height:100%; position:absolute; inset:0; }
+.map-node { z-index:2; justify-content:center; padding:0; }
+.map-node .node-dot { width:18px; height:18px; display:flex; justify-content:center; align-items:center; font-size:10px; font-weight:800; color:#08191f; border:1px solid #c2d4c0; }
+.map-node.gray { opacity:1; }
+.map-node.gray .node-dot { color:#dce6e1; border-color:#95a9af; }
+.map-node .node-lbl { display:none; position:absolute; left:21px; top:0; font-size:12px; background:#102531; padding:4px 7px; border:1px solid #b9cbb3; border-radius:4px; }
+.map-node:hover, .map-node:focus-visible { z-index:5; }
+.map-node:hover .node-lbl, .map-node:focus-visible .node-lbl { display:block; }
+.map-node.current .node-dot { transform:none; outline:2px solid #fff3b8; box-shadow:0 0 10px #eddf91; }
+.map-caption { position:absolute; bottom:10px; right:12px; color:#bdd2ce; font-size:11px; line-height:1.7; text-align:right; pointer-events:none; }
+.map-caption small { font-size:9px; color:#789b9f; }
+.region-list { max-height:570px; }
+.reg-provs { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.prov-row { min-height:34px; font-size:11px; }
+@media(max-width:900px){ .map-layout { grid-template-columns:330px 1fr; }.vn-map-board{height:510px;}.reg-provs{grid-template-columns:1fr;} }
+@media(max-width:700px){ .map-layout{grid-template-columns:1fr;}.vn-map-board{height:540px;}.region-list{max-height:none;}.evolution-roadmap{grid-template-columns:1fr 1fr;} }

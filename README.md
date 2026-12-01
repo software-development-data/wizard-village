@@ -1,6 +1,6 @@
 # Wizard Village · Làng Phù Thủy
 
-Game nhập vai hành động 2D trên trình duyệt, dựa trên mã nguồn Làng Phù Thủy được cung cấp. Đồ họa nhân vật và cảnh vật vẽ bằng Canvas 2D, dùng đường cong và cạnh khử răng cưa. Giữ hệ thống chiến đấu và thư viện hiệu ứng PixelFX hiện có.
+Game nhập vai hành động 2D trên trình duyệt, dựa trên mã nguồn Làng Phù Thủy được cung cấp. Nhân vật, thú cưỡi và cảnh vật dùng cùng lưới pixel, đồng bộ với hoạt ảnh quái PixelFX. Giữ hệ thống chiến đấu và thư viện hiệu ứng PixelFX hiện có.
 
 ## Chơi game
 
@@ -13,6 +13,14 @@ npm start
 
 Truy cập http://localhost:4173. Có thể đổi cổng bằng biến môi trường `PORT`.
 
+## Tiến hóa
+
+Nhân vật mới bắt đầu là **Ếch Linh (Lv.1)**, tiến hóa tự động thành **Ếch Chiến Binh (Lv.10)**, **Bán Nhân Có Sừng (Lv.30)** và **Người Có Sừng (Lv.60)**. Đánh thường dùng liên hoàn quyền, không cần đũa phép. Cấp đã lưu quyết định hình thái nên tiến trình cũ được giữ nguyên. Nút xem trước hình thái ở màn tạo nhân vật không đổi cấp khởi đầu.
+
+Bản đồ có nền hình dáng Việt Nam từ Natural Earth (public domain), 34 điểm đến đánh số và nhãn không chồng nhau. Đây là sơ đồ hành trình, không phải bản đồ ranh giới hành chính. Mỗi điểm đến có tên tỉnh/thành hiện tại, màu cảnh, địa danh và cảnh nền đặc trưng; nhiều tỉnh cùng nhóm địa hình vẫn chia sẻ một số mô-típ đồ họa.
+
+Chạy `npm test` để kiểm tra mốc tiến hóa, lưu tiến trình, đấm cận chiến và dữ liệu 34 tỉnh.
+
 ## Điều khiển
 
 - A/D hoặc phím mũi tên: di chuyển; W: nhảy / giữ để bay; S: xuống bệ.
@@ -24,12 +32,13 @@ Truy cập http://localhost:4173. Có thể đổi cổng bằng biến môi tr�
 
 Sửa các module trong `js/`, sau đó chạy `npm run build` để cập nhật `js/bundle.js`. Hai trang HTML sử dụng cùng bundle.
 
-- `animeCharacter2d.js`: nhân vật, trang phục, hoạt ảnh và thú cưỡi 2D.
+- `pixelCharacter.js`, `evolution.js`: sprite nhân vật, hoạt ảnh đấm tay, thú cưỡi và mốc tiến hóa.
+- `provinceScenery.js`, `data/provinceVisuals.js`, `mapView.js`: cảnh tỉnh thành và bản đồ.
 - `scenery2d.js`: cảnh nhiều lớp, địa hình, nhà và hiệu ứng phép mượt.
 - `renderer.js`: ghép cảnh, camera, PixelFX và chữ HD.
 - `state.js`, `combat.js`, `world.js`, `farming.js`, `ui.js`: logic game gốc.
 
-Tiến trình lưu trong localStorage của trình duyệt. Máy chủ Node chỉ phục vụ file tĩnh; lựa chọn “máy chủ” trong game không tạo kết nối nhiều người chơi. Các file PHP/SQL là phần backend được cung cấp, chưa được triển khai hay kiểm thử tích hợp. Một số hiệu ứng đặc biệt vẫn dùng buffer PixelFX được lọc mượt; nhân vật và cảnh vật dùng Canvas 2D trực tiếp.
+Tiến trình lưu trong localStorage của trình duyệt. Máy chủ Node chỉ phục vụ file tĩnh; lựa chọn “máy chủ” trong game không tạo kết nối nhiều người chơi. Các file PHP/SQL là phần backend được cung cấp, chưa được triển khai hay kiểm thử tích hợp. Hiệu ứng PixelFX và cảnh vật được ghép lên một lưới pixel chung; chữ HUD dùng lớp HD riêng.
 
 ## Thư viện
 

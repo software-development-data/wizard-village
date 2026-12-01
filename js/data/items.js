@@ -113,9 +113,9 @@ export const MOUNTS = [
 ];
 
 export const EQUIP_SLOTS = [
-  { id: "staff", name: "Trượng Phép", stat: "atk", base: 18 },
+  { id: "staff", name: "Hộ Thủ Linh Quyền", stat: "atk", base: 18 },
   { id: "robe", name: "Áo Choàng", stat: "def", base: 12 },
-  { id: "hat", name: "Mũ Phù Thủy", stat: "maxHp", base: 140 },
+  { id: "hat", name: "Băng Võ Sĩ", stat: "maxHp", base: 140 },
   { id: "ring", name: "Nhẫn Cổ Ngữ", stat: "maxMp", base: 90 }
 ];
 

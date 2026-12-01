@@ -12,7 +12,7 @@ export function crystal(c,x,y,size,color) {
   c.restore();
 }
 export function drawForest(c,ox,t,region,groundY) {
-  const warm=region.id===4, col=warm?'#ffb670':'#8ee8d4';
+  const warm=region.biome==='volcanic', col=warm?'#ffb670':'#8ee8d4';
   // Distant spires and pine groves move more slowly than the player.
   for(let i=-1;i<12;i++){
     const x=i*82-(ox*.32)%82, h=36+(Math.sin(i*7.2)+1)*24;
@@ -32,7 +32,7 @@ export function drawForest(c,ox,t,region,groundY) {
   }c.globalAlpha=1;
 }
 export function drawTerrain(c,ox,y,region,t){
-  const lava=region.id===4;
+  const lava=region.biome==='volcanic';
   const colors=lava?['#77574d','#4c3c43','#ffad67']:['#758e9d','#3a5266','#a8dbc1'];
   c.fillStyle=colors[1];c.fillRect(ox-4,y,648,60);
   // Irregular stone faces, lit facets, and seams instead of rectangular tiles.
@@ -51,7 +51,7 @@ export function drawTerrain(c,ox,y,region,t){
   }
 }
 export function drawRuinPlatform(c,p,region){
-  const {x,y,w}=p, lava=region.id===4;
+  const {x,y,w}=p, lava=region.biome==='volcanic';
   c.save();
   shape(c,[[x,y],[x+w,y],[x+w-3,y+12],[x+w-17,y+22],[x+19,y+20],[x+3,y+11]],'#4c6275');
   for(let i=0;i<w-8;i+=24){

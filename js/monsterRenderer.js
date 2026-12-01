@@ -73,7 +73,7 @@ export class MonsterRenderer {
       ctx.beginPath();ctx.ellipse(0,1,27,5,0,0,Math.PI*2);ctx.stroke();
     }
     ctx.scale(enemy.flip ? -1 : 1, 1);
-    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingEnabled = false;
     ctx.imageSmoothingQuality = 'high';
     if (enemy.hitFlash > 0) ctx.filter = 'brightness(1.8)';
     ctx.drawImage(sprite.canvas, -ANCHOR_X * scale, -ANCHOR_Y * scale, WIDTH * scale, HEIGHT * scale);

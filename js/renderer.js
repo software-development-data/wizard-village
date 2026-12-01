@@ -1,3 +1,5 @@
+import { provinceVisual } from "./data/provinceVisuals.js";
+import { drawProvinceScenery } from "./provinceScenery.js";
 import { MonsterRenderer, monsterLabelHeight } from "./monsterRenderer.js";
 import { drawForest, drawTerrain, drawRuinPlatform, drawVillage, drawSmoothMagic, drawPortal2D, drawSpiritPet } from "./scenery2d.js";
 // Bộ Dựng Hình 2D HD Anime + Hạt PixelFX Mịn (1280x720 mượt nét như Avatar 2D / MapleStory)
@@ -16,7 +18,7 @@ import * as butterflyFx from "../pixelfx/fx/critters/butterfly.js";
 import * as spiritFlameFx from "../pixelfx/fx/fire/spirit-flame.js";
 import * as arcaneOrbFx from "../pixelfx/fx/arcane/arcane-orb.js";
 
-import { drawAnimeMage2D, drawBeastMount2D } from "./animeCharacter2d.js";
+import { drawPixelFighter, drawPixelMount } from "./pixelCharacter.js";
 import { FARM_PLOT_POSITIONS, PLATFORMS, MONOLITH_X, MONOLITH_Y, LEFT_PORTAL_X, LEFT_PORTAL_Y, PORTAL_X, PORTAL_Y, WORLD_W, GROUND_Y } from "./world.js";
 import { HERBS } from "./data/items.js";
 import { getActivePet, getWaypointStatus } from "./state.js";
@@ -45,7 +47,10 @@ export class PixelRenderer {
     this.canvas.width = 1280;
     this.canvas.height = 720;
     this.ctx = canvas.getContext("2d");
-    this.ctx.imageSmoothingEnabled = true;
+    this.ctx.imageSmoothingEnabled = false;
+    this.pixelScene = document.createElement("canvas");
+    this.pixelScene.width = VIEW_W; this.pixelScene.height = VIEW_H;
+    this.pixelCtx = this.pixelScene.getContext("2d");
 
     this.textCanvas = textCanvas;
     if (this.textCanvas) {
@@ -80,7 +85,7 @@ export class PixelRenderer {
     ctx.clearRect(0, 0, 1280, 720);
     ctx.scale(2, 2); // Hệ tọa độ logic 640x360 vẽ ở độ phân giải HD 1280x720 siêu mịn!
 
-    const reg = world.region;
+    const reg = { ...world.region, ...provinceVisual(world.province.id) };
     const skyCols = reg.sky;
     const gndCols = reg.ground;
     const skyEndY = GROUND_Y - VIEW_OY;
@@ -139,6 +144,7 @@ export class PixelRenderer {
     ctx.fill();
 
     drawForest(ctx, ox, timeSec, reg, skyEndY);
+    drawProvinceScenery(ctx, world.province, ox, timeSec, skyEndY);
 
     // Chuyển sang không gian World theo Camera
     ctx.save();
@@ -187,8 +193,8 @@ export class PixelRenderer {
         ctx.fillStyle = "rgba(0,0,0,0.28)";
         ctx.beginPath(); ctx.ellipse(disciple.x, GROUND_Y + 1, 8, 2.5, 0, 0, Math.PI * 2); ctx.fill();
       }
-      drawAnimeMage2D(ctx, disciple.x, disciple.y, {
-        academy: state.academy,
+      drawPixelFighter(ctx, disciple.x, disciple.y, {
+        level: state.level, academy: state.academy,
         hat: "nonla",
         animState: disciple.animState,
         animTime: disciple.animTime,
@@ -200,8 +206,8 @@ export class PixelRenderer {
 
     // 9. Phân Thân Bùa Giấy (Anime 2D)
     for (const c of combat.clones) {
-      drawAnimeMage2D(ctx, c.x, c.y, {
-        academy: state.academy,
+      drawPixelFighter(ctx, c.x, c.y, {
+        level: state.level, academy: state.academy,
         hat: state.hat,
         animState: "fly",
         animTime: c.animT,
@@ -216,14 +222,14 @@ export class PixelRenderer {
       ctx.beginPath(); ctx.ellipse(player.x, GROUND_Y + 1, 10, 3, 0, 0, Math.PI * 2); ctx.fill();
     }
     for (const g of player.ghosts) {
-      drawAnimeMage2D(ctx, g.x, g.y, {
-        academy: state.academy, hat: state.hat, animState: "dash", animTime: 0, flip: g.flip, alpha: g.alpha * 0.55
+      drawPixelFighter(ctx, g.x, g.y, {
+        level: state.level, academy: state.academy, hat: state.hat, animState: "dash", animTime: 0, flip: g.flip, alpha: g.alpha * 0.55
       });
     }
 
-    const mountOffsetY = state.activeMount !== "none" ? -12 : 0;
+    const mountOffsetY = state.activeMount !== "none" ? -24 : 0;
     if (state.activeMount !== "none") {
-      drawBeastMount2D(ctx, player.x, player.y, player.flip, state.activeMount, timeSec);
+      drawPixelMount(ctx, player.x, player.y, player.flip, state.activeMount, timeSec);
     } else if (player.isFlying) {
       ctx.fillStyle = "rgba(56, 189, 248, 0.45)";
       ctx.beginPath();
@@ -231,8 +237,8 @@ export class PixelRenderer {
       ctx.fill();
     }
 
-    drawAnimeMage2D(ctx, player.x, player.y + mountOffsetY, {
-      academy: state.academy,
+    drawPixelFighter(ctx, player.x, player.y + mountOffsetY, {
+      level: state.level, academy: state.academy,
       hat: state.hat,
       animState: player.animState,
       animTime: player.animTime,
@@ -276,9 +282,9 @@ export class PixelRenderer {
 
     composite(f, this.img.data, null);
     this.fxCtx.putImageData(this.img, 0, 0);
-    // Vẽ lớp PixelFX lên trên canvas HD 1280x720 với lọc mượt để hạt hòa vào nét 2D
+    // Composite native PixelFX onto the shared world pixel grid.
     ctx.save();
-    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingEnabled = false;
     ctx.drawImage(this.fxCanvas, 0, 0, 1280, 720);
     ctx.restore();
 
@@ -290,6 +296,14 @@ export class PixelRenderer {
     if (activePet) drawSpiritPet(ctx, player.x + (player.flip ? 24 : -24), player.y - 28, timeSec);
     drawSmoothMagic(ctx, combat, timeSec);
     ctx.restore();
+
+    // Quantize the complete world (terrain, sprites, mounts, magic) to one pixel grid.
+    this.pixelCtx.imageSmoothingEnabled = false;
+    this.pixelCtx.clearRect(0, 0, VIEW_W, VIEW_H);
+    this.pixelCtx.drawImage(this.canvas, 0, 0, VIEW_W, VIEW_H);
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, 1280, 720);
+    ctx.drawImage(this.pixelScene, 0, 0, 1280, 720);
 
     // 12. Lớp chữ HD sắc nét tuyệt đối
     this.drawCrispLabels(ox, state, world, player, disciple);
@@ -482,7 +496,7 @@ export class PixelRenderer {
     if (disciple) {
       drawLbl(disciple.x, disciple.y - 49, state.disciple.name, "#6ee7b7", 12);
     }
-    const mountOffsetY = state.activeMount !== "none" ? -12 : 0;
+    const mountOffsetY = state.activeMount !== "none" ? -24 : 0;
     drawLbl(player.x, player.y + mountOffsetY - 54, `${state.playerName} (Lv.${state.level})`, state.awakenedTimer > 0 ? "#fde047" : "#ffffff", 13);
 
     ctx.restore();

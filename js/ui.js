@@ -1,3 +1,4 @@
+import { renderProvinceMap } from "./mapView.js";
 // Giao diện HUD & 8 Hệ Thống Chuyên Sâu - Làng Phù Thủy PixelFX
 
 import { ACADEMIES, HERBS, FARM_STEP_NAMES, PETS_CATALOG, MOUNTS, EQUIP_SLOTS, DRAGON_JEWELS, MARKET_TAX } from "./data/items.js";
@@ -5,7 +6,8 @@ import { REGIONS, PROVINCES, getProvince, getRegion } from "./data/provinces.js"
 import { STAT_CAP, expForNextLevel, allocateStat, getWaypointStatus, getActivePet, recalcVitality, addLog, verifyPlotSig, saveState } from "./state.js";
 import { interactFarmPlot, simulateFarmThiefRaid, tickFarm } from "./farming.js";
 import { SKILLS } from "./combat.js";
-import { drawAnimeMage2D } from "./animeCharacter2d.js";
+import { drawPixelFighter } from "./pixelCharacter.js";
+import { EVOLUTIONS, getEvolution, nextEvolution } from "./evolution.js";
 
 const DISCIPLE_MODES = [
   { id: "attack", label: "⚔️ Tự Đánh" },
@@ -17,6 +19,7 @@ const DISCIPLE_MODES = [
 export class UIManager {
   constructor(callbacks) {
     this.cb = callbacks;
+    this.previewLevel = 1;
     this.activeModal = null;
     this.selectedSeed = "huyet_nguyet";
     this.breedSelection = [];
@@ -29,6 +32,12 @@ export class UIManager {
       loadBtn.onclick = onLoadSaved;
     }
 
+    document.querySelectorAll('[data-preview-level]').forEach(btn => {
+      btn.onclick = () => {
+        this.previewLevel = Number(btn.dataset.previewLevel);
+        document.querySelectorAll('[data-preview-level]').forEach(b => b.classList.toggle('active', b === btn));
+      };
+    });
     const startBtn = document.getElementById("btn-start-game");
     startBtn.onclick = () => {
       const name = (document.getElementById("inp-char-name").value || "").trim() || "Tiểu Phù Thủy";
@@ -66,12 +75,17 @@ export class UIManager {
     ctx.scale(5.5, 5.5);
     ctx.fillStyle = "#8ce7da22";
     ctx.beginPath(); ctx.ellipse(0, 0, 21, 5, 0, 0, Math.PI * 2); ctx.fill();
-    drawAnimeMage2D(ctx, 0, 0, { academy, hat, animState: "idle", animTime: timeSec });
+    drawPixelFighter(ctx, 0, 0, { level: this.previewLevel, academy, hat, animState: "idle", animTime: timeSec });
     ctx.restore();
   }
 
   updateHud(state, world, player, combat) {
     const d = state.derived;
+    const evolutionText = document.getElementById('hud-evolution');
+    if (evolutionText) {
+      const form = getEvolution(state.level), next = nextEvolution(state.level);
+      evolutionText.textContent = `${form.name} · ${next ? `Tiến hóa Lv.${next.level}` : 'Tiến hóa hoàn chỉnh'}`;
+    }
     const needExp = expForNextLevel(state.level);
 
     document.getElementById("hud-name").textContent = state.playerName;
@@ -203,7 +217,7 @@ export class UIManager {
       const needExp = expForNextLevel(state.level);
       const d = state.derived;
       const statDefs = [
-        { k: "STR", name: "Sức Mạnh (STR)", desc: "Tăng sát thương Trượng vật lý & cận chiến" },
+        { k: "STR", name: "Sức Mạnh (STR)", desc: "Tăng sát thương đấm tay & cận chiến" },
         { k: "AGI", name: "Nhanh Nhẹn (AGI)", desc: "Tăng Tốc độ di chuyển, thi triển, Né & Chí Mạng" },
         { k: "VIT", name: "Thể Lực (VIT)", desc: "Tăng HP tối đa & Phòng thủ chống chịu" },
         { k: "INT", name: "Trí Tuệ (INT)", desc: "Tăng MP tối đa & Sát thương phép thuật" },
@@ -218,6 +232,7 @@ export class UIManager {
           <div class="info-pill">Thủ: <b>${d.def}</b> | Chí Mạng: <b>${Math.round(d.critRate * 100)}%</b></div>
           <div class="info-pill">Công thức: <code>⌊100 × Level^2.5⌋</code></div>
         </div>
+        <div class="evolution-roadmap">${EVOLUTIONS.map(e => `<div class="evolution-step ${state.level >= e.level ? 'unlocked' : ''}"><b>Lv.${e.level} · ${e.name}</b><small>${e.description}</small></div>`).join('')}</div>
         <div class="stat-rows">
           ${statDefs.map(sd => {
             const val = state.stats[sd.k];
@@ -357,7 +372,7 @@ export class UIManager {
     }
 
     else if (this.activeModal === "map") {
-      titleEl.textContent = "🗺️ Bản Đồ 34 Đại Linh Tỉnh (Waypoints 3 Màu)";
+      titleEl.textContent = "🗺️ Việt Nam · Hành Trình 34 Tỉnh Thành";
       const curProv = world.province;
       bodyEl.innerHTML = `
         <div class="map-legend">
@@ -367,19 +382,7 @@ export class UIManager {
         </div>
         <div class="map-layout">
           <div class="vn-map-board">
-            ${PROVINCES.map(p => {
-              const st = getWaypointStatus(state, p);
-              const isCur = p.id === curProv.id;
-              const isNeighbor = curProv.neighbors.includes(p.id);
-              return `
-                <button class="map-node ${st} ${isCur ? "current" : ""} ${isNeighbor ? "neighbor" : ""}"
-                  style="left:${p.x}%; top:${p.y}%;"
-                  data-prov="${p.id}"
-                  title="${p.name} (Lv.${p.minLevel}+)${isNeighbor ? " [Tỉnh lân cận]" : ""}">
-                  <span class="node-dot"></span>
-                  <span class="node-lbl">${p.name.split(" - ")[0]}</span>
-                </button>`;
-            }).join("")}
+            ${renderProvinceMap(PROVINCES, state, curProv, getWaypointStatus)}
           </div>
           <div class="region-list">
             ${REGIONS.map(r => `
@@ -393,7 +396,7 @@ export class UIManager {
                     const label = st === "green" ? "Dịch chuyển" : canWalk ? "Đi bộ sang" : `Lv.${p.minLevel}`;
                     return `
                       <button class="prov-row ${st} ${p.id === curProv.id ? "current" : ""}" data-prov="${p.id}">
-                        <span>${p.name}</span>
+                        <span>${PROVINCES.indexOf(p)+1}. ${p.name}</span>
                         <small>${label}</small>
                       </button>`;
                   }).join("")}
