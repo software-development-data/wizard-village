@@ -1,3 +1,4 @@
+import { MonsterRenderer, monsterLabelHeight } from "./monsterRenderer.js";
 import { drawForest, drawTerrain, drawRuinPlatform, drawVillage, drawSmoothMagic, drawPortal2D, drawSpiritPet } from "./scenery2d.js";
 // Bộ Dựng Hình 2D HD Anime + Hạt PixelFX Mịn (1280x720 mượt nét như Avatar 2D / MapleStory)
 
@@ -61,6 +62,7 @@ export class PixelRenderer {
     this.frame = createFrame(VIEW_W, VIEW_H, 0, VIEW_OY);
     this.img = this.fxCtx.createImageData(VIEW_W, VIEW_H);
     this.camX = 0;
+    this.monsterRenderer = new MonsterRenderer();
 
     this.portalRight = createFx(portalFx, { x: PORTAL_X, y: PORTAL_Y, width: 15, height: 26, seed: 4 });
     this.portalLeft = createFx(portalFx, { x: LEFT_PORTAL_X, y: LEFT_PORTAL_Y, width: 13, height: 22, seed: 9 });
@@ -171,6 +173,7 @@ export class PixelRenderer {
 
     // 7. Quái vật 2D Anime / Fantasy sắc nét
     for (const e of world.enemies) {
+      if (e.x < ox - 110 || e.x > ox + VIEW_W + 110) continue;
       if (e.y < GROUND_Y - 2) {
         ctx.fillStyle = "rgba(0,0,0,0.3)";
         ctx.beginPath(); ctx.ellipse(e.x, GROUND_Y + 1, 9, 2.5, 0, 0, Math.PI * 2); ctx.fill();
@@ -428,74 +431,8 @@ export class PixelRenderer {
     ctx.restore();
   }
 
-  drawMonster2D(ctx, e, timeSec) {
-    const bob = e.isFlying ? Math.sin(timeSec * 4.5 + e.seed) * 3 : Math.abs(Math.sin(timeSec * 5 + e.seed)) * 1.5;
-    const scale = e.isBoss ? 1.55 : 1;
-    const dir = e.flip ? -1 : 1;
-
-    ctx.save();
-    ctx.translate(e.x, e.y - bob);
-    ctx.scale(dir * scale, scale);
-    ctx.strokeStyle = "#161224";
-    ctx.lineWidth = 1.25;
-
-    if (e.hitFlash > 0) {
-      ctx.filter = "brightness(1.8)";
-    }
-
-    if (e.fx === "slime") {
-      ctx.fillStyle = e.isBoss ? "#f59e0b" : "#4ade80";
-      ctx.beginPath();
-      ctx.arc(0, -9, 10, Math.PI, 0);
-      ctx.quadraticCurveTo(11, 0, 8, 0);
-      ctx.lineTo(-8, 0);
-      ctx.quadraticCurveTo(-11, 0, -10, -9);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = "#161224";
-      ctx.beginPath(); ctx.arc(3, -9, 1.5, 0, Math.PI * 2); ctx.arc(7, -9, 1.5, 0, Math.PI * 2); ctx.fill();
-    } else if (e.fx === "bat" || e.fx === "butterfly") {
-      const wing = Math.sin(timeSec * 14 + e.seed) * 5;
-      ctx.fillStyle = e.fx === "bat" ? "#6d28d9" : "#f472b6";
-      ctx.beginPath();
-      ctx.moveTo(0, -12);
-      ctx.quadraticCurveTo(-12, -20 + wing, -14, -8 + wing);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(0, -12);
-      ctx.quadraticCurveTo(12, -20 + wing, 14, -8 + wing);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.arc(0, -11, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#fde047";
-      ctx.beginPath(); ctx.arc(2, -12, 1.2, 0, Math.PI * 2); ctx.fill();
-    } else if (e.fx === "flying-skull" || e.fx === "eyeball") {
-      ctx.fillStyle = e.isBoss ? "#dc2626" : "#a855f7";
-      ctx.beginPath(); ctx.arc(0, -14, 9.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#fef08a";
-      ctx.beginPath(); ctx.arc(3.5, -15, 2.2, 0, Math.PI * 2); ctx.fill();
-    } else {
-      // Ghost / Wisp / Snake / Jellyfish
-      ctx.fillStyle = e.isBoss ? "#f43f5e" : "#38bdf8";
-      ctx.beginPath();
-      ctx.arc(0, -14, 8.5, Math.PI, 0);
-      ctx.lineTo(8.5, -2);
-      ctx.lineTo(3, -5);
-      ctx.lineTo(0, -1);
-      ctx.lineTo(-4, -5);
-      ctx.lineTo(-8.5, -2);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath(); ctx.arc(2, -14, 2, 0, Math.PI * 2); ctx.arc(6, -14, 1.7, 0, Math.PI * 2); ctx.fill();
-    }
-
-    if (e.slowTimer > 0) {
-      ctx.fillStyle = "rgba(125, 211, 252, 0.55)";
-      ctx.beginPath(); ctx.ellipse(0, -10, 12, 12, 0, 0, Math.PI * 2); ctx.fill();
-    }
-
-    ctx.restore();
+  drawMonster2D(ctx, enemy, timeSec) {
+    this.monsterRenderer.draw(ctx, enemy, timeSec);
   }
 
   drawCrispLabels(ox, state, world, player, disciple) {
@@ -532,13 +469,14 @@ export class PixelRenderer {
       const sy = (e.y - VIEW_OY) * scaleY;
       if (sx < -90 || sx > 1370) continue;
       const bw = e.isBoss ? 76 : 44;
-      const barY = sy - (e.isBoss ? 86 : 56);
+      const labelHeight = monsterLabelHeight(e);
+      const barY = sy - labelHeight * scaleY;
       const pct = Math.max(0, e.hp / e.maxHp);
       ctx.fillStyle = "rgba(0,0,0,0.8)";
       ctx.fillRect(sx - bw / 2 - 1, barY - 1, bw + 2, 6);
       ctx.fillStyle = e.isBoss ? "#facc15" : "#ef4444";
       ctx.fillRect(sx - bw / 2, barY, Math.round(bw * pct), 4);
-      drawLbl(e.x, e.y - (e.isBoss ? 47 : 31), e.name, e.isBoss ? "#fde047" : "#f8fafc", e.isBoss ? 14 : 12);
+      drawLbl(e.x, e.y - labelHeight - 5, e.name, e.isBoss ? "#fde047" : "#f8fafc", e.isBoss ? 14 : 12);
     }
 
     if (disciple) {
