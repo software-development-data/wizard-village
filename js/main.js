@@ -1,3 +1,4 @@
+import { installIcons } from "./icons.js";
 // Vòng Lặp Chính - Làng Phù Thủy PixelFX (Lối Chơi 2D Platformer Bay Lượn Chuẩn Ngọc Rồng Online)
 
 import { createInitialState, loadState, saveState, clearSavedState, recalcVitality, addLog, getActivePet } from "./state.js";
@@ -88,7 +89,7 @@ function travelToProvince(provinceId, viaPortal) {
   combat.blackHoles = [];
   combat.clones = [];
   combat.spawnFx(blinkInFx, player.x, player.y, {});
-  addLog(state, `${viaPortal ? "🌀 Dịch chuyển tới" : "🚶 Đã đặt chân tới"} ${prov.name}! ${!state.visitedProvinces.includes(prov.id) ? "Hãy nhảy lên Cột Đá Linh Mạch giữa map để mở Waypoint Xanh!" : ""}`);
+  addLog(state, `${viaPortal ? " Dịch chuyển tới" : " Đã đặt chân tới"} ${prov.name}! ${!state.visitedProvinces.includes(prov.id) ? "Hãy nhảy lên Cột Đá Linh Mạch giữa map để mở Waypoint Xanh!" : ""}`);
   saveState(state);
 }
 
@@ -100,13 +101,13 @@ function tryInteract() {
       if (state.level >= prov.minLevel) {
         state.visitedProvinces.push(prov.id);
         combat.spawnFx(blinkInFx, MONOLITH_X, MONOLITH_Y, {});
-        addLog(state, `🟢 Đã chạm Cột Đá Linh Mạch! Lưu tọa độ dịch chuyển ${prov.name}.`);
+        addLog(state, ` Đã chạm Cột Đá Linh Mạch! Lưu tọa độ dịch chuyển ${prov.name}.`);
         saveState(state);
       } else {
-        addLog(state, `🔒 Cần Lv.${prov.minLevel} để kích hoạt Cột Đá Linh Mạch tại ${prov.name}.`);
+        addLog(state, ` Cần Lv.${prov.minLevel} để kích hoạt Cột Đá Linh Mạch tại ${prov.name}.`);
       }
     } else {
-      addLog(state, `🟢 Waypoint ${prov.name} đã được kích hoạt sẵn.`);
+      addLog(state, ` Waypoint ${prov.name} đã được kích hoạt sẵn.`);
     }
     return;
   }
@@ -141,7 +142,7 @@ function toggleMount() {
   const idx = owned.indexOf(state.activeMount);
   state.activeMount = owned[(idx + 1) % owned.length];
   const m = MOUNTS.find(x => x.id === state.activeMount);
-  addLog(state, `🧹 Đổi trạng thái: ${m?.name || "Đi Bộ"}`);
+  addLog(state, ` Đổi trạng thái: ${m?.name || "Đi Bộ"}`);
 }
 
 function toggleAutoFight() {
@@ -149,9 +150,9 @@ function toggleAutoFight() {
   const btn = document.getElementById("btn-auto-fight");
   if (btn) {
     btn.classList.toggle("active", autoFight);
-    btn.textContent = autoFight ? "🤖 AUTO: BẬT" : "🤖 AUTO: TẮT";
+    btn.textContent = autoFight ? " AUTO: BẬT" : " AUTO: TẮT";
   }
-  addLog(state, autoFight ? "🤖 Đã BẬT chế độ Tự Động Bay & Săn Quái!" : "🛑 Đã TẮT chế độ Auto Đánh.");
+  addLog(state, autoFight ? " Đã BẬT chế độ Tự Động Bay & Săn Quái!" : " Đã TẮT chế độ Auto Đánh.");
 }
 
 function setupControls() {
@@ -255,7 +256,7 @@ function setupControls() {
     state.disciple.fusionCooldown = 120;
     recalcVitality(state, false);
     combat.spawnFx(blinkInFx, player.x, player.y, {});
-    addLog(state, "🔥 KÍCH HOẠT HỢP THỂ LINH HỒN! Toàn bộ chỉ số tăng +35% trong 60 giây!");
+    addLog(state, " KÍCH HOẠT HỢP THỂ LINH HỒN! Toàn bộ chỉ số tăng +35% trong 60 giây!");
   };
 
   document.getElementById("btn-reset-save").onclick = () => {
@@ -428,7 +429,7 @@ function updatePlayer(dt) {
     if (Math.hypot(player.x - MONOLITH_X, player.y - MONOLITH_Y) < 32) {
       state.visitedProvinces.push(prov.id);
       combat.spawnFx(blinkInFx, MONOLITH_X, MONOLITH_Y, {});
-      addLog(state, `🟢 Chạm Cột Đá Linh Mạch! Đã mở khóa Waypoint Xanh cho ${prov.name}.`);
+      addLog(state, ` Chạm Cột Đá Linh Mạch! Đã mở khóa Waypoint Xanh cho ${prov.name}.`);
       saveState(state);
     }
   }
@@ -455,12 +456,12 @@ function updateDiscipleAndPet(dt) {
     state.inventory.potionsHp -= 1;
     state.hp = Math.min(d.maxHp, state.hp + Math.floor(d.maxHp * 0.45));
     combat.triggerHealFx(player.x, player.y);
-    addLog(state, "🧪 Đệ tử tự động bơm bình HP cho sư phụ!");
+    addLog(state, " Đệ tử tự động bơm bình HP cho sư phụ!");
   }
   if ((state.mp / d.maxMp) * 100 < disc.autoHealMpPct && state.inventory.potionsMp > 0) {
     state.inventory.potionsMp -= 1;
     state.mp = Math.min(d.maxMp, state.mp + Math.floor(d.maxMp * 0.5));
-    addLog(state, "💧 Đệ tử tự động bơm bình MP cho sư phụ!");
+    addLog(state, " Đệ tử tự động bơm bình MP cho sư phụ!");
   }
 
   let targetDrop = null;
@@ -560,7 +561,7 @@ function onEnemyAttackPlayer(e) {
       state.revivedUsedInMap = true;
       state.hp = Math.floor(d.maxHp * 0.7);
       combat.triggerHealFx(player.x, player.y);
-      addLog(state, "🔥 Phượng Hoàng Lửa kích hoạt HỒI SINH tại chỗ!");
+      addLog(state, " Phượng Hoàng Lửa kích hoạt HỒI SINH tại chỗ!");
     } else {
       state.hp = d.maxHp;
       state.mp = d.maxMp;
@@ -568,7 +569,7 @@ function onEnemyAttackPlayer(e) {
       player.y = GROUND_Y;
       player.vy = 0;
       player.isFlying = false;
-      addLog(state, "💫 Trọng thương! Đã quay về Làng an toàn và hồi phục toàn bộ sinh lực.");
+      addLog(state, " Trọng thương! Đã quay về Làng an toàn và hồi phục toàn bộ sinh lực.");
     }
   }
 }
@@ -616,6 +617,10 @@ function loop(nowMs) {
 }
 
 function initApp() {
+  installIcons();
+  const menu=document.getElementById('btn-menu-tray');menu.addEventListener('click',()=>{const open=document.querySelector('.hud-right-col').classList.toggle('menu-open');menu.setAttribute('aria-expanded',String(open));});
+  const tray=document.getElementById('btn-skill-tray');
+  tray.addEventListener('click',()=>{const open=document.querySelector('.skills-dock').classList.toggle('tray-open');tray.setAttribute('aria-expanded',String(open));});
   const canvas = document.getElementById("game-canvas");
   const textCanvas = document.getElementById("ui-text-canvas");
   renderer = new PixelRenderer(canvas, textCanvas);
@@ -623,7 +628,7 @@ function initApp() {
 
   const loaded = loadState();
   if (loaded?.tampered) {
-    alert("⚠️ Phát hiện dữ liệu lưu trữ bị chỉnh sửa trái phép! Hệ thống Anti-Cheat đã khởi tạo lại nhân vật an toàn.");
+    alert(" Phát hiện dữ liệu lưu trữ bị chỉnh sửa trái phép! Hệ thống Anti-Cheat đã khởi tạo lại nhân vật an toàn.");
     clearSavedState();
   }
 

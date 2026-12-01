@@ -1,6 +1,8 @@
 # Wizard Village · Làng Phù Thủy
 
-Game nhập vai hành động 2D trên trình duyệt, dựa trên mã nguồn Làng Phù Thủy được cung cấp. Nhân vật, quái, pet và thú cưỡi dùng đồ họa 2D đường cong ở độ phân giải Full HD 1920×1080. Cây và đá có texture dựng gốc ở mật độ cao; không có bước hạ toàn cảnh xuống lưới pixel nhỏ rồi phóng to. Giữ hệ thống chiến đấu và thư viện hiệu ứng PixelFX hiện có.
+Game nhập vai đi ngang 2D trên trình duyệt, dựa trên mã nguồn Làng Phù Thủy được cung cấp. Cảnh được dựng bằng Canvas 2D, phân lớp tiền cảnh/hậu cảnh, ánh sáng và bóng màu; xuất lên lưới pixel art mịn 960×540 rồi hiển thị ở 1920×1080. Nhân vật đứng hai chân và tiến hóa theo cấp. Game không dùng WebGL hay mô hình 3D.
+
+Giao diện chiến đấu bám bố cục tham khảo: chân dung bát giác, khung vàng, HP/MP góc trái, minimap tròn góc phải, joystick trái, nút đánh lớn phải và khay kỹ năng phụ. Dùng biểu tượng SVG gốc trong `assets/ui/` và `js/icons.js`, không dùng emoji. Bảng hành trình hiển thị số quái đã hạ và số tỉnh đã khám phá từ dữ liệu thật.
 
 ## Chơi game
 
@@ -13,7 +15,7 @@ npm start
 
 Truy cập http://localhost:4173. Có thể đổi cổng bằng biến môi trường `PORT`.
 
-## Hoạt ảnh và cảnh vật
+## Hoạt ảnh và cảnh vật 2D
 
 Nhân vật đứng bằng hai chân ở cả bốn hình thái. Hoạt ảnh có 12 frame chạy, 8 frame đấm và 6 tư thế trên không, nội suy tư thế và chuyển trạng thái theo từng actor; có gập gối/khuỷu tay, nhảy co chân theo vận tốc, tiếp đất nén người và đấm theo nhịp lấy đà–vươn tay–thu tay. Đồng hồ hành động bắt đầu lại ở mỗi đòn, tách khỏi chu kỳ đi bộ. Nhịp đấm dùng mốc thời gian theo giây: lấy đà, vươn tay nhanh, tiếp xúc ở 0,13 giây trong đòn cơ sở 0,32 giây, rồi theo đà và thu tay. Các mốc co theo tốc độ đánh; sát thương phát đúng mốc tiếp xúc, không phụ thuộc màn hình 30/60/120 Hz. Đổi kỹ năng hoặc chuyển tỉnh hủy cú đấm chưa tiếp xúc.
 
@@ -27,7 +29,7 @@ Nhân vật mới bắt đầu là **Ếch Linh (Lv.1)**, tiến hóa tự độ
 
 Bản đồ có nền hình dáng Việt Nam từ Natural Earth (public domain), 34 điểm đến đánh số và nhãn không chồng nhau. Đây là sơ đồ hành trình, không phải bản đồ ranh giới hành chính. Mỗi điểm đến có tên tỉnh/thành hiện tại, màu cảnh, địa danh và cảnh nền đặc trưng; nhiều tỉnh cùng nhóm địa hình vẫn chia sẻ một số mô-típ đồ họa.
 
-Chạy `npm test` để kiểm tra mốc tiến hóa, lưu tiến trình, đấm cận chiến và dữ liệu 34 tỉnh.
+Chạy `npm test` để kiểm tra mốc tiến hóa, lưu tiến trình, đấm cận chiến và dữ liệu 34 tỉnh. Có thể chạy `node tests/browser/fantasy.cjs` với Playwright/Chromium để kiểm tra luồng chơi, khay kỹ năng, menu và nút cảm ứng.
 
 ## Điều khiển
 

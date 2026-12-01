@@ -247,7 +247,7 @@ export function grantExp(state, amount) {
     addLog(state, `Thăng cấp Lv.${state.level}! Nhận +${leveled * 5} điểm Tiềm Năng (Cap ${STAT_CAP}).`);
   }
   const newForm = getEvolution(state.level);
-  if (newForm.id !== oldForm.id) addLog(state, `✨ TIẾN HÓA: ${oldForm.name} → ${newForm.name}!`);
+  if (newForm.id !== oldForm.id) addLog(state, ` TIẾN HÓA: ${oldForm.name}  thành  ${newForm.name}!`);
   return leveled;
 }
 

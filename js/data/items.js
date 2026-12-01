@@ -120,13 +120,13 @@ export const EQUIP_SLOTS = [
 ];
 
 export const DRAGON_JEWELS = [
-  "Ngọc Linh 1★ (Thăng Long)",
-  "Ngọc Linh 2★ (Hạ Long)",
-  "Ngọc Linh 3★ (Bản Giốc)",
-  "Ngọc Linh 4★ (Hồng Lĩnh)",
-  "Ngọc Linh 5★ (Chư Đăng Ya)",
-  "Ngọc Linh 6★ (Bà Đen)",
-  "Ngọc Linh 7★ (Sông Hậu)"
+  "Ngọc Linh 1 (Thăng Long)",
+  "Ngọc Linh 2 (Hạ Long)",
+  "Ngọc Linh 3 (Bản Giốc)",
+  "Ngọc Linh 4 (Hồng Lĩnh)",
+  "Ngọc Linh 5 (Chư Đăng Ya)",
+  "Ngọc Linh 6 (Bà Đen)",
+  "Ngọc Linh 7 (Sông Hậu)"
 ];
 
 export const MARKET_TAX = {
@@ -135,7 +135,7 @@ export const MARKET_TAX = {
 };
 
 export const MARKET_ITEMS_BASE = [
-  { id: "stone_1", name: "Đá Cường Hóa Linh Thạch", currency: "gold", basePrice: 650, type: "stone", amount: 1, desc: "Nguyên liệu đập đồ Lò Rèn +0 → +15." },
+  { id: "stone_1", name: "Đá Cường Hóa Linh Thạch", currency: "gold", basePrice: 650, type: "stone", amount: 1, desc: "Nguyên liệu đập đồ Lò Rèn +0  thành  +15." },
   { id: "egg_pet_a", name: "Trứng Pet Huyền Bí (Tier A)", currency: "gold", basePrice: 4800, type: "petEgg", amount: 1, desc: "Nở ngẫu nhiên 1 Pet Tier A để luyện hoặc Trùng Ôn." },
   { id: "seed_hy", name: "Hạt Linh Thảo Huyết Nguyệt", currency: "gold", basePrice: 240, type: "seed", seedId: "huyet_nguyet", amount: 1, desc: "Gieo trồng trong Vườn Linh Thảo 8 bước." },
   { id: "seed_nt", name: "Hạt Nấm Tím Cổ Ngữ", currency: "gold", basePrice: 410, type: "seed", seedId: "nam_tim", amount: 1, desc: "Nấm quý giá trị kinh tế cao." },

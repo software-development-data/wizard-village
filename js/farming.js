@@ -11,7 +11,7 @@ export function tickFarm(state, nowSec = Math.floor(Date.now() / 1000)) {
   // Chống hack đồng hồ quay ngược thời gian (F12 / chỉnh giờ hệ thống)
   if (nowSec < farm.lastServerTick - 5) {
     state.antiCheatWarnings += 1;
-    addLog(state, "⚠️ Cảnh báo Anti-Cheat: Phát hiện lệch đồng hồ hệ thống! Mốc sinh trưởng bị khóa theo timestamp máy chủ.");
+    addLog(state, " Cảnh báo Anti-Cheat: Phát hiện lệch đồng hồ hệ thống! Mốc sinh trưởng bị khóa theo timestamp máy chủ.");
     return;
   }
   farm.lastServerTick = nowSec;
@@ -24,7 +24,7 @@ export function tickFarm(state, nowSec = Math.floor(Date.now() / 1000)) {
       plot.plantedAt = 0;
       plot.bugged = false;
       plot.sig = computePlotSig(plot);
-      addLog(state, `⚠️ Anti-Cheat: Ô đất #${plot.id + 1} có dấu hiệu sửa localStorage! Đã reset về Đất Hoang.`);
+      addLog(state, ` Anti-Cheat: Ô đất #${plot.id + 1} có dấu hiệu sửa localStorage! Đã reset về Đất Hoang.`);
       continue;
     }
 
@@ -37,7 +37,7 @@ export function tickFarm(state, nowSec = Math.floor(Date.now() / 1000)) {
     if (plot.step >= 2 && plot.step <= 6 && elapsed >= herb.growSec + WILT_OVERDUE_SEC) {
       plot.step = 7; // Héo úa
       plot.sig = computePlotSig(plot);
-      addLog(state, `🥀 Ô đất #${plot.id + 1} (${herb.name}) đã héo úa do quá hạn 24h không thu hoạch!`);
+      addLog(state, ` Ô đất #${plot.id + 1} (${herb.name}) đã héo úa do quá hạn 24h không thu hoạch!`);
       continue;
     }
 
@@ -46,14 +46,14 @@ export function tickFarm(state, nowSec = Math.floor(Date.now() / 1000)) {
       plot.step = 4;
       plot.bugged = true;
       plot.sig = computePlotSig(plot);
-      addLog(state, `🐛 Ô đất #${plot.id + 1} xuất hiện Sâu Bọ / Bọ Lửa! Hãy bắt sâu trừ tà.`);
+      addLog(state, ` Ô đất #${plot.id + 1} xuất hiện Sâu Bọ / Bọ Lửa! Hãy bắt sâu trừ tà.`);
     }
 
     // Bước 5 -> Bước 6: Hoàn thành sinh trưởng, sẵn sàng thu hoạch
     if (plot.step === 5 && elapsed >= herb.growSec) {
       plot.step = 6;
       plot.sig = computePlotSig(plot);
-      addLog(state, `✨ Ô đất #${plot.id + 1} (${herb.name}) đã chín! Có thể thu hoạch ngay.`);
+      addLog(state, ` Ô đất #${plot.id + 1} (${herb.name}) đã chín! Có thể thu hoạch ngay.`);
     }
   }
 }
@@ -72,7 +72,7 @@ export function interactFarmPlot(state, plotId, action, param = null) {
     state.inventory.traps[trapType] -= 1;
     plot.trapType = trapType;
     plot.sig = computePlotSig(plot);
-    addLog(state, `🛡️ Đã đặt ${trapType === "linh_cau_bua" ? "Linh Cẩu Canh Trườn" : "Bẫy Bùa Cạm"} tại ô #${plot.id + 1}.`);
+    addLog(state, ` Đã đặt ${trapType === "linh_cau_bua" ? "Linh Cẩu Canh Trườn" : "Bẫy Bùa Cạm"} tại ô #${plot.id + 1}.`);
     return { ok: true, msg: "Đặt bẫy chống trộm thành công!" };
   }
 
@@ -129,7 +129,7 @@ export function interactFarmPlot(state, plotId, action, param = null) {
     const bonusGold = Math.floor(herb.sellGold * 0.4);
     state.gold += bonusGold;
     grantExp(state, herb.expBonus || 90);
-    addLog(state, `🌿 Thu hoạch ${herb.name} tại ô #${plot.id + 1}! Nhận +1 ${herb.name} & +${bonusGold} Vàng.`);
+    addLog(state, ` Thu hoạch ${herb.name} tại ô #${plot.id + 1}! Nhận +1 ${herb.name} & +${bonusGold} Vàng.`);
     plot.step = 0;
     plot.herbId = null;
     plot.plantedAt = 0;
@@ -175,7 +175,7 @@ export function simulateFarmThiefRaid(state) {
       target.trapType = null;
       target.sig = computePlotSig(target);
     }
-    const msg = `🚨 BẮT QUẢ TANG KẺ TRỘM! ${defender} đã phản công tóm gọn tên trộm tại ô #${target.id + 1}, thu phạt +${THIEF_FINE_GOLD.toLocaleString("vi-VN")} Vàng!`;
+    const msg = ` BẮT QUẢ TANG KẺ TRỘM! ${defender} đã phản công tóm gọn tên trộm tại ô #${target.id + 1}, thu phạt +${THIEF_FINE_GOLD.toLocaleString("vi-VN")} Vàng!`;
     addLog(state, msg);
     return { caught: true, defender, fine: THIEF_FINE_GOLD, msg };
   }
@@ -188,7 +188,7 @@ export function simulateFarmThiefRaid(state) {
     target.plantedAt = Math.floor(Date.now() / 1000) - 10;
     target.sig = computePlotSig(target);
   }
-  const msg = `😱 Kẻ trộm đột nhập Vườn Linh Thảo (không có bẫy/Pet giữ vườn), cuỗm mất ${stolen} Vàng! Hãy đặt Bẫy Bùa Cạm hoặc bật Pet SSR!`;
+  const msg = ` Kẻ trộm đột nhập Vườn Linh Thảo (không có bẫy/Pet giữ vườn), cuỗm mất ${stolen} Vàng! Hãy đặt Bẫy Bùa Cạm hoặc bật Pet SSR!`;
   addLog(state, msg);
   return { caught: false, stolen, msg };
 }

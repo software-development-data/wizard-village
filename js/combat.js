@@ -78,7 +78,7 @@ export class CombatManager {
     state.hp = state.derived.maxHp;
     state.mp = state.derived.maxMp;
     this.triggerHealFx(player.x, player.y);
-    addLog(state, "🌿 Dùng Linh Thảo Hồi Sinh! Phục hồi 100% HP & MP.");
+    addLog(state, " Dùng Linh Thảo Hồi Sinh! Phục hồi 100% HP & MP.");
     return true;
   }
 
@@ -184,7 +184,7 @@ export class CombatManager {
         this.spawnFx(poofFx, cx, player.y, {});
         this.clones.push({ x: cx, y: player.y, flip: player.flip, timer: 15, attackCd: 0.4, animT: 0 });
       }
-      addLog(state, "📜 Triệu hồi 2 Phân Thân Bùa Giấy bay đánh quái trong 15s!");
+      addLog(state, " Triệu hồi 2 Phân Thân Bùa Giấy bay đánh quái trong 15s!");
       return true;
     }
 
@@ -230,7 +230,7 @@ export class CombatManager {
       state.mp = state.derived.maxMp;
       this.spawnFx(magicCircleFx, player.x, player.y, {});
       this.spawnFx(blessingFx, player.x, player.y, {});
-      addLog(state, "⚡ Thức Tỉnh Đại Pháp Sư! Hồi đầy MP, +65% Phép & +30% Tốc độ (20s)!");
+      addLog(state, " Thức Tỉnh Đại Pháp Sư! Hồi đầy MP, +65% Phép & +30% Tốc độ (20s)!");
       return true;
     }
 
@@ -270,7 +270,7 @@ export class CombatManager {
       world.spawnDrop(e.x + 8, e.y, "stone", e.isBoss ? 3 : 1, e.isBoss ? "3 Đá CH" : "Đá CH");
     }
     if (e.isBoss && e.jewel !== null && !state.inventory.jewels[e.jewel]) {
-      world.spawnDrop(e.x - 8, e.y, "jewel", e.jewel, `Ngọc ${e.jewel + 1}★`);
+      world.spawnDrop(e.x - 8, e.y, "jewel", e.jewel, `Ngọc ${e.jewel + 1}`);
     }
     if (e.isBoss && Math.random() < 0.75) {
       world.spawnDrop(e.x + 12, e.y - 8, "diamond", 3, "3 KC");
@@ -416,7 +416,7 @@ export class CombatManager {
       state.diamonds += drop.value;
     } else if (drop.type === "jewel") {
       state.inventory.jewels[drop.value] = true;
-      addLog(state, `🐉 Nhặt được ${DRAGON_JEWELS[drop.value]}!`);
+      addLog(state, ` Nhặt được ${DRAGON_JEWELS[drop.value]}!`);
     }
   }
 }

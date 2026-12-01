@@ -5,6 +5,54 @@
       __defProp(target, name, { get: all[name], enumerable: true });
   };
 
+  // js/icons.js
+  var paths = {
+    basic: "M7 14V8h3V5h3v1h3v2h3v3h2v6l-5 5H9l-4-5v-5h2m3-4v6m3-7v7m3-5v5",
+    fireball: "M13 2c2 5 7 7 7 12a8 8 0 0 1-16 0c0-4 3-7 5-9-1 5 2 6 3 7 2-3 0-6 1-10Z",
+    icelance: "M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M8 4l4 4 4-4M8 20l4-4 4 4",
+    lightning: "m14 2-9 12h7l-2 8 10-13h-7l1-7Z",
+    clones: "M5 5h10v14H5V5Zm4-3h10v14M8 9h4M8 13h4",
+    dash: "M3 9h8M2 14h6M7 19h5m2-16 5 4-6 6 4 5-4 5m-2-13 3 3-4 5",
+    meteor: "M20 2 9 13m5-11L5 11m17-4-7 7M12 17a5 5 0 1 1-10 0 5 5 0 0 1 10 0Z",
+    blackhole: "M20 12a8 8 0 1 1-8-8m6 6a5 5 0 1 1-6-3m3 5a3 3 0 1 1-3-2",
+    awaken: "m12 2 3 6 7 1-5 5 1 8-6-4-6 4 1-8-5-5 7-1 3-6Z",
+    stats: "M4 20V10h4v10m4 0V4h4v16m4 0V7h3v13",
+    farm: "M12 22V10M12 15C2 15 2 4 2 4c10 0 10 11 10 11Zm0-5S12 2 22 2c0 0 0 10-10 10",
+    map: "m2 5 6-3 8 3 6-3v17l-6 3-8-3-6 3V5Zm6-3v17m8-14v17",
+    pets: "M7 13c0-3 3-5 5-5s5 2 5 5c5 5 2 10-2 8l-3-1-3 1c-4 2-7-3-2-8ZM3 4v4m5-6v4m8-4v4m5-2v4",
+    market: "M3 9h18l-2-6H5L3 9Zm1 0v12h16V9M8 21v-7h8v7",
+    forge: "m3 21 13-13m-4-5 5-2 6 6-2 5-9-9Z",
+    jewels: "m3 8 4-5h10l4 5-9 14L3 8Zm0 0h18M7 3l5 19 5-19",
+    disciple: "M7 7a5 5 0 1 0 10 0 5 5 0 0 0-10 0ZM3 22v-3a9 9 0 0 1 18 0v3",
+    reset: "M4 8a9 9 0 1 1-1 9M4 2v6h6",
+    jump: "M12 22V3m-7 7 7-7 7 7",
+    potion: "M9 2h6m-5 0v7L5 18c-1 3 2 4 7 4s8-1 7-4l-5-9V2M7 16h10",
+    interact: "M4 2h12v20H4V2Zm7 10h1m6-4 4 4-4 4m-3-4h7",
+    mount: "M3 18c-2-6 2-9 7-9l2-6 7 2 3 7-6 2-3-2-5 4v6m9-9v9",
+    auto: "M4 5h16v14H4V5Zm4 4h1m6 0h1m-8 6h8M12 1v4",
+    fusion: "m5 4 7 7 7-7M5 20l7-7 7 7M2 12h20",
+    gold: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-3 5h6m-6 10h6m-3-10v10",
+    diamond: "m2 7 5-5h10l5 5-10 15L2 7Zm0 0h20M7 2l5 20 5-20",
+    lotus: "M12 20C1 17 3 8 3 8c6 1 9 8 9 12Zm0 0C23 17 21 8 21 8c-6 1-9 8-9 12Zm0-2C4 10 12 2 12 2s8 8 0 16Z",
+    hat: "m2 19 10-3 10 3-10 3-10-3Zm4-2 4-13 4 5 4 8",
+    none: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20ZM5 5l14 14"
+  };
+  function icon(name, cls = "ui-icon") {
+    return `<svg viewBox="0 0 24 24" class="${cls}" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name] || paths.lotus}"/></svg>`;
+  }
+  function installIcons() {
+    document.querySelectorAll("[data-icon]").forEach((el) => {
+      el.innerHTML = icon(el.dataset.icon) + `<span>${el.textContent.trim()}</span>`;
+    });
+    for (const key of ["basic", "fireball", "icelance", "lightning", "clones", "dash", "meteor", "blackhole", "awaken"]) {
+      const b = document.getElementById("skill-btn-" + key);
+      if (b) {
+        const old = b.querySelector(".sk-ico");
+        if (old) old.outerHTML = icon(key, "sk-ico");
+      }
+    }
+  }
+
   // js/evolution.js
   var EVOLUTIONS = [
     { id: "frog", level: 1, name: "\u1EBEch Linh", description: "\u1EBEch nh\u1ECF th\u1EE9c t\u1EC9nh linh l\u1EF1c, chi\u1EBFn \u0111\u1EA5u b\u1EB1ng \u0111\xF4i tay." },
@@ -134,13 +182,13 @@
     { id: "ring", name: "Nh\u1EABn C\u1ED5 Ng\u1EEF", stat: "maxMp", base: 90 }
   ];
   var DRAGON_JEWELS = [
-    "Ng\u1ECDc Linh 1\u2605 (Th\u0103ng Long)",
-    "Ng\u1ECDc Linh 2\u2605 (H\u1EA1 Long)",
-    "Ng\u1ECDc Linh 3\u2605 (B\u1EA3n Gi\u1ED1c)",
-    "Ng\u1ECDc Linh 4\u2605 (H\u1ED3ng L\u0129nh)",
-    "Ng\u1ECDc Linh 5\u2605 (Ch\u01B0 \u0110\u0103ng Ya)",
-    "Ng\u1ECDc Linh 6\u2605 (B\xE0 \u0110en)",
-    "Ng\u1ECDc Linh 7\u2605 (S\xF4ng H\u1EADu)"
+    "Ng\u1ECDc Linh 1 (Th\u0103ng Long)",
+    "Ng\u1ECDc Linh 2 (H\u1EA1 Long)",
+    "Ng\u1ECDc Linh 3 (B\u1EA3n Gi\u1ED1c)",
+    "Ng\u1ECDc Linh 4 (H\u1ED3ng L\u0129nh)",
+    "Ng\u1ECDc Linh 5 (Ch\u01B0 \u0110\u0103ng Ya)",
+    "Ng\u1ECDc Linh 6 (B\xE0 \u0110en)",
+    "Ng\u1ECDc Linh 7 (S\xF4ng H\u1EADu)"
   ];
   var MARKET_TAX = {
     gold: 0.05,
@@ -149,7 +197,7 @@
     // Thuế 2% trên giao dịch Kim Cương / Linh Thạch
   };
   var MARKET_ITEMS_BASE = [
-    { id: "stone_1", name: "\u0110\xE1 C\u01B0\u1EDDng H\xF3a Linh Th\u1EA1ch", currency: "gold", basePrice: 650, type: "stone", amount: 1, desc: "Nguy\xEAn li\u1EC7u \u0111\u1EADp \u0111\u1ED3 L\xF2 R\xE8n +0 \u2192 +15." },
+    { id: "stone_1", name: "\u0110\xE1 C\u01B0\u1EDDng H\xF3a Linh Th\u1EA1ch", currency: "gold", basePrice: 650, type: "stone", amount: 1, desc: "Nguy\xEAn li\u1EC7u \u0111\u1EADp \u0111\u1ED3 L\xF2 R\xE8n +0  th\xE0nh  +15." },
     { id: "egg_pet_a", name: "Tr\u1EE9ng Pet Huy\u1EC1n B\xED (Tier A)", currency: "gold", basePrice: 4800, type: "petEgg", amount: 1, desc: "N\u1EDF ng\u1EABu nhi\xEAn 1 Pet Tier A \u0111\u1EC3 luy\u1EC7n ho\u1EB7c Tr\xF9ng \xD4n." },
     { id: "seed_hy", name: "H\u1EA1t Linh Th\u1EA3o Huy\u1EBFt Nguy\u1EC7t", currency: "gold", basePrice: 240, type: "seed", seedId: "huyet_nguyet", amount: 1, desc: "Gieo tr\u1ED3ng trong V\u01B0\u1EDDn Linh Th\u1EA3o 8 b\u01B0\u1EDBc." },
     { id: "seed_nt", name: "H\u1EA1t N\u1EA5m T\xEDm C\u1ED5 Ng\u1EEF", currency: "gold", basePrice: 410, type: "seed", seedId: "nam_tim", amount: 1, desc: "N\u1EA5m qu\xFD gi\xE1 tr\u1ECB kinh t\u1EBF cao." },
@@ -160,40 +208,40 @@
 
   // js/data/provinceVisuals.js
   var PROVINCE_VISUALS = {
-    hanoi: ["H\xE0 N\u1ED9i", "city", "Th\xE1p R\xF9a \xB7 H\u1ED3 Ho\xE0n Ki\u1EBFm", 21.03, 105.85],
-    haiphong: ["H\u1EA3i Ph\xF2ng", "coast", "H\u1EA3i c\u1EA3ng \xB7 \u0110\u1EA3o C\xE1t B\xE0", 20.86, 106.68],
-    bacninh: ["B\u1EAFc Ninh", "temple", "Ch\xF9a D\xE2u \xB7 Mi\u1EC1n Quan H\u1ECD", 21.18, 106.07],
-    hungyen: ["H\u01B0ng Y\xEAn", "village", "Ph\u1ED1 Hi\u1EBFn \xB7 \u0110\u1ED3ng l\xFAa", 20.65, 106.06],
-    quangninh: ["Qu\u1EA3ng Ninh", "bay", "V\u1ECBnh H\u1EA1 Long \xB7 N\xFAi \u0111\xE1 v\xF4i", 20.95, 107.08],
-    ninhbinh: ["Ninh B\xECnh", "karst", "Tr\xE0ng An \xB7 Tam C\u1ED1c", 20.25, 105.97],
-    phutho: ["Ph\xFA Th\u1ECD", "temple", "\u0110\u1EC1n H\xF9ng \xB7 \u0110\u1ED3i c\u1ECD", 21.32, 105.4],
-    thainguyen: ["Th\xE1i Nguy\xEAn", "hills", "\u0110\u1ED3i ch\xE8 \xB7 H\u1ED3 Ba B\u1EC3", 21.59, 105.85],
-    tuyenquang: ["Tuy\xEAn Quang", "karst", "\u0110\u1ED3ng V\u0103n \xB7 C\u1ED5ng Tr\u1EDDi", 22.15, 105.22],
-    langson: ["L\u1EA1ng S\u01A1n", "gate", "\u1EA2i Chi L\u0103ng \xB7 Th\xE0nh c\u1ED5", 21.85, 106.76],
+    hanoi: ["H\xE0 N\u1ED9i", "city", "Th\xE1p R\xF9a  -  H\u1ED3 Ho\xE0n Ki\u1EBFm", 21.03, 105.85],
+    haiphong: ["H\u1EA3i Ph\xF2ng", "coast", "H\u1EA3i c\u1EA3ng  -  \u0110\u1EA3o C\xE1t B\xE0", 20.86, 106.68],
+    bacninh: ["B\u1EAFc Ninh", "temple", "Ch\xF9a D\xE2u  -  Mi\u1EC1n Quan H\u1ECD", 21.18, 106.07],
+    hungyen: ["H\u01B0ng Y\xEAn", "village", "Ph\u1ED1 Hi\u1EBFn  -  \u0110\u1ED3ng l\xFAa", 20.65, 106.06],
+    quangninh: ["Qu\u1EA3ng Ninh", "bay", "V\u1ECBnh H\u1EA1 Long  -  N\xFAi \u0111\xE1 v\xF4i", 20.95, 107.08],
+    ninhbinh: ["Ninh B\xECnh", "karst", "Tr\xE0ng An  -  Tam C\u1ED1c", 20.25, 105.97],
+    phutho: ["Ph\xFA Th\u1ECD", "temple", "\u0110\u1EC1n H\xF9ng  -  \u0110\u1ED3i c\u1ECD", 21.32, 105.4],
+    thainguyen: ["Th\xE1i Nguy\xEAn", "hills", "\u0110\u1ED3i ch\xE8  -  H\u1ED3 Ba B\u1EC3", 21.59, 105.85],
+    tuyenquang: ["Tuy\xEAn Quang", "karst", "\u0110\u1ED3ng V\u0103n  -  C\u1ED5ng Tr\u1EDDi", 22.15, 105.22],
+    langson: ["L\u1EA1ng S\u01A1n", "gate", "\u1EA2i Chi L\u0103ng  -  Th\xE0nh c\u1ED5", 21.85, 106.76],
     caobang: ["Cao B\u1EB1ng", "waterfall", "Th\xE1c B\u1EA3n Gi\u1ED1c", 22.67, 106.26],
-    laocai: ["L\xE0o Cai", "terraces", "Sa Pa \xB7 Ru\u1ED9ng b\u1EADc thang", 22.34, 104],
-    sonla: ["S\u01A1n La", "hills", "M\u1ED9c Ch\xE2u \xB7 \u0110\u1ED3i ch\xE8", 21.32, 103.91],
+    laocai: ["L\xE0o Cai", "terraces", "Sa Pa  -  Ru\u1ED9ng b\u1EADc thang", 22.34, 104],
+    sonla: ["S\u01A1n La", "hills", "M\u1ED9c Ch\xE2u  -  \u0110\u1ED3i ch\xE8", 21.32, 103.91],
     dienbien: ["\u0110i\u1EC7n Bi\xEAn", "terraces", "Thung l\u0169ng M\u01B0\u1EDDng Thanh", 21.38, 103.02],
-    laichau: ["Lai Ch\xE2u", "mountain", "\u0110\u1EC9nh Putaleng \xB7 M\xE2y n\xFAi", 22.39, 103.47],
+    laichau: ["Lai Ch\xE2u", "mountain", "\u0110\u1EC9nh Putaleng  -  M\xE2y n\xFAi", 22.39, 103.47],
     thanhhoa: ["Thanh H\xF3a", "gate", "Th\xE0nh Nh\xE0 H\u1ED3", 19.81, 105.78],
-    nghean: ["Ngh\u1EC7 An", "village", "L\xE0ng Sen \xB7 D\xF2ng Lam", 18.68, 105.68],
-    hatinh: ["H\xE0 T\u0129nh", "mountain", "N\xFAi H\u1ED3ng \xB7 S\xF4ng La", 18.34, 105.9],
-    quangtri: ["Qu\u1EA3ng Tr\u1ECB", "cave", "Phong Nha \xB7 S\xF4ng B\u1EBFn H\u1EA3i", 16.75, 107.18],
-    hue: ["Hu\u1EBF", "citadel", "\u0110\u1EA1i N\u1ED9i \xB7 S\xF4ng H\u01B0\u01A1ng", 16.46, 107.59],
-    danang: ["\u0110\xE0 N\u1EB5ng", "bridge", "C\u1EA7u R\u1ED3ng \xB7 Ph\u1ED1 c\u1ED5 H\u1ED9i An", 16.05, 108.2],
-    quangngai: ["Qu\u1EA3ng Ng\xE3i", "coast", "\u0110\u1EA3o L\xFD S\u01A1n \xB7 N\xFAi Ng\u1ECDc Linh", 15.12, 108.8],
-    gialai: ["Gia Lai", "volcanic", "Ch\u01B0 \u0110\u0103ng Ya \xB7 Th\xE1p Ch\u0103m", 13.98, 108],
-    daklak: ["\u0110\u1EAFk L\u1EAFk", "waterfall", "Th\xE1c Dray Nur \xB7 Nh\xE0 d\xE0i", 12.67, 108.04],
-    khanhhoa: ["Kh\xE1nh H\xF2a", "cham", "Th\xE1p B\xE0 \xB7 Bi\u1EC3n Nha Trang", 12.24, 109.19],
-    lamdong: ["L\xE2m \u0110\u1ED3ng", "pine", "\u0110\xE0 L\u1EA1t \xB7 R\u1EEBng th\xF4ng", 11.94, 108.44],
-    dongnai: ["\u0110\u1ED3ng Nai", "forest", "R\u1EEBng C\xE1t Ti\xEAn \xB7 S\xF4ng \u0110\u1ED3ng Nai", 10.95, 106.82],
-    tayninh: ["T\xE2y Ninh", "mountain", "N\xFAi B\xE0 \u0110en \xB7 Th\xE1nh th\u1EA5t", 11.31, 106.1],
-    hcm: ["Th\xE0nh ph\u1ED1 H\u1ED3 Ch\xED Minh", "city", "B\u1EBFn Nh\xE0 R\u1ED3ng \xB7 \u0110\xF4 th\u1ECB", 10.78, 106.7],
-    dongthap: ["\u0110\u1ED3ng Th\xE1p", "lotus", "Tr\xE0m Chim \xB7 \u0110\u1ED3ng sen", 10.46, 105.63],
-    vinhlong: ["V\u0129nh Long", "coconut", "C\xF9 lao \xB7 V\u01B0\u1EDDn d\u1EEBa", 10.25, 105.97],
+    nghean: ["Ngh\u1EC7 An", "village", "L\xE0ng Sen  -  D\xF2ng Lam", 18.68, 105.68],
+    hatinh: ["H\xE0 T\u0129nh", "mountain", "N\xFAi H\u1ED3ng  -  S\xF4ng La", 18.34, 105.9],
+    quangtri: ["Qu\u1EA3ng Tr\u1ECB", "cave", "Phong Nha  -  S\xF4ng B\u1EBFn H\u1EA3i", 16.75, 107.18],
+    hue: ["Hu\u1EBF", "citadel", "\u0110\u1EA1i N\u1ED9i  -  S\xF4ng H\u01B0\u01A1ng", 16.46, 107.59],
+    danang: ["\u0110\xE0 N\u1EB5ng", "bridge", "C\u1EA7u R\u1ED3ng  -  Ph\u1ED1 c\u1ED5 H\u1ED9i An", 16.05, 108.2],
+    quangngai: ["Qu\u1EA3ng Ng\xE3i", "coast", "\u0110\u1EA3o L\xFD S\u01A1n  -  N\xFAi Ng\u1ECDc Linh", 15.12, 108.8],
+    gialai: ["Gia Lai", "volcanic", "Ch\u01B0 \u0110\u0103ng Ya  -  Th\xE1p Ch\u0103m", 13.98, 108],
+    daklak: ["\u0110\u1EAFk L\u1EAFk", "waterfall", "Th\xE1c Dray Nur  -  Nh\xE0 d\xE0i", 12.67, 108.04],
+    khanhhoa: ["Kh\xE1nh H\xF2a", "cham", "Th\xE1p B\xE0  -  Bi\u1EC3n Nha Trang", 12.24, 109.19],
+    lamdong: ["L\xE2m \u0110\u1ED3ng", "pine", "\u0110\xE0 L\u1EA1t  -  R\u1EEBng th\xF4ng", 11.94, 108.44],
+    dongnai: ["\u0110\u1ED3ng Nai", "forest", "R\u1EEBng C\xE1t Ti\xEAn  -  S\xF4ng \u0110\u1ED3ng Nai", 10.95, 106.82],
+    tayninh: ["T\xE2y Ninh", "mountain", "N\xFAi B\xE0 \u0110en  -  Th\xE1nh th\u1EA5t", 11.31, 106.1],
+    hcm: ["Th\xE0nh ph\u1ED1 H\u1ED3 Ch\xED Minh", "city", "B\u1EBFn Nh\xE0 R\u1ED3ng  -  \u0110\xF4 th\u1ECB", 10.78, 106.7],
+    dongthap: ["\u0110\u1ED3ng Th\xE1p", "lotus", "Tr\xE0m Chim  -  \u0110\u1ED3ng sen", 10.46, 105.63],
+    vinhlong: ["V\u0129nh Long", "coconut", "C\xF9 lao  -  V\u01B0\u1EDDn d\u1EEBa", 10.25, 105.97],
     cantho: ["C\u1EA7n Th\u01A1", "market", "Ch\u1EE3 n\u1ED5i C\xE1i R\u0103ng", 10.03, 105.78],
-    angiang: ["An Giang", "island", "Th\u1EA5t S\u01A1n \xB7 Ph\xFA Qu\u1ED1c", 10.39, 105.44],
-    camau: ["C\xE0 Mau", "mangrove", "\u0110\u1EA5t M\u0169i \xB7 R\u1EEBng U Minh", 9.18, 105.15]
+    angiang: ["An Giang", "island", "Th\u1EA5t S\u01A1n  -  Ph\xFA Qu\u1ED1c", 10.39, 105.44],
+    camau: ["C\xE0 Mau", "mangrove", "\u0110\u1EA5t M\u0169i  -  R\u1EEBng U Minh", 9.18, 105.15]
   };
   var PALETTES = {
     coast: ["#163b61", "#28759b", "#a0d7d9"],
@@ -223,7 +271,7 @@
   function provinceVisual(id) {
     const [name, biome, landmark, lat, lon] = PROVINCE_VISUALS[id] || PROVINCE_VISUALS.hanoi;
     const sky = PALETTES[biome];
-    return { name, biome, landmark, lat, lon, sky, ground: [sky[0], sky[1], sky[2], sky[0]] };
+    return { name, biome, landmark, lat, lon, sky, night: ["city", "temple", "citadel", "cave", "lotus", "mangrove"].includes(biome), ground: [sky[0], sky[1], sky[2], sky[0]] };
   }
   function destinationPoint(id) {
     const v = provinceVisual(id);
@@ -248,7 +296,7 @@
       minLevel: 1,
       x: 46,
       y: 20,
-      landmark: "L\xE0ng H\u01B0\u01A1ng T\xEDch \u2022 H\u1ED3 Ho\xE0n Ki\u1EBFm Linh M\u1EA1ch",
+      landmark: "L\xE0ng H\u01B0\u01A1ng T\xEDch  -  H\u1ED3 Ho\xE0n Ki\u1EBFm Linh M\u1EA1ch",
       neighbors: ["bacninh", "haiphong", "hungyen", "phutho", "ninhbinh"],
       monsters: [{ name: "Ma R\u01A1m T\u1EADp S\u1EF1", fx: "slime", hp: 70, atk: 7, exp: 28, gold: 18 }, { name: "B\xF9 Nh\xECn B\xED Ng\xF4", fx: "ghost", hp: 110, atk: 11, exp: 42, gold: 28 }],
       boss: { name: "C\xF3c Tinh \u0110\u1EA7m Sen", fx: "slime", hp: 520, atk: 24, exp: 260, gold: 220, jewel: 0 }
@@ -260,7 +308,7 @@
       minLevel: 5,
       x: 56,
       y: 21,
-      landmark: "\u0110\u1EA1i C\u1EA3ng Ph\xE1p Thu\u1EADt \u2022 \u0110\u1EA3o C\xE1t B\xE0",
+      landmark: "\u0110\u1EA1i C\u1EA3ng Ph\xE1p Thu\u1EADt  -  \u0110\u1EA3o C\xE1t B\xE0",
       neighbors: ["hanoi", "bacninh", "hungyen", "quangninh"],
       monsters: [{ name: "Th\u1EE7y Qu\u1EF7 C\u1EA3ng C\u1ED5", fx: "jellyfish", hp: 145, atk: 14, exp: 55, gold: 36 }, { name: "D\u01A1i \u0110\xEAm B\u1EBFn C\u1EA3ng", fx: "bat", hp: 130, atk: 16, exp: 50, gold: 34 }],
       boss: { name: "Thuy\u1EC1n Tr\u01B0\u1EDFng H\u1ED3n Ma", fx: "flying-skull", hp: 850, atk: 34, exp: 420, gold: 340 }
@@ -272,7 +320,7 @@
       minLevel: 8,
       x: 51,
       y: 17,
-      landmark: "Kinh B\u1EAFc C\u1ED5 T\u1EF1 \u2022 R\u1EEBng Tr\xFAc B\xF9a Ch\xFA",
+      landmark: "Kinh B\u1EAFc C\u1ED5 T\u1EF1  -  R\u1EEBng Tr\xFAc B\xF9a Ch\xFA",
       neighbors: ["hanoi", "haiphong", "quangninh", "thainguyen", "langson"],
       monsters: [{ name: "Y\xEAu Nh\u1EC7n R\u1EEBng Tr\xFAc", fx: "eyeball", hp: 200, atk: 19, exp: 75, gold: 48 }, { name: "\u0110om \u0110\xF3m Ma Tr\u01A1i", fx: "wisp", hp: 180, atk: 21, exp: 70, gold: 45 }],
       boss: { name: "H\u1ED3 Ly Kinh B\u1EAFc", fx: "ghost", hp: 1200, atk: 44, exp: 600, gold: 480 }
@@ -284,7 +332,7 @@
       minLevel: 12,
       x: 53,
       y: 24,
-      landmark: "Ph\u1ED1 Hi\u1EBFn \u0110\xE8n L\u1ED3ng \u2022 C\xE1nh \u0110\u1ED3ng Linh Th\u1EA3o",
+      landmark: "Ph\u1ED1 Hi\u1EBFn \u0110\xE8n L\u1ED3ng  -  C\xE1nh \u0110\u1ED3ng Linh Th\u1EA3o",
       neighbors: ["hanoi", "haiphong", "ninhbinh"],
       monsters: [{ name: "B\u1ECD L\u1EEDa \u0110\u1ED3ng Chi\xEAm", fx: "wisp", hp: 260, atk: 24, exp: 105, gold: 65 }, { name: "Ma R\u01A1m Cu\u1ED3ng N\u1ED9", fx: "slime", hp: 290, atk: 26, exp: 115, gold: 70 }],
       boss: { name: "Tr\xE2u S\u1EAFt Ph\u1ED1 Hi\u1EBFn", fx: "flying-skull", hp: 1750, atk: 55, exp: 900, gold: 650 }
@@ -296,7 +344,7 @@
       minLevel: 15,
       x: 64,
       y: 18,
-      landmark: "V\u1ECBnh H\u1EA1 Long Huy\u1EC1n \u1EA2o \u2022 \u0110\u1EC9nh Y\xEAn T\u1EED",
+      landmark: "V\u1ECBnh H\u1EA1 Long Huy\u1EC1n \u1EA2o  -  \u0110\u1EC9nh Y\xEAn T\u1EED",
       neighbors: ["haiphong", "bacninh", "langson"],
       monsters: [{ name: "R\u1ED3ng \u0110\xE1 V\u1ECBnh C\u1ED5", fx: "flying-skull", hp: 360, atk: 32, exp: 145, gold: 88 }, { name: "H\u1ED3n Ma Th\u1EE7y Tri\u1EC1u", fx: "ghost", hp: 330, atk: 30, exp: 135, gold: 82 }],
       boss: { name: "Giao Long H\u1EA1 Long", fx: "flying-skull", hp: 2400, atk: 68, exp: 1350, gold: 950, jewel: 1 }
@@ -308,7 +356,7 @@
       minLevel: 18,
       x: 47,
       y: 27,
-      landmark: "Tr\xE0ng An Th\u1EA1ch \u0110\u1ED9ng \u2022 R\u1EEBng C\xFAc Ph\u01B0\u01A1ng",
+      landmark: "Tr\xE0ng An Th\u1EA1ch \u0110\u1ED9ng  -  R\u1EEBng C\xFAc Ph\u01B0\u01A1ng",
       neighbors: ["hanoi", "hungyen", "phutho", "thanhhoa"],
       monsters: [{ name: "\u0110\u1ED9c N\u1EA5m Tinh", fx: "slime", hp: 450, atk: 38, exp: 190, gold: 110 }, { name: "D\u01A1i Hang \u0110\u1ED9ng", fx: "bat", hp: 410, atk: 40, exp: 180, gold: 105 }],
       boss: { name: "Tr\u01B0\u1EDFng L\xE3o N\u1EA5m \u0110\u1ED9c", fx: "eyeball", hp: 3200, atk: 82, exp: 1800, gold: 1200 }
@@ -321,7 +369,7 @@
       minLevel: 21,
       x: 39,
       y: 19,
-      landmark: "\u0110\u1EC1n H\xF9ng T\u1ED5 M\u1EA1ch \u2022 H\u1ED3 H\xF2a B\xECnh",
+      landmark: "\u0110\u1EC1n H\xF9ng T\u1ED5 M\u1EA1ch  -  H\u1ED3 H\xF2a B\xECnh",
       neighbors: ["hanoi", "ninhbinh", "thainguyen", "tuyenquang", "sonla", "thanhhoa"],
       monsters: [{ name: "S\u01A1n Tinh H\u1EAFc \xC1m", fx: "ghost", hp: 580, atk: 46, exp: 250, gold: 140 }, { name: "R\u1EAFn \u0110\xE1 R\u1EEBng Gi\xE0", fx: "snake", hp: 540, atk: 48, exp: 240, gold: 135 }],
       boss: { name: "Ch\u1EB1n Tinh \u0110\u1ED3i T\u1ED5", fx: "flying-skull", hp: 4400, atk: 98, exp: 2600, gold: 1650 }
@@ -333,7 +381,7 @@
       minLevel: 24,
       x: 48,
       y: 12,
-      landmark: "H\u1ED3 Ba B\u1EC3 Linh Tuy\u1EC1n \u2022 R\u1EEBng Ch\xE8 C\u1ED5",
+      landmark: "H\u1ED3 Ba B\u1EC3 Linh Tuy\u1EC1n  -  R\u1EEBng Ch\xE8 C\u1ED5",
       neighbors: ["bacninh", "phutho", "tuyenquang", "caobang", "langson"],
       monsters: [{ name: "Linh H\u1ED3n H\u1ED3 Ba B\u1EC3", fx: "wisp", hp: 720, atk: 54, exp: 310, gold: 170 }, { name: "Ma Nh\xE3n R\u1EEBng S\xE2u", fx: "eyeball", hp: 690, atk: 56, exp: 300, gold: 165 }],
       boss: { name: "Th\u1EE7y Qu\xE1i Ba B\u1EC3", fx: "jellyfish", hp: 5800, atk: 115, exp: 3400, gold: 2100 }
@@ -345,7 +393,7 @@
       minLevel: 27,
       x: 40,
       y: 8,
-      landmark: "Cao Nguy\xEAn \u0110\xE1 \u0110\u1ED3ng V\u0103n \u2022 C\u1ED5ng Tr\u1EDDi",
+      landmark: "Cao Nguy\xEAn \u0110\xE1 \u0110\u1ED3ng V\u0103n  -  C\u1ED5ng Tr\u1EDDi",
       neighbors: ["phutho", "thainguyen", "caobang", "laocai"],
       monsters: [{ name: "Kh\u1EC9 \u0110\xE1 \u0110\u1EC9nh M\xE2y", fx: "flying-skull", hp: 880, atk: 64, exp: 390, gold: 210 }, { name: "B\u01B0\u1EDBm \u0110\u1ED9c Thung L\u0169ng", fx: "butterfly", hp: 820, atk: 62, exp: 365, gold: 195 }],
       boss: { name: "Th\u1EA1ch Qu\u1EF7 \u0110\u1ED3ng V\u0103n", fx: "eyeball", hp: 7500, atk: 135, exp: 4500, gold: 2600 }
@@ -357,7 +405,7 @@
       minLevel: 30,
       x: 58,
       y: 12,
-      landmark: "\u1EA2i Chi L\u0103ng \u2022 \u0110\u1ED9ng Tam Thanh",
+      landmark: "\u1EA2i Chi L\u0103ng  -  \u0110\u1ED9ng Tam Thanh",
       neighbors: ["bacninh", "quangninh", "thainguyen", "caobang"],
       monsters: [{ name: "Qu\u1EF7 Bi\xEAn \u1EA2i", fx: "ghost", hp: 1050, atk: 74, exp: 480, gold: 250 }, { name: "D\u01A1i Huy\u1EBFt \u0110\u1ED9ng", fx: "bat", hp: 980, atk: 76, exp: 460, gold: 240 }],
       boss: { name: "Ma T\u01B0\u1EDBng Chi L\u0103ng", fx: "flying-skull", hp: 9400, atk: 155, exp: 5800, gold: 3200 }
@@ -369,7 +417,7 @@
       minLevel: 32,
       x: 50,
       y: 6,
-      landmark: "Th\xE1c B\u1EA3n Gi\u1ED1c \u2022 Hang P\xE1c B\xF3",
+      landmark: "Th\xE1c B\u1EA3n Gi\u1ED1c  -  Hang P\xE1c B\xF3",
       neighbors: ["thainguyen", "tuyenquang", "langson"],
       monsters: [{ name: "Tinh Linh Th\xE1c B\u1EA1c", fx: "jellyfish", hp: 1250, atk: 84, exp: 570, gold: 290 }, { name: "Ng\u1EA1 Qu\u1EF7 V\xE1ch \u0110\xE1", fx: "flying-skull", hp: 1320, atk: 88, exp: 600, gold: 310 }],
       boss: { name: "B\u1EA1ch Long B\u1EA3n Gi\u1ED1c", fx: "wisp", hp: 11500, atk: 175, exp: 7e3, gold: 3800, jewel: 2 }
@@ -381,7 +429,7 @@
       minLevel: 34,
       x: 31,
       y: 9,
-      landmark: "\u0110\u1EC9nh Fansipan \u2022 Ru\u1ED9ng B\u1EADc Thang M\xF9 Cang Ch\u1EA3i",
+      landmark: "\u0110\u1EC9nh Fansipan  -  Ru\u1ED9ng B\u1EADc Thang M\xF9 Cang Ch\u1EA3i",
       neighbors: ["tuyenquang", "laichau", "sonla"],
       monsters: [{ name: "B\u0103ng Tinh \u0110\u1EC9nh M\xE2y", fx: "wisp", hp: 1520, atk: 96, exp: 700, gold: 340 }, { name: "\xC1c Linh Tuy\u1EBFt S\u01A1n", fx: "ghost", hp: 1600, atk: 102, exp: 740, gold: 360 }],
       boss: { name: "\u0110\u1EA1i Ma Th\u1EA7n Fansipan", fx: "flying-skull", hp: 14500, atk: 200, exp: 8800, gold: 4500 }
@@ -393,7 +441,7 @@
       minLevel: 36,
       x: 28,
       y: 18,
-      landmark: "Cao Nguy\xEAn M\u1ED9c Ch\xE2u \u2022 R\u1EEBng M\u01A1 Tuy\u1EBFt",
+      landmark: "Cao Nguy\xEAn M\u1ED9c Ch\xE2u  -  R\u1EEBng M\u01A1 Tuy\u1EBFt",
       neighbors: ["phutho", "laocai", "dienbien", "thanhhoa"],
       monsters: [{ name: "M\u1ED9c Tinh M\u1ED9c Ch\xE2u", fx: "slime", hp: 1800, atk: 112, exp: 840, gold: 400 }, { name: "D\u1EA1 Xoa S\u01B0\u01A1ng M\xF9", fx: "bat", hp: 1750, atk: 115, exp: 820, gold: 390 }],
       boss: { name: "B\u1EA1ch H\u1ED5 Cao Nguy\xEAn", fx: "eyeball", hp: 17500, atk: 225, exp: 10500, gold: 5200 }
@@ -405,7 +453,7 @@
       minLevel: 38,
       x: 20,
       y: 14,
-      landmark: "C\xE1nh \u0110\u1ED3ng M\u01B0\u1EDDng Thanh \u2022 \u0110\xE8o Pha \u0110in",
+      landmark: "C\xE1nh \u0110\u1ED3ng M\u01B0\u1EDDng Thanh  -  \u0110\xE8o Pha \u0110in",
       neighbors: ["sonla", "laichau"],
       monsters: [{ name: "Chi\u1EBFn H\u1ED3n Pha \u0110in", fx: "ghost", hp: 2100, atk: 128, exp: 990, gold: 460 }, { name: "H\u1ECFa Di\u1EC7m Qu\xE1i", fx: "wisp", hp: 2050, atk: 132, exp: 970, gold: 450 }],
       boss: { name: "T\u01B0\u1EDBng Qu\xE2n B\u1EA5t T\u1EED", fx: "flying-skull", hp: 21e3, atk: 255, exp: 12800, gold: 6e3 }
@@ -417,7 +465,7 @@
       minLevel: 40,
       x: 23,
       y: 7,
-      landmark: "\u0110\u1EC9nh Pu Si Lung \u2022 \u0110\xE8o \xD4 Quy H\u1ED3",
+      landmark: "\u0110\u1EC9nh Pu Si Lung  -  \u0110\xE8o \xD4 Quy H\u1ED3",
       neighbors: ["laocai", "dienbien"],
       monsters: [{ name: "Phong Linh \xD4 Quy H\u1ED3", fx: "wisp", hp: 2450, atk: 145, exp: 1180, gold: 520 }, { name: "X\xE0 V\u01B0\u01A1ng \u0110\u1EC9nh N\xFAi", fx: "snake", hp: 2500, atk: 150, exp: 1220, gold: 540 }],
       boss: { name: "Phong Ma V\u01B0\u01A1ng", fx: "eyeball", hp: 25e3, atk: 285, exp: 15500, gold: 7e3 }
@@ -430,7 +478,7 @@
       minLevel: 41,
       x: 43,
       y: 31,
-      landmark: "Th\xE0nh Nh\xE0 H\u1ED3 \u2022 Su\u1ED1i C\xE1 Th\u1EA7n C\u1EA9m L\u01B0\u01A1ng",
+      landmark: "Th\xE0nh Nh\xE0 H\u1ED3  -  Su\u1ED1i C\xE1 Th\u1EA7n C\u1EA9m L\u01B0\u01A1ng",
       neighbors: ["ninhbinh", "phutho", "sonla", "nghean"],
       monsters: [{ name: "Binh \u0110o\xE0n \u0110\u1EA5t Nung", fx: "slime", hp: 2800, atk: 160, exp: 1350, gold: 590 }, { name: "H\u1ED3n \u0110\xE1 Th\xE0nh C\u1ED5", fx: "eyeball", hp: 2950, atk: 165, exp: 1420, gold: 620 }],
       boss: { name: "Th\u1EA1ch T\u01B0\u1EDBng Lam Kinh", fx: "flying-skull", hp: 29e3, atk: 315, exp: 18500, gold: 8e3 }
@@ -442,7 +490,7 @@
       minLevel: 44,
       x: 40,
       y: 38,
-      landmark: "\u0110\u1EC9nh P\xF9 M\xE1t \u2022 \u0110\u1ED3i Ch\xE8 Thanh Ch\u01B0\u01A1ng",
+      landmark: "\u0110\u1EC9nh P\xF9 M\xE1t  -  \u0110\u1ED3i Ch\xE8 Thanh Ch\u01B0\u01A1ng",
       neighbors: ["thanhhoa", "hatinh"],
       monsters: [{ name: "Y\xEAu Lang P\xF9 M\xE1t", fx: "bat", hp: 3400, atk: 188, exp: 1680, gold: 700 }, { name: "Ma Tr\u01A1i \u0110\u1ED3i Gi\xF3", fx: "wisp", hp: 3300, atk: 182, exp: 1620, gold: 680 }],
       boss: { name: "H\u1EAFc B\xE1o \u0110\u1EA1i Ng\xE0n", fx: "ghost", hp: 35e3, atk: 360, exp: 23e3, gold: 9500 }
@@ -454,7 +502,7 @@
       minLevel: 47,
       x: 46,
       y: 43,
-      landmark: "N\xFAi H\u1ED3ng L\u0129nh \u2022 H\u1ED3 K\u1EBB G\u1ED7",
+      landmark: "N\xFAi H\u1ED3ng L\u0129nh  -  H\u1ED3 K\u1EBB G\u1ED7",
       neighbors: ["nghean", "quangtri"],
       monsters: [{ name: "H\u1ECFa H\u1ED3 H\u1ED3ng L\u0129nh", fx: "wisp", hp: 4100, atk: 215, exp: 2050, gold: 820 }, { name: "L\u1EC7 Qu\u1EF7 K\u1EBB G\u1ED7", fx: "ghost", hp: 4200, atk: 220, exp: 2100, gold: 850 }],
       boss: { name: "Ph\u01B0\u1EE3ng Ho\xE0ng H\u1EAFc \xC1m", fx: "flying-skull", hp: 43e3, atk: 410, exp: 28500, gold: 11e3, jewel: 3 }
@@ -466,7 +514,7 @@
       minLevel: 50,
       x: 52,
       y: 49,
-      landmark: "Hang S\u01A1n \u0110o\xF2ng \u2022 Th\xE0nh C\u1ED5 Qu\u1EA3ng Tr\u1ECB",
+      landmark: "Hang S\u01A1n \u0110o\xF2ng  -  Th\xE0nh C\u1ED5 Qu\u1EA3ng Tr\u1ECB",
       neighbors: ["hatinh", "hue"],
       monsters: [{ name: "D\u01A1i Kh\u1ED5ng L\u1ED3 S\u01A1n \u0110o\xF2ng", fx: "bat", hp: 5e3, atk: 250, exp: 2550, gold: 980 }, { name: "Nh\u0169 Th\u1EA1ch Tinh", fx: "eyeball", hp: 5200, atk: 258, exp: 2650, gold: 1020 }],
       boss: { name: "H\u1EAFc Long S\u01A1n \u0110o\xF2ng", fx: "flying-skull", hp: 54e3, atk: 470, exp: 36e3, gold: 13500 }
@@ -478,7 +526,7 @@
       minLevel: 53,
       x: 59,
       y: 54,
-      landmark: "C\u1ED1 \u0110\xF4 Ho\xE0ng Th\xE0nh \u2022 S\xF4ng H\u01B0\u01A1ng Huy\u1EC1n B\xED",
+      landmark: "C\u1ED1 \u0110\xF4 Ho\xE0ng Th\xE0nh  -  S\xF4ng H\u01B0\u01A1ng Huy\u1EC1n B\xED",
       neighbors: ["quangtri", "danang"],
       monsters: [{ name: "Ma Tr\u01A1i Ho\xE0ng Th\xE0nh", fx: "wisp", hp: 6e3, atk: 290, exp: 3100, gold: 1150 }, { name: "C\u1EA5m V\u1EC7 H\u1ED3n Ma", fx: "ghost", hp: 6300, atk: 300, exp: 3250, gold: 1200 }],
       boss: { name: "Ho\xE0ng \u0110\u1EBF B\xF3ng \u0110\xEAm", fx: "flying-skull", hp: 66e3, atk: 540, exp: 45e3, gold: 16500 }
@@ -491,7 +539,7 @@
       minLevel: 56,
       x: 66,
       y: 59,
-      landmark: "Th\u01B0 Vi\u1EC7n Ng\u0169 H\xE0nh S\u01A1n \u2022 Ph\u1ED1 C\u1ED5 H\u1ED9i An",
+      landmark: "Th\u01B0 Vi\u1EC7n Ng\u0169 H\xE0nh S\u01A1n  -  Ph\u1ED1 C\u1ED5 H\u1ED9i An",
       neighbors: ["hue", "quangngai"],
       monsters: [{ name: "Th\u1EA1ch H\u1EA7u Ng\u0169 H\xE0nh", fx: "slime", hp: 7400, atk: 340, exp: 3900, gold: 1400 }, { name: "\u0110\xE8n L\u1ED3ng Y\xEAu Qu\xE1i", fx: "wisp", hp: 7200, atk: 335, exp: 3800, gold: 1360 }],
       boss: { name: "K\u1EF3 L\xE2n Ng\u0169 H\xE0nh", fx: "eyeball", hp: 82e3, atk: 620, exp: 56e3, gold: 2e4 }
@@ -503,7 +551,7 @@
       minLevel: 60,
       x: 64,
       y: 65,
-      landmark: "\u0110\u1EC9nh Ng\u1ECDc Linh \u2022 \u0110\u1EA3o L\xFD S\u01A1n",
+      landmark: "\u0110\u1EC9nh Ng\u1ECDc Linh  -  \u0110\u1EA3o L\xFD S\u01A1n",
       neighbors: ["danang", "gialai"],
       monsters: [{ name: "S\xE2m Tinh Ng\u1ECDc Linh", fx: "slime", hp: 9200, atk: 400, exp: 4900, gold: 1700 }, { name: "H\u1EA3i Y\xEAu L\xFD S\u01A1n", fx: "jellyfish", hp: 9500, atk: 410, exp: 5100, gold: 1760 }],
       boss: { name: "Th\u1EA7n R\u1EEBng Ng\u1ECDc Linh", fx: "ghost", hp: 105e3, atk: 730, exp: 72e3, gold: 25e3 }
@@ -515,7 +563,7 @@
       minLevel: 64,
       x: 67,
       y: 71,
-      landmark: "N\xFAi L\u1EEDa Ch\u01B0 \u0110\u0103ng Ya \u2022 Th\xE1p Ch\u0103m \u0110\u1ED3 B\xE0n",
+      landmark: "N\xFAi L\u1EEDa Ch\u01B0 \u0110\u0103ng Ya  -  Th\xE1p Ch\u0103m \u0110\u1ED3 B\xE0n",
       neighbors: ["quangngai", "daklak"],
       monsters: [{ name: "Ng\u01B0\u1EDDi \u0110\xE1 Bazan", fx: "eyeball", hp: 11500, atk: 475, exp: 6200, gold: 2100 }, { name: "H\u1ECFa H\u1ED3 Ch\xEDn \u0110u\xF4i", fx: "wisp", hp: 12e3, atk: 495, exp: 6500, gold: 2200 }],
       boss: { name: "Th\u1EA7n L\u1EEDa Ch\u01B0 \u0110\u0103ng Ya", fx: "flying-skull", hp: 135e3, atk: 860, exp: 92e3, gold: 32e3, jewel: 4 }
@@ -527,7 +575,7 @@
       minLevel: 68,
       x: 62,
       y: 76,
-      landmark: "Th\xE1c Dray Nur \u2022 G\xE0nh \u0110\xE1 \u0110\u0129a",
+      landmark: "Th\xE1c Dray Nur  -  G\xE0nh \u0110\xE1 \u0110\u0129a",
       neighbors: ["gialai", "khanhhoa", "lamdong"],
       monsters: [{ name: "Voi Ma Ph\xE1p B\u1EA3n \u0110\xF4n", fx: "slime", hp: 14500, atk: 570, exp: 7900, gold: 2600 }, { name: "H\u1EAFc \u0110i\u1EC7p Dray Nur", fx: "butterfly", hp: 14e3, atk: 560, exp: 7700, gold: 2500 }],
       boss: { name: "T\xF9 Tr\u01B0\u1EDDng B\xF3ng T\u1ED1i", fx: "ghost", hp: 17e4, atk: 1020, exp: 118e3, gold: 4e4 }
@@ -539,7 +587,7 @@
       minLevel: 71,
       x: 71,
       y: 80,
-      landmark: "Th\xE1p P\xF4 Klong Garai \u2022 V\u1ECBnh Nha Trang",
+      landmark: "Th\xE1p P\xF4 Klong Garai  -  V\u1ECBnh Nha Trang",
       neighbors: ["daklak", "lamdong"],
       monsters: [{ name: "X\xE1c \u01AF\u1EDBp Th\xE1p Ch\xE0m", fx: "ghost", hp: 17500, atk: 670, exp: 9600, gold: 3100 }, { name: "Th\u1EE7y T\u1ED9c Nha Trang", fx: "jellyfish", hp: 18e3, atk: 690, exp: 9900, gold: 3200 }],
       boss: { name: "Long V\u01B0\u01A1ng Bi\u1EC3n \u0110\xF4ng", fx: "flying-skull", hp: 21e4, atk: 1200, exp: 148e3, gold: 48e3 }
@@ -551,7 +599,7 @@
       minLevel: 74,
       x: 61,
       y: 83,
-      landmark: "\u0110\u1EC9nh Langbiang \u2022 \u0110\u1ED3i C\xE1t Bay M\u0169i N\xE9",
+      landmark: "\u0110\u1EC9nh Langbiang  -  \u0110\u1ED3i C\xE1t Bay M\u0169i N\xE9",
       neighbors: ["daklak", "khanhhoa", "dongnai"],
       monsters: [{ name: "Ma S\u01B0\u01A1ng Langbiang", fx: "ghost", hp: 21500, atk: 780, exp: 12e3, gold: 3700 }, { name: "Sa M\u1EA1c Th\u1EA7n Th\xFA", fx: "snake", hp: 22e3, atk: 800, exp: 12400, gold: 3850 }],
       boss: { name: "N\u1EEF Ho\xE0ng S\u01B0\u01A1ng M\xF9", fx: "wisp", hp: 26e4, atk: 1420, exp: 185e3, gold: 58e3 }
@@ -564,7 +612,7 @@
       minLevel: 76,
       x: 54,
       y: 84,
-      landmark: "V\u01B0\u1EDDn Qu\u1ED1c Gia C\xE1t Ti\xEAn \u2022 N\xFAi Ch\u1EE9a Chan",
+      landmark: "V\u01B0\u1EDDn Qu\u1ED1c Gia C\xE1t Ti\xEAn  -  N\xFAi Ch\u1EE9a Chan",
       neighbors: ["lamdong", "tayninh", "hcm"],
       monsters: [{ name: "C\u01A1 Gi\u1EDBi Ma Ph\xE1p", fx: "eyeball", hp: 26e3, atk: 910, exp: 14800, gold: 4500 }, { name: "Qu\u1EF7 R\u1EEBng C\xE1t Ti\xEAn", fx: "bat", hp: 25500, atk: 890, exp: 14400, gold: 4400 }],
       boss: { name: "Golem Ma L\u1EF1c", fx: "flying-skull", hp: 32e4, atk: 1680, exp: 23e4, gold: 7e4 }
@@ -576,7 +624,7 @@
       minLevel: 82,
       x: 43,
       y: 84,
-      landmark: "N\xFAi B\xE0 \u0110en \u2022 \u0110\u1ED3ng Th\xE1p M\u01B0\u1EDDi B\u1EAFc",
+      landmark: "N\xFAi B\xE0 \u0110en  -  \u0110\u1ED3ng Th\xE1p M\u01B0\u1EDDi B\u1EAFc",
       neighbors: ["dongnai", "hcm", "dongthap"],
       monsters: [{ name: "Qu\u1EF7 H\xFAt H\u1ED3n", fx: "ghost", hp: 35e3, atk: 1180, exp: 20500, gold: 5800 }, { name: "H\u1EAFc Linh \u0110\u1EC9nh V\xE2n S\u01A1n", fx: "wisp", hp: 36e3, atk: 1220, exp: 21200, gold: 6e3 }],
       boss: { name: "H\u1EAFc \u0110\u1EBF B\xE0 \u0110en", fx: "eyeball", hp: 44e4, atk: 2150, exp: 32e4, gold: 95e3, jewel: 5 }
@@ -588,7 +636,7 @@
       minLevel: 88,
       x: 50,
       y: 88,
-      landmark: "\u0110\u1EA1i \u0110\xF4 Th\u1ECB Ph\xF9 Th\u1EE7y S\xE0i G\xF2n \u2022 B\u1EBFn B\u1EA1ch \u0110\u1EB1ng",
+      landmark: "\u0110\u1EA1i \u0110\xF4 Th\u1ECB Ph\xF9 Th\u1EE7y S\xE0i G\xF2n  -  B\u1EBFn B\u1EA1ch \u0110\u1EB1ng",
       neighbors: ["dongnai", "tayninh", "dongthap", "vinhlong"],
       monsters: [{ name: "Ph\xF9 Th\u1EE7y H\u1EAFc \xC1m \u0110\xF4 Th\u1ECB", fx: "ghost", hp: 48e3, atk: 1550, exp: 29e3, gold: 7800 }, { name: "H\u1ED3n M\xE1y H\u01A1i N\u01B0\u1EDBc", fx: "eyeball", hp: 5e4, atk: 1620, exp: 30500, gold: 8200 }],
       boss: { name: "\u0110\u1EA1i Ph\xE1p S\u01B0 Ph\u1EA3n \u0110\u1ED3", fx: "flying-skull", hp: 62e4, atk: 2800, exp: 46e4, gold: 13e4 }
@@ -601,7 +649,7 @@
       minLevel: 96,
       x: 42,
       y: 90,
-      landmark: "\u0110\u1EA7m L\u1EA7y Tr\xE0m Chim \u2022 V\u01B0\u1EDDn Sen H\u1ED3ng",
+      landmark: "\u0110\u1EA7m L\u1EA7y Tr\xE0m Chim  -  V\u01B0\u1EDDn Sen H\u1ED3ng",
       neighbors: ["tayninh", "hcm", "vinhlong", "cantho", "angiang"],
       monsters: [{ name: "H\u1EA1c Tinh \u0110\u1EA7m L\u1EA7y", fx: "bat", hp: 68e3, atk: 2100, exp: 42e3, gold: 10500 }, { name: "\u0110\u1ED9c X\xE0 \u0110\u1ED3ng Th\xE1p", fx: "snake", hp: 71e3, atk: 2200, exp: 44e3, gold: 11e3 }],
       boss: { name: "Ch\xFAa \u0110\u1EA7m Tr\xE0m Chim", fx: "jellyfish", hp: 9e5, atk: 3800, exp: 68e4, gold: 185e3 }
@@ -613,7 +661,7 @@
       minLevel: 102,
       x: 49,
       y: 93,
-      landmark: "X\u1EE9 D\u1EEBa C\u1ED5 T\u1EF1 \u2022 C\xF9 Lao An B\xECnh",
+      landmark: "X\u1EE9 D\u1EEBa C\u1ED5 T\u1EF1  -  C\xF9 Lao An B\xECnh",
       neighbors: ["hcm", "dongthap", "cantho"],
       monsters: [{ name: "M\u1ED9c Qu\u1EF7 D\u1EEBa Xanh", fx: "slime", hp: 88e3, atk: 2650, exp: 56e3, gold: 13500 }, { name: "Th\u1EE7y Linh C\u1EEDu Long", fx: "jellyfish", hp: 92e3, atk: 2780, exp: 59e3, gold: 14200 }],
       boss: { name: "C\u1EEDu \u0110\u1EA7u X\xE0", fx: "snake", hp: 125e4, atk: 4900, exp: 92e4, gold: 24e4 }
@@ -625,7 +673,7 @@
       minLevel: 108,
       x: 41,
       y: 94,
-      landmark: "Ch\u1EE3 N\u1ED5i \u0110\xE8n L\u1ED3ng C\xE1i R\u0103ng \u2022 Ch\xF9a D\u01A1i",
+      landmark: "Ch\u1EE3 N\u1ED5i \u0110\xE8n L\u1ED3ng C\xE1i R\u0103ng  -  Ch\xF9a D\u01A1i",
       neighbors: ["dongthap", "vinhlong", "angiang", "camau"],
       monsters: [{ name: "Ma \u0110\xE8n Ch\u1EE3 N\u1ED5i", fx: "wisp", hp: 115e3, atk: 3400, exp: 75e3, gold: 17500 }, { name: "Huy\u1EBFt B\u1EE9c Ch\xF9a D\u01A1i", fx: "bat", hp: 12e4, atk: 3550, exp: 78e3, gold: 18200 }],
       boss: { name: "Thu\u1ED3ng Lu\u1ED3ng S\xF4ng H\u1EADu", fx: "jellyfish", hp: 17e5, atk: 6200, exp: 128e4, gold: 32e4, jewel: 6 }
@@ -637,7 +685,7 @@
       minLevel: 114,
       x: 32,
       y: 91,
-      landmark: "Th\u1EA5t S\u01A1n Huy\u1EC1n B\xED \u2022 \u0110\u1EA3o Ng\u1ECDc Ph\xFA Qu\u1ED1c",
+      landmark: "Th\u1EA5t S\u01A1n Huy\u1EC1n B\xED  -  \u0110\u1EA3o Ng\u1ECDc Ph\xFA Qu\u1ED1c",
       neighbors: ["dongthap", "cantho", "camau"],
       monsters: [{ name: "Th\u1EA5t S\u01A1n Y\xEAu T\u0103ng", fx: "ghost", hp: 15e4, atk: 4300, exp: 98e3, gold: 22500 }, { name: "H\u1EA3i Long Ph\xFA Qu\u1ED1c", fx: "flying-skull", hp: 158e3, atk: 4500, exp: 104e3, gold: 24e3 }],
       boss: { name: "Thi\xEAn H\u1ED5 Th\u1EA5t S\u01A1n", fx: "eyeball", hp: 23e5, atk: 7800, exp: 175e4, gold: 42e4 }
@@ -649,7 +697,7 @@
       minLevel: 120,
       x: 37,
       y: 98,
-      landmark: "\u0110\u1EA5t M\u0169i T\u1EADn C\xF9ng \u2022 R\u1EEBng Tr\xE0m U Minh",
+      landmark: "\u0110\u1EA5t M\u0169i T\u1EADn C\xF9ng  -  R\u1EEBng Tr\xE0m U Minh",
       neighbors: ["cantho", "angiang"],
       monsters: [{ name: "Thu\u1ED3ng Lu\u1ED3ng \u0110en", fx: "snake", hp: 2e5, atk: 5600, exp: 135e3, gold: 3e4 }, { name: "\xC1c Ma U Minh", fx: "flying-skull", hp: 215e3, atk: 5900, exp: 145e3, gold: 32e3 }],
       boss: { name: "Ma V\u01B0\u01A1ng H\u1EAFc \xC1m Th\xF4n Thi\xEAn", fx: "flying-skull", hp: 35e5, atk: 10500, exp: 3e6, gold: 75e4 }
@@ -901,7 +949,7 @@
       addLog(state2, `Th\u0103ng c\u1EA5p Lv.${state2.level}! Nh\u1EADn +${leveled * 5} \u0111i\u1EC3m Ti\u1EC1m N\u0103ng (Cap ${STAT_CAP}).`);
     }
     const newForm = getEvolution(state2.level);
-    if (newForm.id !== oldForm.id) addLog(state2, `\u2728 TI\u1EBEN H\xD3A: ${oldForm.name} \u2192 ${newForm.name}!`);
+    if (newForm.id !== oldForm.id) addLog(state2, ` TI\u1EBEN H\xD3A: ${oldForm.name}  th\xE0nh  ${newForm.name}!`);
     return leveled;
   }
   function getWaypointStatus(state2, province) {
@@ -6531,7 +6579,7 @@
       state2.hp = state2.derived.maxHp;
       state2.mp = state2.derived.maxMp;
       this.triggerHealFx(player2.x, player2.y);
-      addLog(state2, "\u{1F33F} D\xF9ng Linh Th\u1EA3o H\u1ED3i Sinh! Ph\u1EE5c h\u1ED3i 100% HP & MP.");
+      addLog(state2, " D\xF9ng Linh Th\u1EA3o H\u1ED3i Sinh! Ph\u1EE5c h\u1ED3i 100% HP & MP.");
       return true;
     }
     castSkill(skillId, player2, state2, world2) {
@@ -6627,7 +6675,7 @@
           this.spawnFx(poof_exports, cx, player2.y, {});
           this.clones.push({ x: cx, y: player2.y, flip: player2.flip, timer: 15, attackCd: 0.4, animT: 0 });
         }
-        addLog(state2, "\u{1F4DC} Tri\u1EC7u h\u1ED3i 2 Ph\xE2n Th\xE2n B\xF9a Gi\u1EA5y bay \u0111\xE1nh qu\xE1i trong 15s!");
+        addLog(state2, " Tri\u1EC7u h\u1ED3i 2 Ph\xE2n Th\xE2n B\xF9a Gi\u1EA5y bay \u0111\xE1nh qu\xE1i trong 15s!");
         return true;
       }
       if (skillId === "dash") {
@@ -6669,7 +6717,7 @@
         state2.mp = state2.derived.maxMp;
         this.spawnFx(magic_circle_cast_exports, player2.x, player2.y, {});
         this.spawnFx(blessing_exports, player2.x, player2.y, {});
-        addLog(state2, "\u26A1 Th\u1EE9c T\u1EC9nh \u0110\u1EA1i Ph\xE1p S\u01B0! H\u1ED3i \u0111\u1EA7y MP, +65% Ph\xE9p & +30% T\u1ED1c \u0111\u1ED9 (20s)!");
+        addLog(state2, " Th\u1EE9c T\u1EC9nh \u0110\u1EA1i Ph\xE1p S\u01B0! H\u1ED3i \u0111\u1EA7y MP, +65% Ph\xE9p & +30% T\u1ED1c \u0111\u1ED9 (20s)!");
         return true;
       }
       return false;
@@ -6702,7 +6750,7 @@
         world2.spawnDrop(e.x + 8, e.y, "stone", e.isBoss ? 3 : 1, e.isBoss ? "3 \u0110\xE1 CH" : "\u0110\xE1 CH");
       }
       if (e.isBoss && e.jewel !== null && !state2.inventory.jewels[e.jewel]) {
-        world2.spawnDrop(e.x - 8, e.y, "jewel", e.jewel, `Ng\u1ECDc ${e.jewel + 1}\u2605`);
+        world2.spawnDrop(e.x - 8, e.y, "jewel", e.jewel, `Ng\u1ECDc ${e.jewel + 1}`);
       }
       if (e.isBoss && Math.random() < 0.75) {
         world2.spawnDrop(e.x + 12, e.y - 8, "diamond", 3, "3 KC");
@@ -6840,7 +6888,7 @@
         state2.diamonds += drop.value;
       } else if (drop.type === "jewel") {
         state2.inventory.jewels[drop.value] = true;
-        addLog(state2, `\u{1F409} Nh\u1EB7t \u0111\u01B0\u1EE3c ${DRAGON_JEWELS[drop.value]}!`);
+        addLog(state2, ` Nh\u1EB7t \u0111\u01B0\u1EE3c ${DRAGON_JEWELS[drop.value]}!`);
       }
     }
   };
@@ -7208,7 +7256,7 @@
     c.closePath();
     c.fill();
   }
-  var foliage = { green: ["#1c3d42", "#29564b", "#387553", "#529553", "#79b856", "#a3cf68", "#d0e78c"], pink: ["#393c57", "#60516c", "#88638d", "#b17fae", "#d198c9", "#edbadc", "#f9d9e7"], ice: ["#213c54", "#285976", "#2b83a1", "#3ba8c5", "#71cde0", "#a4e7ec", "#dcfcf4"] };
+  var foliage = { mystic: ["#153740", "#224b50", "#2f5c5d", "#47736b", "#70958a", "#98b2a0", "#c0cdb0"], green: ["#1c3d42", "#29564b", "#387553", "#529553", "#79b856", "#a3cf68", "#d0e78c"], pink: ["#393c57", "#60516c", "#88638d", "#b17fae", "#d198c9", "#edbadc", "#f9d9e7"], ice: ["#213c54", "#285976", "#2b83a1", "#3ba8c5", "#71cde0", "#a4e7ec", "#dcfcf4"] };
   function treeTexture(theme, seed) {
     const key = `hd-tree:${theme}:${seed}`;
     if (textures.has(key)) return textures.get(key);
@@ -7380,7 +7428,7 @@
   }
   function drawFloatingIsland(c, p, reg, t, ground) {
     const ice = reg.id === 2, seed = Math.floor(p.x / 13), h = 35 + Math.round(p.w * 0.13);
-    if (p.w >= 110) drawTree(c, p.x + p.w * 0.77, p.y, 0.37, ice ? "ice" : "green", seed % 5 + 1);
+    if (p.w >= 110) drawTree(c, p.x + p.w * 0.77, p.y, 0.37, ice ? "ice" : reg.night ? "mystic" : "green", seed % 5 + 1);
     c.drawImage(rockTexture(p.w, h, seed, true, ice), p.x - 4, p.y, p.w + 8, h + 10);
     if (seed % 3 === 1 || p.x === 285 || p.x === 430) waterfall(c, p.x + p.w * 0.36, p.y + 3, ground, t, 8);
   }
@@ -7391,16 +7439,37 @@
   function drawForegroundGrove(c, ox, y, reg, t) {
     for (const [x, scale2, seed] of [[78, 0.69, 3], [332, 0.83, 5], [915, 0.75, 1], [1370, 0.88, 4], [1780, 0.72, 2]]) {
       if (x < ox - 130 || x > ox + 770) continue;
-      drawTree(c, x, y, scale2, reg.id === 2 ? "ice" : x === 332 && reg.id === 1 ? "pink" : "green", seed);
+      drawTree(c, x, y, scale2, reg.id === 2 ? "ice" : x === 332 && reg.id === 1 ? "pink" : reg.night ? "mystic" : "green", seed);
     }
   }
   function drawLushBackdrop(c, ox, t, reg) {
-    const cave = reg.biome === "cave", sky = c.createLinearGradient(0, 0, 0, 360);
-    sky.addColorStop(0, cave ? "#203d56" : "#54bee4");
-    sky.addColorStop(1, cave ? "#5e8996" : "#d7f3dc");
+    const cave = reg.biome === "cave", night = reg.night, sky = c.createLinearGradient(0, 0, 0, 360);
+    sky.addColorStop(0, night ? "#143547" : "#54bee4");
+    sky.addColorStop(1, night ? "#527c83" : "#d7f3dc");
     c.fillStyle = sky;
     c.fillRect(0, 0, 640, 360);
-    if (!cave) for (let i = -1; i < 7; i++) {
+    if (night) {
+      const mx = 420 - ox * 0.035, g = c.createRadialGradient(mx, 62, 10, mx, 62, 65);
+      g.addColorStop(0, "#b6e4db44");
+      g.addColorStop(1, "#b6e4db00");
+      c.fillStyle = g;
+      c.fillRect(mx - 65, -3, 130, 130);
+      c.fillStyle = "#cee7da";
+      c.beginPath();
+      c.arc(mx, 62, 23, 0, Math.PI * 2);
+      c.fill();
+      for (let i = 0; i < 12; i++) {
+        c.fillStyle = "#92b4ad33";
+        c.beginPath();
+        c.ellipse(mx - 13 + noise3(i, 0) * 26, 47 + noise3(i, 1) * 27, 1 + noise3(i, 2) * 4, 1 + noise3(i, 3) * 3, 0, 0, 6.29);
+        c.fill();
+      }
+      for (let i = 0; i < 25; i++) {
+        c.fillStyle = "#ccded477";
+        c.fillRect(i * 27 % 640, noise3(i, 7) * 90, 1, 1);
+      }
+    }
+    if (!night && !cave) for (let i = -1; i < 7; i++) {
       const x = i * 140 - ox * 0.06 % 140 + t * 0.7 % 140, y = 35 + i % 3 * 27;
       for (let j = 0; j < 5; j++) {
         const cx = x + j * 16, cy = y - Math.sin(j / 4 * Math.PI) * 20;
@@ -7416,7 +7485,7 @@
       c.fillStyle = "#e4fbec";
       c.fillRect(x - 12, y + 6, 88, 6);
     }
-    const layers = [["#97ced2", 0.1, 105], ["#72b4bf", 0.19, 150], ["#51989f", 0.32, 193]];
+    const layers = night ? [["#3c6375", 0.1, 115], ["#315b6c", 0.19, 155], ["#224e5d", 0.32, 205]] : [["#97ced2", 0.1, 105], ["#72b4bf", 0.19, 150], ["#51989f", 0.32, 193]];
     for (const [col, speed, base] of layers) {
       c.fillStyle = col;
       c.beginPath();
@@ -7431,15 +7500,33 @@
     }
     for (let i = -1; i < 6; i++) {
       const x = i * 170 - ox * 0.26 % 170, base = 244 + Math.sin(i * 3) * 11;
-      polygon(c, [[x, 360], [x + 7, base - 95], [x + 37, base - 111], [x + 66, base - 81], [x + 74, 360]], "#628f96");
-      polygon(c, [[x + 7, base - 95], [x + 25, base - 106], [x + 31, 360], [x + 4, 360]], "#85abb0");
-      c.fillStyle = "#a0c3bb";
+      polygon(c, [[x, 360], [x + 7, base - 95], [x + 37, base - 111], [x + 66, base - 81], [x + 74, 360]], night ? "#315461" : "#628f96");
+      polygon(c, [[x + 7, base - 95], [x + 25, base - 106], [x + 31, 360], [x + 4, 360]], night ? "#4b707b" : "#85abb0");
+      c.fillStyle = night ? "#72918a" : "#a0c3bb";
       for (let j = 0; j < 6; j++) c.fillRect(x + 12 + j * 7, base - 80 + j % 3 * 8, 2, 30 + j % 2 * 13);
     }
-    for (let i = 0; i < 14; i++) drawTree(c, i * 55 - ox * 0.41 % 55, 300 + Math.sin(i) * 14, 0.45, "green", i % 4 + 1);
+    if (night) for (let i = -1; i < 6; i++) {
+      const x = i * 150 - ox * 0.32 % 150, base = 274 - i % 2 * 16;
+      c.fillStyle = "#355966";
+      c.fillRect(x, base - 66, 9, 66);
+      c.fillRect(x + 43, base - 66, 9, 66);
+      c.fillRect(x - 4, base - 72, 60, 8);
+      c.fillStyle = "#6a8280";
+      c.fillRect(x - 4, base - 72, 60, 1);
+      c.fillRect(x + 2, base - 61, 2, 50);
+      c.fillRect(x + 45, base - 61, 2, 50);
+      c.fillStyle = "#685470";
+      c.fillRect(x + 21, base - 60, 11, 29);
+      c.strokeStyle = "#a99269";
+      c.lineWidth = 0.6;
+      c.beginPath();
+      c.ellipse(x + 26.5, base - 47, 3, 5, 0, 0, 6.29);
+      c.stroke();
+    }
+    for (let i = 0; i < 14; i++) drawTree(c, i * 55 - ox * 0.41 % 55, 300 + Math.sin(i) * 14, 0.45, night ? "mystic" : "green", i % 4 + 1);
     const mist = c.createLinearGradient(0, 230, 0, 360);
     mist.addColorStop(0, "#c3e5d100");
-    mist.addColorStop(1, "#d2ebcd77");
+    mist.addColorStop(1, night ? "#8ab9b433" : "#d2ebcd77");
     c.fillStyle = mist;
     c.fillRect(0, 230, 640, 130);
   }
@@ -8157,6 +8244,11 @@
       this.canvas.height = 1080;
       this.ctx = canvas2.getContext("2d");
       this.ctx.imageSmoothingEnabled = true;
+      this.pixelArtSurface = document.createElement("canvas");
+      this.pixelArtSurface.width = 960;
+      this.pixelArtSurface.height = 540;
+      this.pixelArtContext = this.pixelArtSurface.getContext("2d");
+      canvas2.dataset.renderer = "pixel-art-2d";
       this.textCanvas = textCanvas;
       if (this.textCanvas) {
         this.textCanvas.width = 1280;
@@ -8177,7 +8269,8 @@
       this.petKey = "";
     }
     render(dt, timeSec2, state2, world2, player2, disciple2, combat2) {
-      const targetCam = Math.max(0, Math.min(WORLD_W - VIEW_W, player2.x - VIEW_W / 2));
+      const portrait = this.canvas.clientWidth / this.canvas.clientHeight < 1;
+      const targetCam = portrait ? player2.x - VIEW_W / 2 : Math.max(0, Math.min(WORLD_W - VIEW_W, player2.x - VIEW_W / 2));
       this.camX += (targetCam - this.camX) * Math.min(1, dt * 8);
       const ox = this.camX;
       const ctx = this.ctx;
@@ -8337,6 +8430,17 @@
       drawSmoothMagic(ctx, combat2, timeSec2);
       if (activePet && this.petVisual) drawHDCreature(ctx, this.petVisual.x, this.petVisual.y, petSpecies(activePet), timeSec2, { flip: player2.flip, scale: 0.85 });
       ctx.restore();
+      this.pixelArtContext.imageSmoothingEnabled = true;
+      this.pixelArtContext.drawImage(this.canvas, 0, 0, 960, 540);
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+      ctx.drawImage(this.pixelArtSurface, 0, 0, this.canvas.width, this.canvas.height);
+      ctx.restore();
+      this.canvas.dataset.playerX = player2.x.toFixed(1);
+      this.canvas.dataset.effects = String(combat2.fxList.length + combat2.projectiles.length + combat2.blackHoles.length);
+      this.canvas.dataset.province = world2.province.id;
+      this.canvas.dataset.form = state2.level >= 60 ? "horned" : state2.level >= 30 ? "hybrid" : state2.level >= 10 ? "warrior" : "frog";
       this.drawCrispLabels(ox, state2, world2, player2, disciple2);
     }
     drawPlatform2D(ctx, plat, gndCols, accentCol) {
@@ -8544,9 +8648,9 @@
   </svg>
   ${provinces.map((p, i) => {
       const pin = pins[i], st = status(state2, p);
-      return `<button class="map-node ${st} ${p.id === current.id ? "current" : ""}" style="left:${pin.x}%;top:${pin.y}%" data-prov="${p.id}" aria-label="${p.name}, c\u1EA5p ${p.minLevel}" title="${i + 1}. ${p.name} \xB7 Lv.${p.minLevel} \xB7 ${p.landmark}"><span class="node-dot">${i + 1}</span><span class="node-lbl">${p.name}</span></button>`;
+      return `<button class="map-node ${st} ${p.id === current.id ? "current" : ""}" style="left:${pin.x}%;top:${pin.y}%" data-prov="${p.id}" aria-label="${p.name}, c\u1EA5p ${p.minLevel}" title="${i + 1}. ${p.name}  -  Lv.${p.minLevel}  -  ${p.landmark}"><span class="node-dot">${i + 1}</span><span class="node-lbl">${p.name}</span></button>`;
     }).join("")}
-  <div class="map-caption">34 \u0111i\u1EC3m \u0111\u1EBFn \xB7 B\u1EA5m s\u1ED1 \u0111\u1EC3 ch\u1ECDn<br><small>S\u01A1 \u0111\u1ED3 h\xE0nh tr\xECnh, kh\xF4ng th\u1EC3 hi\u1EC7n ranh gi\u1EDBi t\u1EC9nh</small></div>`;
+  <div class="map-caption">34 \u0111i\u1EC3m \u0111\u1EBFn  -  B\u1EA5m s\u1ED1 \u0111\u1EC3 ch\u1ECDn<br><small>S\u01A1 \u0111\u1ED3 h\xE0nh tr\xECnh, kh\xF4ng th\u1EC3 hi\u1EC7n ranh gi\u1EDBi t\u1EC9nh</small></div>`;
   }
 
   // js/farming.js
@@ -8556,7 +8660,7 @@
     const farm = state2.farm;
     if (nowSec < farm.lastServerTick - 5) {
       state2.antiCheatWarnings += 1;
-      addLog(state2, "\u26A0\uFE0F C\u1EA3nh b\xE1o Anti-Cheat: Ph\xE1t hi\u1EC7n l\u1EC7ch \u0111\u1ED3ng h\u1ED3 h\u1EC7 th\u1ED1ng! M\u1ED1c sinh tr\u01B0\u1EDFng b\u1ECB kh\xF3a theo timestamp m\xE1y ch\u1EE7.");
+      addLog(state2, " C\u1EA3nh b\xE1o Anti-Cheat: Ph\xE1t hi\u1EC7n l\u1EC7ch \u0111\u1ED3ng h\u1ED3 h\u1EC7 th\u1ED1ng! M\u1ED1c sinh tr\u01B0\u1EDFng b\u1ECB kh\xF3a theo timestamp m\xE1y ch\u1EE7.");
       return;
     }
     farm.lastServerTick = nowSec;
@@ -8568,7 +8672,7 @@
         plot2.plantedAt = 0;
         plot2.bugged = false;
         plot2.sig = computePlotSig(plot2);
-        addLog(state2, `\u26A0\uFE0F Anti-Cheat: \xD4 \u0111\u1EA5t #${plot2.id + 1} c\xF3 d\u1EA5u hi\u1EC7u s\u1EEDa localStorage! \u0110\xE3 reset v\u1EC1 \u0110\u1EA5t Hoang.`);
+        addLog(state2, ` Anti-Cheat: \xD4 \u0111\u1EA5t #${plot2.id + 1} c\xF3 d\u1EA5u hi\u1EC7u s\u1EEDa localStorage! \u0110\xE3 reset v\u1EC1 \u0110\u1EA5t Hoang.`);
         continue;
       }
       if (!plot2.herbId) continue;
@@ -8578,19 +8682,19 @@
       if (plot2.step >= 2 && plot2.step <= 6 && elapsed >= herb.growSec + WILT_OVERDUE_SEC) {
         plot2.step = 7;
         plot2.sig = computePlotSig(plot2);
-        addLog(state2, `\u{1F940} \xD4 \u0111\u1EA5t #${plot2.id + 1} (${herb.name}) \u0111\xE3 h\xE9o \xFAa do qu\xE1 h\u1EA1n 24h kh\xF4ng thu ho\u1EA1ch!`);
+        addLog(state2, ` \xD4 \u0111\u1EA5t #${plot2.id + 1} (${herb.name}) \u0111\xE3 h\xE9o \xFAa do qu\xE1 h\u1EA1n 24h kh\xF4ng thu ho\u1EA1ch!`);
         continue;
       }
       if (plot2.step === 3 && !plot2.bugged && elapsed >= herb.growSec * 0.35) {
         plot2.step = 4;
         plot2.bugged = true;
         plot2.sig = computePlotSig(plot2);
-        addLog(state2, `\u{1F41B} \xD4 \u0111\u1EA5t #${plot2.id + 1} xu\u1EA5t hi\u1EC7n S\xE2u B\u1ECD / B\u1ECD L\u1EEDa! H\xE3y b\u1EAFt s\xE2u tr\u1EEB t\xE0.`);
+        addLog(state2, ` \xD4 \u0111\u1EA5t #${plot2.id + 1} xu\u1EA5t hi\u1EC7n S\xE2u B\u1ECD / B\u1ECD L\u1EEDa! H\xE3y b\u1EAFt s\xE2u tr\u1EEB t\xE0.`);
       }
       if (plot2.step === 5 && elapsed >= herb.growSec) {
         plot2.step = 6;
         plot2.sig = computePlotSig(plot2);
-        addLog(state2, `\u2728 \xD4 \u0111\u1EA5t #${plot2.id + 1} (${herb.name}) \u0111\xE3 ch\xEDn! C\xF3 th\u1EC3 thu ho\u1EA1ch ngay.`);
+        addLog(state2, ` \xD4 \u0111\u1EA5t #${plot2.id + 1} (${herb.name}) \u0111\xE3 ch\xEDn! C\xF3 th\u1EC3 thu ho\u1EA1ch ngay.`);
       }
     }
   }
@@ -8607,7 +8711,7 @@
       state2.inventory.traps[trapType] -= 1;
       plot2.trapType = trapType;
       plot2.sig = computePlotSig(plot2);
-      addLog(state2, `\u{1F6E1}\uFE0F \u0110\xE3 \u0111\u1EB7t ${trapType === "linh_cau_bua" ? "Linh C\u1EA9u Canh Tr\u01B0\u1EDDn" : "B\u1EABy B\xF9a C\u1EA1m"} t\u1EA1i \xF4 #${plot2.id + 1}.`);
+      addLog(state2, ` \u0110\xE3 \u0111\u1EB7t ${trapType === "linh_cau_bua" ? "Linh C\u1EA9u Canh Tr\u01B0\u1EDDn" : "B\u1EABy B\xF9a C\u1EA1m"} t\u1EA1i \xF4 #${plot2.id + 1}.`);
       return { ok: true, msg: "\u0110\u1EB7t b\u1EABy ch\u1ED1ng tr\u1ED9m th\xE0nh c\xF4ng!" };
     }
     if (plot2.step === 0) {
@@ -8654,7 +8758,7 @@
       const bonusGold = Math.floor(herb2.sellGold * 0.4);
       state2.gold += bonusGold;
       grantExp(state2, herb2.expBonus || 90);
-      addLog(state2, `\u{1F33F} Thu ho\u1EA1ch ${herb2.name} t\u1EA1i \xF4 #${plot2.id + 1}! Nh\u1EADn +1 ${herb2.name} & +${bonusGold} V\xE0ng.`);
+      addLog(state2, ` Thu ho\u1EA1ch ${herb2.name} t\u1EA1i \xF4 #${plot2.id + 1}! Nh\u1EADn +1 ${herb2.name} & +${bonusGold} V\xE0ng.`);
       plot2.step = 0;
       plot2.herbId = null;
       plot2.plantedAt = 0;
@@ -8690,7 +8794,7 @@
         target.trapType = null;
         target.sig = computePlotSig(target);
       }
-      const msg2 = `\u{1F6A8} B\u1EAET QU\u1EA2 TANG K\u1EBA TR\u1ED8M! ${defender} \u0111\xE3 ph\u1EA3n c\xF4ng t\xF3m g\u1ECDn t\xEAn tr\u1ED9m t\u1EA1i \xF4 #${target.id + 1}, thu ph\u1EA1t +${THIEF_FINE_GOLD.toLocaleString("vi-VN")} V\xE0ng!`;
+      const msg2 = ` B\u1EAET QU\u1EA2 TANG K\u1EBA TR\u1ED8M! ${defender} \u0111\xE3 ph\u1EA3n c\xF4ng t\xF3m g\u1ECDn t\xEAn tr\u1ED9m t\u1EA1i \xF4 #${target.id + 1}, thu ph\u1EA1t +${THIEF_FINE_GOLD.toLocaleString("vi-VN")} V\xE0ng!`;
       addLog(state2, msg2);
       return { caught: true, defender, fine: THIEF_FINE_GOLD, msg: msg2 };
     }
@@ -8701,17 +8805,17 @@
       target.plantedAt = Math.floor(Date.now() / 1e3) - 10;
       target.sig = computePlotSig(target);
     }
-    const msg = `\u{1F631} K\u1EBB tr\u1ED9m \u0111\u1ED9t nh\u1EADp V\u01B0\u1EDDn Linh Th\u1EA3o (kh\xF4ng c\xF3 b\u1EABy/Pet gi\u1EEF v\u01B0\u1EDDn), cu\u1ED7m m\u1EA5t ${stolen} V\xE0ng! H\xE3y \u0111\u1EB7t B\u1EABy B\xF9a C\u1EA1m ho\u1EB7c b\u1EADt Pet SSR!`;
+    const msg = ` K\u1EBB tr\u1ED9m \u0111\u1ED9t nh\u1EADp V\u01B0\u1EDDn Linh Th\u1EA3o (kh\xF4ng c\xF3 b\u1EABy/Pet gi\u1EEF v\u01B0\u1EDDn), cu\u1ED7m m\u1EA5t ${stolen} V\xE0ng! H\xE3y \u0111\u1EB7t B\u1EABy B\xF9a C\u1EA1m ho\u1EB7c b\u1EADt Pet SSR!`;
     addLog(state2, msg);
     return { caught: false, stolen, msg };
   }
 
   // js/ui.js
   var DISCIPLE_MODES = [
-    { id: "attack", label: "\u2694\uFE0F T\u1EF1 \u0110\xE1nh" },
-    { id: "defend", label: "\u{1F6E1}\uFE0F B\u1EA3o V\u1EC7" },
-    { id: "follow", label: "\u{1F463} \u0110i Theo" },
-    { id: "rest", label: "\u{1F4A4} Ngh\u1EC9 Ng\u01A1i" }
+    { id: "attack", label: " T\u1EF1 \u0110\xE1nh" },
+    { id: "defend", label: " B\u1EA3o V\u1EC7" },
+    { id: "follow", label: " \u0110i Theo" },
+    { id: "rest", label: " Ngh\u1EC9 Ng\u01A1i" }
   ];
   var UIManager = class {
     constructor(callbacks) {
@@ -8777,10 +8881,14 @@
     }
     updateHud(state2, world2, player2, combat2) {
       const d = state2.derived;
+      const portrait = document.getElementById("hud-portrait"), portraitSrc = state2.level >= 30 ? "assets/ui/frog-horns.svg" : "assets/ui/frog.svg";
+      if (portrait && portrait.getAttribute("src") !== portraitSrc) portrait.src = portraitSrc;
+      const journey = document.getElementById("hud-journey");
+      if (journey) journey.textContent = `\u0110\xE3 h\u1EA1 ${state2.kills} qu\xE1i - Kh\xE1m ph\xE1 ${state2.visitedProvinces.length}/34 linh t\u1EC9nh`;
       const evolutionText = document.getElementById("hud-evolution");
       if (evolutionText) {
         const form = getEvolution(state2.level), next = nextEvolution(state2.level);
-        evolutionText.textContent = `${form.name} \xB7 ${next ? `Ti\u1EBFn h\xF3a Lv.${next.level}` : "Ti\u1EBFn h\xF3a ho\xE0n ch\u1EC9nh"}`;
+        evolutionText.textContent = `${form.name}  -  ${next ? `Ti\u1EBFn h\xF3a Lv.${next.level}` : "Ti\u1EBFn h\xF3a ho\xE0n ch\u1EC9nh"}`;
       }
       const needExp = expForNextLevel(state2.level);
       document.getElementById("hud-name").textContent = state2.playerName;
@@ -8796,20 +8904,20 @@
       const prov = world2.province;
       const reg = world2.region;
       document.getElementById("hud-map-title").textContent = `${prov.name}`;
-      document.getElementById("hud-map-sub").textContent = `${reg.name} \u2022 ${prov.landmark}`;
+      document.getElementById("hud-map-sub").textContent = `${reg.name}  -  ${prov.landmark}`;
       const modeObj = DISCIPLE_MODES.find((m) => m.id === state2.disciple.mode) || DISCIPLE_MODES[0];
       document.getElementById("btn-disciple-mode").textContent = modeObj.label;
       const pet = getActivePet(state2);
-      document.getElementById("hud-pet-badge").textContent = pet ? `\u{1F43E} ${pet.name} [${pet.tier}]` : "\u{1F43E} Ch\u01B0a c\xF3 Pet";
+      document.getElementById("hud-pet-badge").textContent = pet ? ` ${pet.name} [${pet.tier}]` : " Ch\u01B0a c\xF3 Pet";
       const fusionBtn = document.getElementById("btn-soul-fusion");
       if (state2.disciple.fusionTimer > 0) {
-        fusionBtn.textContent = `\u{1F525} H\u1EE3p Th\u1EC3 (${Math.ceil(state2.disciple.fusionTimer)}s)`;
+        fusionBtn.textContent = ` H\u1EE3p Th\u1EC3 (${Math.ceil(state2.disciple.fusionTimer)}s)`;
         fusionBtn.classList.add("active");
       } else if (state2.disciple.fusionCooldown > 0) {
         fusionBtn.textContent = `\u23F3 H\u1EE3p Th\u1EC3 (${Math.ceil(state2.disciple.fusionCooldown)}s)`;
         fusionBtn.classList.remove("active");
       } else {
-        fusionBtn.textContent = "\u2728 H\u1EE3p Th\u1EC3 Linh H\u1ED3n";
+        fusionBtn.textContent = " H\u1EE3p Th\u1EC3 Linh H\u1ED3n";
         fusionBtn.classList.remove("active");
       }
       const statBadge = document.getElementById("badge-stat-pts");
@@ -8837,39 +8945,91 @@
     drawRadar(state2, world2, player2) {
       const cv = document.getElementById("radar-canvas");
       if (!cv) return;
-      const ctx = cv.getContext("2d");
-      const W2 = cv.width, H = cv.height;
-      ctx.clearRect(0, 0, W2, H);
-      ctx.fillStyle = "#0b1021";
-      ctx.fillRect(0, 0, W2, H);
-      const sx = W2 / 1920, sy = H / 270;
-      ctx.fillStyle = "#1e293b";
-      ctx.fillRect(0, 232 * sy, W2, H - 232 * sy);
-      ctx.fillStyle = getWaypointStatus(state2, world2.province) === "green" ? "#4ade80" : "#facc15";
-      ctx.fillRect(960 * sx - 2, 186 * sy - 3, 4, 4);
-      ctx.fillStyle = "#93c5fd";
-      ctx.beginPath();
-      ctx.arc(52 * sx, 224 * sy, 2.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#c084fc";
-      ctx.beginPath();
-      ctx.arc(1860 * sx, 224 * sy, 3, 0, Math.PI * 2);
-      ctx.fill();
-      for (const e of world2.enemies) {
-        ctx.fillStyle = e.isBoss ? "#f43f5e" : "#fb7185";
-        ctx.fillRect(e.x * sx - 1.5, e.y * sy - 1.5, e.isBoss ? 4 : 3, e.isBoss ? 4 : 3);
+      if (cv.width !== 220) {
+        cv.width = 220;
+        cv.height = 220;
       }
-      ctx.fillStyle = "#38bdf8";
-      ctx.fillRect(player2.x * sx - 2, player2.y * sy - 2, 4, 4);
+      const c = cv.getContext("2d"), W2 = 220, H = 220;
+      c.clearRect(0, 0, W2, H);
+      c.save();
+      c.beginPath();
+      c.arc(110, 110, 107, 0, Math.PI * 2);
+      c.clip();
+      const bg = c.createRadialGradient(100, 75, 4, 110, 110, 120);
+      bg.addColorStop(0, "#29545a");
+      bg.addColorStop(1, "#0d2833");
+      c.fillStyle = bg;
+      c.fillRect(0, 0, W2, H);
+      c.fillStyle = "#416b68";
+      c.beginPath();
+      c.moveTo(0, 170);
+      for (let x = 0; x <= 220; x += 8) c.lineTo(x, 140 + Math.sin(x * 0.06) * 9);
+      c.lineTo(220, 220);
+      c.lineTo(0, 220);
+      c.fill();
+      const sx = (x) => 23 + x / 1920 * 174, sy = (y) => 66 + y / 270 * 86;
+      c.strokeStyle = "#a8bf91";
+      c.lineWidth = 3;
+      c.beginPath();
+      c.moveTo(20, sy(GROUND_Y));
+      c.lineTo(200, sy(GROUND_Y));
+      c.stroke();
+      c.strokeStyle = "#7caa97";
+      c.lineWidth = 2;
+      for (const p of PLATFORMS) {
+        c.beginPath();
+        c.moveTo(sx(p.x), sy(p.y));
+        c.lineTo(sx(p.x + p.w), sy(p.y));
+        c.stroke();
+      }
+      for (const [x, color] of [[52, "#91c5bf"], [1860, "#bb99e8"]]) {
+        c.shadowColor = color;
+        c.shadowBlur = 6;
+        c.strokeStyle = color;
+        c.lineWidth = 2;
+        c.beginPath();
+        c.ellipse(sx(x), sy(220), 4, 6, 0, 0, Math.PI * 2);
+        c.stroke();
+      }
+      c.shadowBlur = 0;
+      for (const e of world2.enemies) {
+        c.fillStyle = e.isBoss ? "#e1a993" : "#ce8c89";
+        c.beginPath();
+        c.arc(sx(e.x), sy(e.y), e.isBoss ? 3 : 2, 0, Math.PI * 2);
+        c.fill();
+      }
+      const px = sx(player2.x), py = sy(player2.y);
+      c.fillStyle = "#eed79c";
+      c.shadowColor = "#e9d68e";
+      c.shadowBlur = 8;
+      c.beginPath();
+      c.moveTo(px, py - 5);
+      c.lineTo(px + 3, py);
+      c.lineTo(px, py + 4);
+      c.lineTo(px - 3, py);
+      c.closePath();
+      c.fill();
+      c.shadowBlur = 0;
+      c.fillStyle = "#e7dbb0";
+      c.beginPath();
+      c.arc(117, 35, 8, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = "#1d444e";
+      c.beginPath();
+      c.arc(121, 31, 8, 0, Math.PI * 2);
+      c.fill();
+      c.restore();
     }
     cycleDiscipleMode(state2) {
       const idx = DISCIPLE_MODES.findIndex((m) => m.id === state2.disciple.mode);
       const next = DISCIPLE_MODES[(idx + 1) % DISCIPLE_MODES.length];
       state2.disciple.mode = next.id;
-      addLog(state2, `\u{1F9D2} \u0110\u1EC7 t\u1EED chuy\u1EC3n sang ch\u1EBF \u0111\u1ED9: ${next.label}`);
+      addLog(state2, ` \u0110\u1EC7 t\u1EED chuy\u1EC3n sang ch\u1EBF \u0111\u1ED9: ${next.label}`);
     }
     openModal(name, state2, world2) {
       this.activeModal = name;
+      document.querySelector(".hud-right-col")?.classList.remove("menu-open");
+      document.getElementById("btn-menu-tray")?.setAttribute("aria-expanded", "false");
       const modal = document.getElementById("game-modal");
       modal.classList.remove("hidden");
       this.renderModal(state2, world2);
@@ -8883,7 +9043,7 @@
       const titleEl = document.getElementById("modal-title");
       const bodyEl = document.getElementById("modal-body");
       if (this.activeModal === "stats") {
-        titleEl.textContent = `\u{1F4CA} Ti\u1EC1m N\u0103ng Stat Cap ${STAT_CAP} & \u0110\u01B0\u1EDDng Cong EXP`;
+        titleEl.textContent = ` Ti\u1EC1m N\u0103ng Stat Cap ${STAT_CAP} & \u0110\u01B0\u1EDDng Cong EXP`;
         const needExp = expForNextLevel(state2.level);
         const d = state2.derived;
         const statDefs = [
@@ -8902,7 +9062,7 @@
           <div class="info-pill">Th\u1EE7: <b>${d.def}</b> | Ch\xED M\u1EA1ng: <b>${Math.round(d.critRate * 100)}%</b></div>
           <div class="info-pill">C\xF4ng th\u1EE9c: <code>\u230A100 \xD7 Level^2.5\u230B</code></div>
         </div>
-        <div class="evolution-roadmap">${EVOLUTIONS.map((e) => `<div class="evolution-step ${state2.level >= e.level ? "unlocked" : ""}"><b>Lv.${e.level} \xB7 ${e.name}</b><small>${e.description}</small></div>`).join("")}</div>
+        <div class="evolution-roadmap">${EVOLUTIONS.map((e) => `<div class="evolution-step ${state2.level >= e.level ? "unlocked" : ""}"><b>Lv.${e.level}  -  ${e.name}</b><small>${e.description}</small></div>`).join("")}</div>
         <div class="stat-rows">
           ${statDefs.map((sd) => {
           const val = state2.stats[sd.k];
@@ -8933,11 +9093,11 @@
       } else if (this.activeModal === "farm") {
         tickFarm(state2);
         const nowSec = Math.floor(Date.now() / 1e3);
-        titleEl.textContent = "\u{1F33F} V\u01B0\u1EDDn Linh Th\u1EA3o 8 B\u01B0\u1EDBc & Ch\u1ED1ng Tr\u1ED9m Tr\u1EA1i";
+        titleEl.textContent = " V\u01B0\u1EDDn Linh Th\u1EA3o 8 B\u01B0\u1EDBc & Ch\u1ED1ng Tr\u1ED9m Tr\u1EA1i";
         bodyEl.innerHTML = `
         <div class="farm-header-bar">
           <div>
-            <span>\u{1F331} H\u1EA1t gi\u1ED1ng:</span>
+            <span> H\u1EA1t gi\u1ED1ng:</span>
             ${Object.values(HERBS).map((h) => `
               <button class="btn-chip ${this.selectedSeed === h.id ? "active" : ""}" data-pick-seed="${h.id}">
                 ${h.name} (${state2.inventory.seeds[h.id] || 0})
@@ -8945,10 +9105,10 @@
             `).join("")}
           </div>
           <div class="farm-anti-cheat">
-            <span>\u{1F6E1}\uFE0F B\u1EAFt tr\u1ED9m: <b>${state2.farm.thiefCatches}</b> (+${state2.farm.finesCollected.toLocaleString()} V\xE0ng)</span>
-            <button class="btn-sm warn" id="btn-test-thief">\u{1F6A8} M\xF4 Ph\u1ECFng K\u1EBB Tr\u1ED9m</button>
+            <span> B\u1EAFt tr\u1ED9m: <b>${state2.farm.thiefCatches}</b> (+${state2.farm.finesCollected.toLocaleString()} V\xE0ng)</span>
+            <button class="btn-sm warn" id="btn-test-thief"> M\xF4 Ph\u1ECFng K\u1EBB Tr\u1ED9m</button>
             <button class="btn-sm ${state2.farm.guardPetEnabled ? "ok" : ""}" id="btn-toggle-pet-guard">
-              ${state2.farm.guardPetEnabled ? "\u{1F43E} Pet Gi\u1EEF V\u01B0\u1EDDn: B\u1EACT" : "\u{1F43E} Pet Gi\u1EEF V\u01B0\u1EDDn: T\u1EAET"}
+              ${state2.farm.guardPetEnabled ? " Pet Gi\u1EEF V\u01B0\u1EDDn: B\u1EACT" : " Pet Gi\u1EEF V\u01B0\u1EDDn: T\u1EAET"}
             </button>
           </div>
         </div>
@@ -8961,10 +9121,10 @@
           if (p.step === 1) btnLabel = `Gieo ${HERBS[this.selectedSeed].name}`;
           else if (p.step === 2) btnLabel = "T\u01B0\u1EDBi N\u01B0\u1EDBc & B\xF3n Ph\xE2n";
           else if (p.step === 3) btnLabel = `\u0110ang L\u1EDBn (${remain}s)`;
-          else if (p.step === 4) btnLabel = "\u{1F41B} B\u1EAFt S\xE2u / Tr\u1EEB T\xE0!";
+          else if (p.step === 4) btnLabel = " B\u1EAFt S\xE2u / Tr\u1EEB T\xE0!";
           else if (p.step === 5) btnLabel = `Ch\u1EDD Ch\xEDn (${remain}s)`;
-          else if (p.step === 6) btnLabel = "\u2728 Thu Ho\u1EA1ch Ngay!";
-          else if (p.step === 7) btnLabel = "\u{1F940} D\u1ECDn C\xE2y H\xE9o";
+          else if (p.step === 6) btnLabel = " Thu Ho\u1EA1ch Ngay!";
+          else if (p.step === 7) btnLabel = " D\u1ECDn C\xE2y H\xE9o";
           return `
               <div class="farm-card step-${p.step}">
                 <div class="farm-card-top">
@@ -8974,12 +9134,12 @@
                 <div class="farm-step-name">${FARM_STEP_NAMES[p.step]}</div>
                 <div class="farm-herb-info">${herb ? herb.name : "Ch\u01B0a c\xF3 linh th\u1EA3o"}</div>
                 <div class="farm-trap-line">
-                  B\u1EA3o v\u1EC7: ${p.trapType === "linh_cau_bua" ? "\u{1F415} Linh C\u1EA9u" : p.trapType === "bua_cam" ? "\u{1F9FF} B\u1EABy B\xF9a C\u1EA1m" : "Tr\u1ED1ng"}
+                  B\u1EA3o v\u1EC7: ${p.trapType === "linh_cau_bua" ? " Linh C\u1EA9u" : p.trapType === "bua_cam" ? " B\u1EABy B\xF9a C\u1EA1m" : "Tr\u1ED1ng"}
                 </div>
                 <div class="farm-card-actions">
                   <button class="btn-sm primary" data-farm-act="${p.id}">${btnLabel}</button>
-                  <button class="btn-sm" data-farm-trap="${p.id}" data-trap="bua_cam" title="\u0110\u1EB7t B\u1EABy B\xF9a C\u1EA1m (${state2.inventory.traps.bua_cam || 0})">\u{1F9FF} (${state2.inventory.traps.bua_cam || 0})</button>
-                  <button class="btn-sm" data-farm-trap="${p.id}" data-trap="linh_cau_bua" title="\u0110\u1EB7t Linh C\u1EA9u (${state2.inventory.traps.linh_cau_bua || 0})">\u{1F415} (${state2.inventory.traps.linh_cau_bua || 0})</button>
+                  <button class="btn-sm" data-farm-trap="${p.id}" data-trap="bua_cam" title="\u0110\u1EB7t B\u1EABy B\xF9a C\u1EA1m (${state2.inventory.traps.bua_cam || 0})"> (${state2.inventory.traps.bua_cam || 0})</button>
+                  <button class="btn-sm" data-farm-trap="${p.id}" data-trap="linh_cau_bua" title="\u0110\u1EB7t Linh C\u1EA9u (${state2.inventory.traps.linh_cau_bua || 0})"> (${state2.inventory.traps.linh_cau_bua || 0})</button>
                 </div>
               </div>
             `;
@@ -9022,7 +9182,7 @@
             if ((state2.inventory.herbs[id] || 0) > 0) {
               state2.inventory.herbs[id] -= 1;
               state2.gold += HERBS[id].sellGold;
-              addLog(state2, `\u{1F4B0} B\xE1n 1 ${HERBS[id].name} thu +${HERBS[id].sellGold} V\xE0ng.`);
+              addLog(state2, ` B\xE1n 1 ${HERBS[id].name} thu +${HERBS[id].sellGold} V\xE0ng.`);
               saveState(state2);
               this.renderModal(state2, world2);
             }
@@ -9039,13 +9199,13 @@
           this.renderModal(state2, world2);
         };
       } else if (this.activeModal === "map") {
-        titleEl.textContent = "\u{1F5FA}\uFE0F Vi\u1EC7t Nam \xB7 H\xE0nh Tr\xECnh 34 T\u1EC9nh Th\xE0nh";
+        titleEl.textContent = " Vi\u1EC7t Nam  -  H\xE0nh Tr\xECnh 34 T\u1EC9nh Th\xE0nh";
         const curProv = world2.province;
         bodyEl.innerHTML = `
         <div class="map-legend">
-          <span class="leg green">\u25CF Xanh: \u0110\xE3 l\u01B0u t\u1ECDa \u0111\u1ED9 & \u0111\u1EE7 c\u1EA5p (B\u1EA5m d\u1ECBch chuy\u1EC3n ngay)</span>
-          <span class="leg yellow">\u25CF V\xE0ng: \u0110\u1EE7 c\u1EA5p nh\u01B0ng ch\u01B0a ch\u1EA1m C\u1ED9t \u0110\xE1 (\u0110i t\u1EEB t\u1EC9nh l\xE2n c\u1EADn t\u1EDBi)</span>
-          <span class="leg gray">\u25CF X\xE1m: Ch\u01B0a \u0111\u1EE7 c\u1EA5p \u0111\u1ED9 y\xEAu c\u1EA7u</span>
+          <span class="leg green"> Xanh: \u0110\xE3 l\u01B0u t\u1ECDa \u0111\u1ED9 & \u0111\u1EE7 c\u1EA5p (B\u1EA5m d\u1ECBch chuy\u1EC3n ngay)</span>
+          <span class="leg yellow"> V\xE0ng: \u0110\u1EE7 c\u1EA5p nh\u01B0ng ch\u01B0a ch\u1EA1m C\u1ED9t \u0110\xE1 (\u0110i t\u1EEB t\u1EC9nh l\xE2n c\u1EADn t\u1EDBi)</span>
+          <span class="leg gray"> X\xE1m: Ch\u01B0a \u0111\u1EE7 c\u1EA5p \u0111\u1ED9 y\xEAu c\u1EA7u</span>
         </div>
         <div class="map-layout">
           <div class="vn-map-board">
@@ -9085,25 +9245,25 @@
               this.cb.travelToProvince(target.id, false);
               this.closeModal();
             } else if (st === "yellow") {
-              addLog(state2, `\u{1F7E1} ${target.name} ch\u01B0a ch\u1EA1m C\u1ED9t \u0110\xE1 Linh M\u1EA1ch! H\xE3y di chuy\u1EC3n qua c\xE1c t\u1EC9nh l\xE2n c\u1EADn (${target.neighbors.map((n) => getProvince(n).name).join(", ")}) \u0111\u1EC3 t\u1EDBi m\u1EDF kh\xF3a.`);
+              addLog(state2, ` ${target.name} ch\u01B0a ch\u1EA1m C\u1ED9t \u0110\xE1 Linh M\u1EA1ch! H\xE3y di chuy\u1EC3n qua c\xE1c t\u1EC9nh l\xE2n c\u1EADn (${target.neighbors.map((n) => getProvince(n).name).join(", ")}) \u0111\u1EC3 t\u1EDBi m\u1EDF kh\xF3a.`);
             } else {
-              addLog(state2, `\u{1F512} C\u1EA7n \u0111\u1EA1t Lv.${target.minLevel} \u0111\u1EC3 v\xE0o ${target.name}.`);
+              addLog(state2, ` C\u1EA7n \u0111\u1EA1t Lv.${target.minLevel} \u0111\u1EC3 v\xE0o ${target.name}.`);
             }
           };
         });
       } else if (this.activeModal === "pets") {
-        titleEl.textContent = "\u{1F43E} Linh Th\xFA & L\xF2 Tr\xF9ng \xD4n \u0110\u1ED9t Bi\u1EBFn (A \u2192 S / SSR)";
+        titleEl.textContent = " Linh Th\xFA & L\xF2 Tr\xF9ng \xD4n \u0110\u1ED9t Bi\u1EBFn (A  th\xE0nh  S / SSR)";
         const tierAPets = state2.pets.filter((p) => p.tier === "A");
         bodyEl.innerHTML = `
         <div class="breed-box">
           <div>
-            <b>\u2697\uFE0F Ph\xE1p Tr\u1EADn Tr\xF9ng \xD4n (Ph\u1ED1i 2 Pet Tier A):</b>
-            <p class="muted">T\u1EC9 l\u1EC7 \u0111\u1ED9t bi\u1EBFn: <b class="green-txt">80% Tier A</b> \u2022 <b class="cyan-txt">15% Tier S</b> \u2022 <b class="gold-txt">5% Tuy\u1EC7t \u0110\u1EC9nh SSR</b> (Ph\xED 1.500 V\xE0ng)</p>
+            <b> Ph\xE1p Tr\u1EADn Tr\xF9ng \xD4n (Ph\u1ED1i 2 Pet Tier A):</b>
+            <p class="muted">T\u1EC9 l\u1EC7 \u0111\u1ED9t bi\u1EBFn: <b class="green-txt">80% Tier A</b>  -  <b class="cyan-txt">15% Tier S</b>  -  <b class="gold-txt">5% Tuy\u1EC7t \u0110\u1EC9nh SSR</b> (Ph\xED 1.500 V\xE0ng)</p>
           </div>
           <div class="breed-actions">
             <span>\u0110\xE3 ch\u1ECDn: <b>${this.breedSelection.length}/2</b> Pet Tier A</span>
-            <button class="btn-sm primary" id="btn-breed-pet" ${this.breedSelection.length === 2 ? "" : "disabled"}>\u{1F525} Ti\u1EBFn H\xE0nh Tr\xF9ng \xD4n</button>
-            <button class="btn-sm" id="btn-buy-egg">\u{1F95A} Mua Tr\u1EE9ng Tier A (4.800V)</button>
+            <button class="btn-sm primary" id="btn-breed-pet" ${this.breedSelection.length === 2 ? "" : "disabled"}> Ti\u1EBFn H\xE0nh Tr\xF9ng \xD4n</button>
+            <button class="btn-sm" id="btn-buy-egg"> Mua Tr\u1EE9ng Tier A (4.800V)</button>
           </div>
         </div>
         <div class="pet-grid">
@@ -9151,7 +9311,7 @@
           const poolA = PETS_CATALOG.filter((p) => p.tier === "A");
           const pick = poolA[Math.floor(Math.random() * poolA.length)];
           state2.pets.push({ uid: "p_" + Date.now() + "_" + Math.floor(Math.random() * 999), ...pick, level: 1 });
-          addLog(state2, `\u{1F95A} M\u1EDF Tr\u1EE9ng nh\u1EADn \u0111\u01B0\u1EE3c ${pick.name} [Tier A]!`);
+          addLog(state2, ` M\u1EDF Tr\u1EE9ng nh\u1EADn \u0111\u01B0\u1EE3c ${pick.name} [Tier A]!`);
           saveState(state2);
           this.renderModal(state2, world2);
         };
@@ -9173,18 +9333,18 @@
           state2.pets.push(newPet);
           state2.activePetUid = newPet.uid;
           recalcVitality(state2, false);
-          addLog(state2, `\u2697\uFE0F TR\xD9NG \xD4N TH\xC0NH C\xD4NG! Nh\u1EADn \u0111\u01B0\u1EE3c [${targetTier}] ${result.name}!`);
+          addLog(state2, ` TR\xD9NG \xD4N TH\xC0NH C\xD4NG! Nh\u1EADn \u0111\u01B0\u1EE3c [${targetTier}] ${result.name}!`);
           saveState(state2);
           this.renderModal(state2, world2);
         };
       } else if (this.activeModal === "market") {
-        titleEl.textContent = "\u2696\uFE0F Ch\u1EE3 Ph\xF9 Th\u1EE7y (Ch\u1EE3 T\u1EF1 Do \u2022 Thu\u1EBF 5% V\xE0ng / 2% Kim C\u01B0\u01A1ng)";
+        titleEl.textContent = " Ch\u1EE3 Ph\xF9 Th\u1EE7y (Ch\u1EE3 T\u1EF1 Do  -  Thu\u1EBF 5% V\xE0ng / 2% Kim C\u01B0\u01A1ng)";
         const allListings = [...state2.market.myListings, ...state2.market.listings];
         bodyEl.innerHTML = `
         <div class="market-tax-banner">
-          <span>\u{1F4B0} Thu\u1EBF giao d\u1ECBch V\xE0ng: <b>5%</b></span>
-          <span>\u{1F48E} Thu\u1EBF giao d\u1ECBch Kim C\u01B0\u01A1ng: <b>2%</b></span>
-          <span>\u{1F4CA} \u0110\xE3 thu thu\u1EBF ch\u1ED1ng l\u1EA1m ph\xE1t: <b>${state2.market.totalTaxPaidGold.toLocaleString()} V\xE0ng</b> \u2022 <b>${state2.market.totalTaxPaidDiamond} KC</b></span>
+          <span> Thu\u1EBF giao d\u1ECBch V\xE0ng: <b>5%</b></span>
+          <span> Thu\u1EBF giao d\u1ECBch Kim C\u01B0\u01A1ng: <b>2%</b></span>
+          <span> \u0110\xE3 thu thu\u1EBF ch\u1ED1ng l\u1EA1m ph\xE1t: <b>${state2.market.totalTaxPaidGold.toLocaleString()} V\xE0ng</b>  -  <b>${state2.market.totalTaxPaidDiamond} KC</b></span>
         </div>
         <div class="market-sell-bar">
           <b>B\xE0y b\xE1n s\u1EA1p h\xE0ng c\u1EE7a b\u1EA1n:</b>
@@ -9199,12 +9359,12 @@
             <option value="gold">V\xE0ng (Thu\u1EBF 5%)</option>
             <option value="diamond">Kim C\u01B0\u01A1ng (Thu\u1EBF 2%)</option>
           </select>
-          <button class="btn-sm primary" id="btn-list-market">\u{1F4CC} \u0110\u0103ng B\xE1n</button>
+          <button class="btn-sm primary" id="btn-list-market"> \u0110\u0103ng B\xE1n</button>
         </div>
         <div class="market-list">
           ${allListings.map((item) => {
           const tax = Math.max(1, Math.ceil(item.price * MARKET_TAX[item.currency]));
-          const currIcon = item.currency === "gold" ? "\u{1FA99} V\xE0ng" : "\u{1F48E} KC";
+          const currIcon = item.currency === "gold" ? " V\xE0ng" : " KC";
           return `
               <div class="mkt-row">
                 <div>
@@ -9254,7 +9414,7 @@
             currency: curr,
             desc: "H\xE0ng k\xFD g\u1EEDi Ch\u1EE3 T\u1EF1 Do L\xE0ng Ph\xF9 Th\u1EE7y."
           });
-          addLog(state2, `\u{1F6D2} \u0110\xE3 b\xE0y b\xE1n ${name} v\u1EDBi gi\xE1 ${price} ${curr === "gold" ? "V\xE0ng" : "Kim C\u01B0\u01A1ng"}.`);
+          addLog(state2, ` \u0110\xE3 b\xE0y b\xE1n ${name} v\u1EDBi gi\xE1 ${price} ${curr === "gold" ? "V\xE0ng" : "Kim C\u01B0\u01A1ng"}.`);
           saveState(state2);
           this.renderModal(state2, world2);
         };
@@ -9273,7 +9433,7 @@
               state2.market.totalTaxPaidDiamond += tax;
             }
             state2.market.myListings = state2.market.myListings.filter((x) => x.uid !== item.uid);
-            addLog(state2, `\u{1F91D} B\xE1n th\xE0nh c\xF4ng ${item.name}! Thu v\u1EC1 ${net} (\u0111\xE3 tr\u1EEB thu\u1EBF ${tax}).`);
+            addLog(state2, ` B\xE1n th\xE0nh c\xF4ng ${item.name}! Thu v\u1EC1 ${net} (\u0111\xE3 tr\u1EEB thu\u1EBF ${tax}).`);
             saveState(state2);
             this.renderModal(state2, world2);
           };
@@ -9302,17 +9462,17 @@
               const idx = state2.inventory.jewels.findIndex((v) => !v);
               if (idx >= 0) state2.inventory.jewels[idx] = true;
             }
-            addLog(state2, `\u{1F6CD}\uFE0F Mua th\xE0nh c\xF4ng ${item.name}! (Thu\u1EBF th\u1ECB tr\u01B0\u1EDDng: ${tax} ${item.currency === "gold" ? "V\xE0ng" : "KC"})`);
+            addLog(state2, ` Mua th\xE0nh c\xF4ng ${item.name}! (Thu\u1EBF th\u1ECB tr\u01B0\u1EDDng: ${tax} ${item.currency === "gold" ? "V\xE0ng" : "KC"})`);
             saveState(state2);
             this.renderModal(state2, world2);
           };
         });
       } else if (this.activeModal === "forge") {
-        titleEl.textContent = "\u2692\uFE0F L\xF2 R\xE8n Ph\xE1p Kh\xED (+0 \u2192 +15) & Th\xFA C\u01B0\u1EE1i";
+        titleEl.textContent = " L\xF2 R\xE8n Ph\xE1p Kh\xED (+0  th\xE0nh  +15) & Th\xFA C\u01B0\u1EE1i";
         bodyEl.innerHTML = `
         <div class="forge-top">
-          <span>\u{1F48E} \u0110\xE1 C\u01B0\u1EDDng H\xF3a hi\u1EC7n c\xF3: <b class="cyan-txt">${state2.inventory.stones}</b></span>
-          <span class="muted">M\u1ED1c h\xE0o quang: +6 Xanh \u2022 +9 T\xEDm \u2022 +12 V\xE0ng R\u1ED3ng \u2022 +15 C\xE1nh Ma Ph\xE1p!</span>
+          <span> \u0110\xE1 C\u01B0\u1EDDng H\xF3a hi\u1EC7n c\xF3: <b class="cyan-txt">${state2.inventory.stones}</b></span>
+          <span class="muted">M\u1ED1c h\xE0o quang: +6 Xanh  -  +9 T\xEDm  -  +12 V\xE0ng R\u1ED3ng  -  +15 C\xE1nh Ma Ph\xE1p!</span>
         </div>
         <div class="forge-grid">
           ${EQUIP_SLOTS.map((slot) => {
@@ -9323,7 +9483,7 @@
           return `
               <div class="forge-card">
                 <b>${slot.name} <span class="gold-txt">+${lv}</span></b>
-                <small>T\u1EC9 l\u1EC7 th\xE0nh c\xF4ng: ${rate}% \u2022 C\u1EA7n ${stoneNeed} \u0110\xE1 + ${goldNeed} V\xE0ng</small>
+                <small>T\u1EC9 l\u1EC7 th\xE0nh c\xF4ng: ${rate}%  -  C\u1EA7n ${stoneNeed} \u0110\xE1 + ${goldNeed} V\xE0ng</small>
                 <button class="btn-sm primary" data-forge="${slot.id}" ${lv >= 15 ? "disabled" : ""}>
                   ${lv >= 15 ? "\u0110\u1EA1t C\u1EA5p T\u1ED1i \u0110a (+15)" : "\u0110\u1EADp C\u01B0\u1EDDng H\xF3a"}
                 </button>
@@ -9331,7 +9491,7 @@
             `;
         }).join("")}
         </div>
-        <h4 style="margin:12px 0 6px;">\u{1F9F9} Th\xFA C\u01B0\u1EE1i Huy\u1EC1n Tho\u1EA1i</h4>
+        <h4 style="margin:12px 0 6px;"> Th\xFA C\u01B0\u1EE1i Huy\u1EC1n Tho\u1EA1i</h4>
         <div class="mount-grid">
           ${MOUNTS.map((m) => {
           const owned = state2.ownedMounts.includes(m.id);
@@ -9362,9 +9522,9 @@
             if (Math.random() <= rate) {
               state2.equip[id] += 1;
               recalcVitality(state2, false);
-              addLog(state2, `\u2728 C\u01B0\u1EDDng h\xF3a th\xE0nh c\xF4ng ${id.toUpperCase()} l\xEAn +${state2.equip[id]}!`);
+              addLog(state2, ` C\u01B0\u1EDDng h\xF3a th\xE0nh c\xF4ng ${id.toUpperCase()} l\xEAn +${state2.equip[id]}!`);
             } else {
-              addLog(state2, `\u{1F4A8} C\u01B0\u1EDDng h\xF3a th\u1EA5t b\u1EA1i (ph\xE1p kh\xED gi\u1EEF nguy\xEAn +${lv}).`);
+              addLog(state2, ` C\u01B0\u1EDDng h\xF3a th\u1EA5t b\u1EA1i (ph\xE1p kh\xED gi\u1EEF nguy\xEAn +${lv}).`);
             }
             saveState(state2);
             this.renderModal(state2, world2);
@@ -9384,20 +9544,20 @@
             state2.gold -= m.costGold;
             state2.ownedMounts.push(m.id);
             state2.activeMount = m.id;
-            addLog(state2, `\u{1F9F9} S\u1EDF h\u1EEFu & tri\u1EC7u h\u1ED3i ${m.name}!`);
+            addLog(state2, ` S\u1EDF h\u1EEFu & tri\u1EC7u h\u1ED3i ${m.name}!`);
             saveState(state2);
             this.renderModal(state2, world2);
           };
         });
       } else if (this.activeModal === "jewels") {
-        titleEl.textContent = "\u{1F409} 7 Vi\xEAn Ng\u1ECDc Linh Vi\u1EC7t & Tri\u1EC7u H\u1ED3i C\u1ED5 Long";
+        titleEl.textContent = " 7 Vi\xEAn Ng\u1ECDc Linh Vi\u1EC7t & Tri\u1EC7u H\u1ED3i C\u1ED5 Long";
         const allReady = state2.inventory.jewels.every(Boolean);
         bodyEl.innerHTML = `
         <p class="muted">S\u0103n Boss Y\xEAu T\u01B0\u1EDBng t\u1EA1i c\xE1c t\u1EC9nh tr\u1ECDng \u0111i\u1EC3m (H\xE0 N\u1ED9i, Qu\u1EA3ng Ninh, Cao B\u1EB1ng, H\xE0 T\u0129nh, Gia Lai, T\xE2y Ninh, C\u1EA7n Th\u01A1) \u0111\u1EC3 thu th\u1EADp \u0111\u1EE7 7 Vi\xEAn Ng\u1ECDc Linh!</p>
         <div class="jewel-grid">
           ${DRAGON_JEWELS.map((j, i) => `
             <div class="jewel-slot ${state2.inventory.jewels[i] ? "owned" : ""}">
-              <span class="j-orb">${state2.inventory.jewels[i] ? "\u{1F52E}" : "\u26AB"}</span>
+              <span class="j-orb">${state2.inventory.jewels[i] ? "" : ""}</span>
               <small>${j}</small>
             </div>
           `).join("")}
@@ -9405,10 +9565,10 @@
         <div class="wish-box">
           <b>\u0110i\u1EC1u \u01AF\u1EDBc C\u1ED5 Long Th\u1EA7n Tho\u1EA1i ${allReady ? "(S\u1EB5n s\xE0ng tri\u1EC7u h\u1ED3i!)" : "(Ch\u01B0a \u0111\u1EE7 7 vi\xEAn)"}</b>
           <div class="wish-btns">
-            <button class="btn-sm primary" data-wish="gold" ${allReady ? "" : "disabled"}>\u{1FA99} 100.000 V\xE0ng</button>
-            <button class="btn-sm primary" data-wish="stones" ${allReady ? "" : "disabled"}>\u{1F48E} 25 \u0110\xE1 C\u01B0\u1EDDng H\xF3a</button>
-            <button class="btn-sm primary" data-wish="pet" ${allReady ? "" : "disabled"}>\u{1F409} Pet C\u1ED5 Long SSR</button>
-            <button class="btn-sm primary" data-wish="diamonds" ${allReady ? "" : "disabled"}>\u2728 60 Kim C\u01B0\u01A1ng</button>
+            <button class="btn-sm primary" data-wish="gold" ${allReady ? "" : "disabled"}> 100.000 V\xE0ng</button>
+            <button class="btn-sm primary" data-wish="stones" ${allReady ? "" : "disabled"}> 25 \u0110\xE1 C\u01B0\u1EDDng H\xF3a</button>
+            <button class="btn-sm primary" data-wish="pet" ${allReady ? "" : "disabled"}> Pet C\u1ED5 Long SSR</button>
+            <button class="btn-sm primary" data-wish="diamonds" ${allReady ? "" : "disabled"}> 60 Kim C\u01B0\u01A1ng</button>
           </div>
         </div>
       `;
@@ -9424,13 +9584,13 @@
               const coLong = PETS_CATALOG.find((p) => p.id === "co_long");
               state2.pets.push({ uid: "p_ssr_" + Date.now(), ...coLong, level: 1 });
             }
-            addLog(state2, "\u{1F409} C\u1ED5 Long Th\u1EA7n Tho\u1EA1i \u0111\xE3 ban \u0111i\u1EC1u \u01B0\u1EDBc!");
+            addLog(state2, " C\u1ED5 Long Th\u1EA7n Tho\u1EA1i \u0111\xE3 ban \u0111i\u1EC1u \u01B0\u1EDBc!");
             saveState(state2);
             this.renderModal(state2, world2);
           };
         });
       } else if (this.activeModal === "disciple") {
-        titleEl.textContent = "\u{1F9D2} \u0110\u1EC7 T\u1EED AI \u0110a Ch\u1EBF \u0110\u1ED9 & Nh\u1EB7t \u0110\u1ED3 Th\xF4ng Minh";
+        titleEl.textContent = " \u0110\u1EC7 T\u1EED AI \u0110a Ch\u1EBF \u0110\u1ED9 & Nh\u1EB7t \u0110\u1ED3 Th\xF4ng Minh";
         bodyEl.innerHTML = `
         <div class="disciple-panel">
           <p>\u0110\u1EC7 t\u1EED <b>${state2.disciple.name}</b> (Lv.${state2.disciple.level}) t\u1EF1 \u0111\u1ED9ng nh\u1EB7t V\xE0ng, \u0110\xE1 C\u01B0\u1EDDng H\xF3a, Ng\u1ECDc Linh r\u01A1i tr\xEAn \u0111\u1EA5t v\xE0 t\u1EF1 b\u01A1m m\xE1u/MP cho s\u01B0 ph\u1EE5!</p>
@@ -9445,7 +9605,7 @@
             <label>Ng\u01B0\u1EE1ng b\u01A1m b\xECnh MP (%): <input type="number" id="inp-heal-mp" value="${state2.disciple.autoHealMpPct}" min="10" max="90" style="width:60px"> (C\xF2n ${state2.inventory.potionsMp} b\xECnh)</label>
           </div>
           <div class="potion-buy">
-            <button class="btn-sm" id="btn-buy-pots">\u{1F9EA} Mua 5 B\xECnh HP + 5 B\xECnh MP (800 V\xE0ng)</button>
+            <button class="btn-sm" id="btn-buy-pots"> Mua 5 B\xECnh HP + 5 B\xECnh MP (800 V\xE0ng)</button>
           </div>
         </div>
       `;
@@ -9552,7 +9712,7 @@
     combat.blackHoles = [];
     combat.clones = [];
     combat.spawnFx(blink_in_exports, player.x, player.y, {});
-    addLog(state, `${viaPortal ? "\u{1F300} D\u1ECBch chuy\u1EC3n t\u1EDBi" : "\u{1F6B6} \u0110\xE3 \u0111\u1EB7t ch\xE2n t\u1EDBi"} ${prov.name}! ${!state.visitedProvinces.includes(prov.id) ? "H\xE3y nh\u1EA3y l\xEAn C\u1ED9t \u0110\xE1 Linh M\u1EA1ch gi\u1EEFa map \u0111\u1EC3 m\u1EDF Waypoint Xanh!" : ""}`);
+    addLog(state, `${viaPortal ? " D\u1ECBch chuy\u1EC3n t\u1EDBi" : " \u0110\xE3 \u0111\u1EB7t ch\xE2n t\u1EDBi"} ${prov.name}! ${!state.visitedProvinces.includes(prov.id) ? "H\xE3y nh\u1EA3y l\xEAn C\u1ED9t \u0110\xE1 Linh M\u1EA1ch gi\u1EEFa map \u0111\u1EC3 m\u1EDF Waypoint Xanh!" : ""}`);
     saveState(state);
   }
   function tryInteract() {
@@ -9562,13 +9722,13 @@
         if (state.level >= prov.minLevel) {
           state.visitedProvinces.push(prov.id);
           combat.spawnFx(blink_in_exports, MONOLITH_X, MONOLITH_Y, {});
-          addLog(state, `\u{1F7E2} \u0110\xE3 ch\u1EA1m C\u1ED9t \u0110\xE1 Linh M\u1EA1ch! L\u01B0u t\u1ECDa \u0111\u1ED9 d\u1ECBch chuy\u1EC3n ${prov.name}.`);
+          addLog(state, ` \u0110\xE3 ch\u1EA1m C\u1ED9t \u0110\xE1 Linh M\u1EA1ch! L\u01B0u t\u1ECDa \u0111\u1ED9 d\u1ECBch chuy\u1EC3n ${prov.name}.`);
           saveState(state);
         } else {
-          addLog(state, `\u{1F512} C\u1EA7n Lv.${prov.minLevel} \u0111\u1EC3 k\xEDch ho\u1EA1t C\u1ED9t \u0110\xE1 Linh M\u1EA1ch t\u1EA1i ${prov.name}.`);
+          addLog(state, ` C\u1EA7n Lv.${prov.minLevel} \u0111\u1EC3 k\xEDch ho\u1EA1t C\u1ED9t \u0110\xE1 Linh M\u1EA1ch t\u1EA1i ${prov.name}.`);
         }
       } else {
-        addLog(state, `\u{1F7E2} Waypoint ${prov.name} \u0111\xE3 \u0111\u01B0\u1EE3c k\xEDch ho\u1EA1t s\u1EB5n.`);
+        addLog(state, ` Waypoint ${prov.name} \u0111\xE3 \u0111\u01B0\u1EE3c k\xEDch ho\u1EA1t s\u1EB5n.`);
       }
       return;
     }
@@ -9596,16 +9756,16 @@
     const idx = owned.indexOf(state.activeMount);
     state.activeMount = owned[(idx + 1) % owned.length];
     const m = MOUNTS.find((x) => x.id === state.activeMount);
-    addLog(state, `\u{1F9F9} \u0110\u1ED5i tr\u1EA1ng th\xE1i: ${m?.name || "\u0110i B\u1ED9"}`);
+    addLog(state, ` \u0110\u1ED5i tr\u1EA1ng th\xE1i: ${m?.name || "\u0110i B\u1ED9"}`);
   }
   function toggleAutoFight() {
     autoFight = !autoFight;
     const btn = document.getElementById("btn-auto-fight");
     if (btn) {
       btn.classList.toggle("active", autoFight);
-      btn.textContent = autoFight ? "\u{1F916} AUTO: B\u1EACT" : "\u{1F916} AUTO: T\u1EAET";
+      btn.textContent = autoFight ? " AUTO: B\u1EACT" : " AUTO: T\u1EAET";
     }
-    addLog(state, autoFight ? "\u{1F916} \u0110\xE3 B\u1EACT ch\u1EBF \u0111\u1ED9 T\u1EF1 \u0110\u1ED9ng Bay & S\u0103n Qu\xE1i!" : "\u{1F6D1} \u0110\xE3 T\u1EAET ch\u1EBF \u0111\u1ED9 Auto \u0110\xE1nh.");
+    addLog(state, autoFight ? " \u0110\xE3 B\u1EACT ch\u1EBF \u0111\u1ED9 T\u1EF1 \u0110\u1ED9ng Bay & S\u0103n Qu\xE1i!" : " \u0110\xE3 T\u1EAET ch\u1EBF \u0111\u1ED9 Auto \u0110\xE1nh.");
   }
   function setupControls() {
     window.addEventListener("keydown", (e) => {
@@ -9701,7 +9861,7 @@
       state.disciple.fusionCooldown = 120;
       recalcVitality(state, false);
       combat.spawnFx(blink_in_exports, player.x, player.y, {});
-      addLog(state, "\u{1F525} K\xCDCH HO\u1EA0T H\u1EE2P TH\u1EC2 LINH H\u1ED2N! To\xE0n b\u1ED9 ch\u1EC9 s\u1ED1 t\u0103ng +35% trong 60 gi\xE2y!");
+      addLog(state, " K\xCDCH HO\u1EA0T H\u1EE2P TH\u1EC2 LINH H\u1ED2N! To\xE0n b\u1ED9 ch\u1EC9 s\u1ED1 t\u0103ng +35% trong 60 gi\xE2y!");
     };
     document.getElementById("btn-reset-save").onclick = () => {
       if (confirm("T\u1EA1o l\u1EA1i nh\xE2n v\u1EADt m\u1EDBi t\u1EEB \u0111\u1EA7u?")) {
@@ -9858,7 +10018,7 @@
       if (Math.hypot(player.x - MONOLITH_X, player.y - MONOLITH_Y) < 32) {
         state.visitedProvinces.push(prov.id);
         combat.spawnFx(blink_in_exports, MONOLITH_X, MONOLITH_Y, {});
-        addLog(state, `\u{1F7E2} Ch\u1EA1m C\u1ED9t \u0110\xE1 Linh M\u1EA1ch! \u0110\xE3 m\u1EDF kh\xF3a Waypoint Xanh cho ${prov.name}.`);
+        addLog(state, ` Ch\u1EA1m C\u1ED9t \u0110\xE1 Linh M\u1EA1ch! \u0110\xE3 m\u1EDF kh\xF3a Waypoint Xanh cho ${prov.name}.`);
         saveState(state);
       }
     }
@@ -9881,12 +10041,12 @@
       state.inventory.potionsHp -= 1;
       state.hp = Math.min(d.maxHp, state.hp + Math.floor(d.maxHp * 0.45));
       combat.triggerHealFx(player.x, player.y);
-      addLog(state, "\u{1F9EA} \u0110\u1EC7 t\u1EED t\u1EF1 \u0111\u1ED9ng b\u01A1m b\xECnh HP cho s\u01B0 ph\u1EE5!");
+      addLog(state, " \u0110\u1EC7 t\u1EED t\u1EF1 \u0111\u1ED9ng b\u01A1m b\xECnh HP cho s\u01B0 ph\u1EE5!");
     }
     if (state.mp / d.maxMp * 100 < disc.autoHealMpPct && state.inventory.potionsMp > 0) {
       state.inventory.potionsMp -= 1;
       state.mp = Math.min(d.maxMp, state.mp + Math.floor(d.maxMp * 0.5));
-      addLog(state, "\u{1F4A7} \u0110\u1EC7 t\u1EED t\u1EF1 \u0111\u1ED9ng b\u01A1m b\xECnh MP cho s\u01B0 ph\u1EE5!");
+      addLog(state, " \u0110\u1EC7 t\u1EED t\u1EF1 \u0111\u1ED9ng b\u01A1m b\xECnh MP cho s\u01B0 ph\u1EE5!");
     }
     let targetDrop = null;
     if (disc.autoLoot && disc.mode !== "rest" && world.drops.length > 0) {
@@ -9982,7 +10142,7 @@
         state.revivedUsedInMap = true;
         state.hp = Math.floor(d.maxHp * 0.7);
         combat.triggerHealFx(player.x, player.y);
-        addLog(state, "\u{1F525} Ph\u01B0\u1EE3ng Ho\xE0ng L\u1EEDa k\xEDch ho\u1EA1t H\u1ED2I SINH t\u1EA1i ch\u1ED7!");
+        addLog(state, " Ph\u01B0\u1EE3ng Ho\xE0ng L\u1EEDa k\xEDch ho\u1EA1t H\u1ED2I SINH t\u1EA1i ch\u1ED7!");
       } else {
         state.hp = d.maxHp;
         state.mp = d.maxMp;
@@ -9990,7 +10150,7 @@
         player.y = GROUND_Y;
         player.vy = 0;
         player.isFlying = false;
-        addLog(state, "\u{1F4AB} Tr\u1ECDng th\u01B0\u01A1ng! \u0110\xE3 quay v\u1EC1 L\xE0ng an to\xE0n v\xE0 h\u1ED3i ph\u1EE5c to\xE0n b\u1ED9 sinh l\u1EF1c.");
+        addLog(state, " Tr\u1ECDng th\u01B0\u01A1ng! \u0110\xE3 quay v\u1EC1 L\xE0ng an to\xE0n v\xE0 h\u1ED3i ph\u1EE5c to\xE0n b\u1ED9 sinh l\u1EF1c.");
       }
     }
   }
@@ -10030,13 +10190,24 @@
     requestAnimationFrame(loop);
   }
   function initApp() {
+    installIcons();
+    const menu = document.getElementById("btn-menu-tray");
+    menu.addEventListener("click", () => {
+      const open = document.querySelector(".hud-right-col").classList.toggle("menu-open");
+      menu.setAttribute("aria-expanded", String(open));
+    });
+    const tray = document.getElementById("btn-skill-tray");
+    tray.addEventListener("click", () => {
+      const open = document.querySelector(".skills-dock").classList.toggle("tray-open");
+      tray.setAttribute("aria-expanded", String(open));
+    });
     const canvas2 = document.getElementById("game-canvas");
     const textCanvas = document.getElementById("ui-text-canvas");
     renderer = new PixelRenderer(canvas2, textCanvas);
     ui = new UIManager({ travelToProvince });
     const loaded = loadState();
     if (loaded?.tampered) {
-      alert("\u26A0\uFE0F Ph\xE1t hi\u1EC7n d\u1EEF li\u1EC7u l\u01B0u tr\u1EEF b\u1ECB ch\u1EC9nh s\u1EEDa tr\xE1i ph\xE9p! H\u1EC7 th\u1ED1ng Anti-Cheat \u0111\xE3 kh\u1EDFi t\u1EA1o l\u1EA1i nh\xE2n v\u1EADt an to\xE0n.");
+      alert(" Ph\xE1t hi\u1EC7n d\u1EEF li\u1EC7u l\u01B0u tr\u1EEF b\u1ECB ch\u1EC9nh s\u1EEDa tr\xE1i ph\xE9p! H\u1EC7 th\u1ED1ng Anti-Cheat \u0111\xE3 kh\u1EDFi t\u1EA1o l\u1EA1i nh\xE2n v\u1EADt an to\xE0n.");
       clearSavedState();
     }
     ui.initTitleScreen(

@@ -21,6 +21,6 @@ export function renderProvinceMap(provinces,state,current,status){
   ${pins.map(p=>`<line x1="${p.ax}" y1="${p.ay}" x2="${p.x}" y2="${p.y}" stroke="#8bb3b0" stroke-width=".16"/><circle cx="${p.ax}" cy="${p.ay}" r=".35" fill="#c1d0ba"/>`).join('')}
   <text x="80" y="43" fill="#7ea3ae" font-size="2.7" text-anchor="middle">BIỂN ĐÔNG</text>
   </svg>
-  ${provinces.map((p,i)=>{const pin=pins[i],st=status(state,p);return `<button class="map-node ${st} ${p.id===current.id?'current':''}" style="left:${pin.x}%;top:${pin.y}%" data-prov="${p.id}" aria-label="${p.name}, cấp ${p.minLevel}" title="${i+1}. ${p.name} · Lv.${p.minLevel} · ${p.landmark}"><span class="node-dot">${i+1}</span><span class="node-lbl">${p.name}</span></button>`}).join('')}
-  <div class="map-caption">34 điểm đến · Bấm số để chọn<br><small>Sơ đồ hành trình, không thể hiện ranh giới tỉnh</small></div>`;
+  ${provinces.map((p,i)=>{const pin=pins[i],st=status(state,p);return `<button class="map-node ${st} ${p.id===current.id?'current':''}" style="left:${pin.x}%;top:${pin.y}%" data-prov="${p.id}" aria-label="${p.name}, cấp ${p.minLevel}" title="${i+1}. ${p.name}  -  Lv.${p.minLevel}  -  ${p.landmark}"><span class="node-dot">${i+1}</span><span class="node-lbl">${p.name}</span></button>`}).join('')}
+  <div class="map-caption">34 điểm đến  -  Bấm số để chọn<br><small>Sơ đồ hành trình, không thể hiện ranh giới tỉnh</small></div>`;
 }

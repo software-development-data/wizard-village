@@ -3,7 +3,7 @@ const textures=new Map();
 const noise=(x,y,s=1)=>{const n=Math.sin(x*127.1+y*311.7+s*74.7)*43758.5453;return n-Math.floor(n);};
 function canvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
 function polygon(c,p,col){c.fillStyle=col;c.beginPath();p.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fill();}
-const foliage={green:['#1c3d42','#29564b','#387553','#529553','#79b856','#a3cf68','#d0e78c'],pink:['#393c57','#60516c','#88638d','#b17fae','#d198c9','#edbadc','#f9d9e7'],ice:['#213c54','#285976','#2b83a1','#3ba8c5','#71cde0','#a4e7ec','#dcfcf4']};
+const foliage={mystic:['#153740','#224b50','#2f5c5d','#47736b','#70958a','#98b2a0','#c0cdb0'],green:['#1c3d42','#29564b','#387553','#529553','#79b856','#a3cf68','#d0e78c'],pink:['#393c57','#60516c','#88638d','#b17fae','#d198c9','#edbadc','#f9d9e7'],ice:['#213c54','#285976','#2b83a1','#3ba8c5','#71cde0','#a4e7ec','#dcfcf4']};
 function treeTexture(theme,seed){
  const key=`hd-tree:${theme}:${seed}`;if(textures.has(key))return textures.get(key);
  const cv=canvas(576,624),c=cv.getContext('2d');c.scale(4,4);
@@ -50,7 +50,7 @@ export function waterfall(c,x,top,bottom,t,width=11){
 }
 export function drawFloatingIsland(c,p,reg,t,ground){
  const ice=reg.id===2,seed=Math.floor(p.x/13),h=35+Math.round(p.w*.13);
- if(p.w>=110)drawTree(c,p.x+p.w*.77,p.y, .37,ice?'ice':'green',seed%5+1);
+ if(p.w>=110)drawTree(c,p.x+p.w*.77,p.y, .37,ice?'ice':reg.night?'mystic':'green',seed%5+1);
  c.drawImage(rockTexture(p.w,h,seed,true,ice),p.x-4,p.y,p.w+8,h+10);
  if(seed%3===1 || p.x===285 || p.x===430)waterfall(c,p.x+p.w*.36,p.y+3,ground,t,8);
 }
@@ -60,21 +60,28 @@ export function drawLushGround(c,ox,y,reg,t){
 export function drawForegroundGrove(c,ox,y,reg,t){
  for(const [x,scale,seed]of [[78,.69,3],[332,.83,5],[915,.75,1],[1370,.88,4],[1780,.72,2]]){
   if(x<ox-130||x>ox+770)continue;
-  drawTree(c,x,y,scale,reg.id===2?'ice':x===332&&reg.id===1?'pink':'green',seed);
+  drawTree(c,x,y,scale,reg.id===2?'ice':x===332&&reg.id===1?'pink':reg.night?'mystic':'green',seed);
  }
 }
 export function drawLushBackdrop(c,ox,t,reg){
- const cave=reg.biome==='cave',sky=c.createLinearGradient(0,0,0,360);sky.addColorStop(0,cave?'#203d56':'#54bee4');sky.addColorStop(1,cave?'#5e8996':'#d7f3dc');c.fillStyle=sky;c.fillRect(0,0,640,360);
+ const cave=reg.biome==='cave',night=reg.night,sky=c.createLinearGradient(0,0,0,360);sky.addColorStop(0,night?'#143547':'#54bee4');sky.addColorStop(1,night?'#527c83':'#d7f3dc');c.fillStyle=sky;c.fillRect(0,0,640,360);
  // Puffy cloud banks consist of lit clusters with a shadowed base, not flat ellipses.
- if(!cave)for(let i=-1;i<7;i++){
+ if(night){
+  const mx=420-ox*.035,g=c.createRadialGradient(mx,62,10,mx,62,65);g.addColorStop(0,'#b6e4db44');g.addColorStop(1,'#b6e4db00');c.fillStyle=g;c.fillRect(mx-65,-3,130,130);c.fillStyle='#cee7da';c.beginPath();c.arc(mx,62,23,0,Math.PI*2);c.fill();for(let i=0;i<12;i++){c.fillStyle='#92b4ad33';c.beginPath();c.ellipse(mx-13+noise(i,0)*26,47+noise(i,1)*27,1+noise(i,2)*4,1+noise(i,3)*3,0,0,6.29);c.fill();}
+  for(let i=0;i<25;i++){c.fillStyle='#ccded477';c.fillRect(i*27%640,noise(i,7)*90,1,1);}
+ }
+ if(!night&&!cave)for(let i=-1;i<7;i++){
   const x=i*140-(ox*.06)%140+(t*.7)%140,y=35+(i%3)*27;
   for(let j=0;j<5;j++){const cx=x+j*16,cy=y-Math.sin(j/4*Math.PI)*20;c.fillStyle='#b7e7df';c.beginPath();c.arc(cx,cy+4,14+(j%2)*4,0,6.29);c.fill();c.fillStyle='#f0fff0';c.beginPath();c.arc(cx-2,cy,13+(j%2)*4,0,6.29);c.fill();}
   c.fillStyle='#e4fbec';c.fillRect(x-12,y+6,88,6);
  }
- const layers=[['#97ced2',.10,105],['#72b4bf',.19,150],['#51989f',.32,193]];
+ const layers=night?[['#3c6375',.10,115],['#315b6c',.19,155],['#224e5d',.32,205]]:[['#97ced2',.10,105],['#72b4bf',.19,150],['#51989f',.32,193]];
  for(const [col,speed,base]of layers){c.fillStyle=col;c.beginPath();c.moveTo(0,360);for(let x=0;x<=650;x+=9){const wx=x+ox*speed,h=base+Math.sin(wx*.014)*25+Math.sin(wx*.033)*14;c.lineTo(x,h);}c.lineTo(650,360);c.closePath();c.fill();}
- for(let i=-1;i<6;i++){const x=i*170-(ox*.26)%170,base=244+Math.sin(i*3)*11;polygon(c,[[x,360],[x+7,base-95],[x+37,base-111],[x+66,base-81],[x+74,360]],'#628f96');polygon(c,[[x+7,base-95],[x+25,base-106],[x+31,360],[x+4,360]],'#85abb0');c.fillStyle='#a0c3bb';for(let j=0;j<6;j++)c.fillRect(x+12+j*7,base-80+j%3*8,2,30+j%2*13);}
+ for(let i=-1;i<6;i++){const x=i*170-(ox*.26)%170,base=244+Math.sin(i*3)*11;polygon(c,[[x,360],[x+7,base-95],[x+37,base-111],[x+66,base-81],[x+74,360]],night?'#315461':'#628f96');polygon(c,[[x+7,base-95],[x+25,base-106],[x+31,360],[x+4,360]],night?'#4b707b':'#85abb0');c.fillStyle=night?'#72918a':'#a0c3bb';for(let j=0;j<6;j++)c.fillRect(x+12+j*7,base-80+j%3*8,2,30+j%2*13);}
+ if(night)for(let i=-1;i<6;i++){
+  const x=i*150-(ox*.32)%150,base=274-i%2*16;c.fillStyle='#355966';c.fillRect(x,base-66,9,66);c.fillRect(x+43,base-66,9,66);c.fillRect(x-4,base-72,60,8);c.fillStyle='#6a8280';c.fillRect(x-4,base-72,60,1);c.fillRect(x+2,base-61,2,50);c.fillRect(x+45,base-61,2,50);c.fillStyle='#685470';c.fillRect(x+21,base-60,11,29);c.strokeStyle='#a99269';c.lineWidth=.6;c.beginPath();c.ellipse(x+26.5,base-47,3,5,0,0,6.29);c.stroke();
+ }
  // Distant treeline and soft valley haze separate gameplay islands from the landscape.
- for(let i=0;i<14;i++)drawTree(c,i*55-(ox*.41)%55,300+Math.sin(i)*14,.45,'green',i%4+1);
- const mist=c.createLinearGradient(0,230,0,360);mist.addColorStop(0,'#c3e5d100');mist.addColorStop(1,'#d2ebcd77');c.fillStyle=mist;c.fillRect(0,230,640,130);
+ for(let i=0;i<14;i++)drawTree(c,i*55-(ox*.41)%55,300+Math.sin(i)*14,.45,night?'mystic':'green',i%4+1);
+ const mist=c.createLinearGradient(0,230,0,360);mist.addColorStop(0,'#c3e5d100');mist.addColorStop(1,night?'#8ab9b433':'#d2ebcd77');c.fillStyle=mist;c.fillRect(0,230,640,130);
 }

@@ -26,6 +26,10 @@ export class PixelRenderer {
     this.canvas.height = 1080;
     this.ctx = canvas.getContext("2d");
     this.ctx.imageSmoothingEnabled = true;
+    this.pixelArtSurface = document.createElement('canvas');
+    this.pixelArtSurface.width = 960; this.pixelArtSurface.height = 540;
+    this.pixelArtContext = this.pixelArtSurface.getContext('2d');
+    canvas.dataset.renderer = 'pixel-art-2d';
 
     this.textCanvas = textCanvas;
     if (this.textCanvas) {
@@ -51,7 +55,8 @@ export class PixelRenderer {
   }
 
   render(dt, timeSec, state, world, player, disciple, combat) {
-    const targetCam = Math.max(0, Math.min(WORLD_W - VIEW_W, player.x - VIEW_W / 2));
+    const portrait = this.canvas.clientWidth / this.canvas.clientHeight < 1;
+    const targetCam = portrait ? player.x - VIEW_W / 2 : Math.max(0, Math.min(WORLD_W - VIEW_W, player.x - VIEW_W / 2));
     this.camX += (targetCam - this.camX) * Math.min(1, dt * 8);
     const ox = this.camX;
 
@@ -233,6 +238,17 @@ export class PixelRenderer {
     drawSmoothMagic(ctx, combat, timeSec);
     if(activePet && this.petVisual) drawHDCreature(ctx,this.petVisual.x,this.petVisual.y,petSpecies(activePet),timeSec,{flip:player.flip,scale:.85});
     ctx.restore();
+
+    // Fine 2D raster grid: source detail is authored above, then sampled at pixel-art density.
+    this.pixelArtContext.imageSmoothingEnabled = true;
+    this.pixelArtContext.drawImage(this.canvas, 0, 0, 960, 540);
+    ctx.save();ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0,0,this.canvas.width,this.canvas.height);
+    ctx.drawImage(this.pixelArtSurface,0,0,this.canvas.width,this.canvas.height);ctx.restore();
+    this.canvas.dataset.playerX=player.x.toFixed(1);
+    this.canvas.dataset.effects=String(combat.fxList.length+combat.projectiles.length+combat.blackHoles.length);
+    this.canvas.dataset.province=world.province.id;
+    this.canvas.dataset.form=state.level>=60?'horned':state.level>=30?'hybrid':state.level>=10?'warrior':'frog';
 
     // 12. Lớp chữ HD sắc nét tuyệt đối
     this.drawCrispLabels(ox, state, world, player, disciple);
