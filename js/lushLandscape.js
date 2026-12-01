@@ -5,37 +5,35 @@ function canvas(w,h){const c=document.createElement('canvas');c.width=w;c.height
 function polygon(c,p,col){c.fillStyle=col;c.beginPath();p.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fill();}
 const foliage={green:['#1c3d42','#29564b','#387553','#529553','#79b856','#a3cf68','#d0e78c'],pink:['#393c57','#60516c','#88638d','#b17fae','#d198c9','#edbadc','#f9d9e7'],ice:['#213c54','#285976','#2b83a1','#3ba8c5','#71cde0','#a4e7ec','#dcfcf4']};
 function treeTexture(theme,seed){
- const key=`tree:${theme}:${seed}`;if(textures.has(key))return textures.get(key);const cv=canvas(144,156),c=cv.getContext('2d');
- // Split trunk, woody roots, and rim-lit branches.
- polygon(c,[[63,151],[69,111],[60,83],[66,65],[78,67],[75,106],[86,147],[98,154],[78,150],[70,154]],'#384552');
- polygon(c,[[67,145],[72,109],[65,82],[70,73],[75,78],[72,111],[80,145]],'#68717a');
- polygon(c,[[66,96],[36,74],[31,52],[38,58],[44,72],[68,84]],'#46515b');
- polygon(c,[[74,105],[103,71],[104,52],[110,58],[108,78],[79,118]],'#404654');
- c.fillStyle='#9a8e89';c.fillRect(70,111,2,23);c.fillRect(64,82,2,10);c.fillRect(80,100,2,10);
- const centers=[[34,60,28,22],[59,37,31,27],[91,36,30,26],[111,61,25,24],[73,65,41,28]];
- const colors=foliage[theme]||foliage.green;
- for(let y=5;y<102;y++)for(let x=2;x<142;x++){
-  let depth=0;for(const [cx,cy,rx,ry]of centers){const v=1-((x-cx)/rx)**2-((y-cy)/ry)**2;depth=Math.max(depth,v);}
-  const grain=noise(Math.floor(x/3),Math.floor(y/3),seed);
-  if(depth<=0 || depth+grain*.17<.08)continue;
-  const cluster=noise(Math.floor(x/7),Math.floor(y/6),seed),lit=(1-y/110)*.42+(1-x/170)*.22+cluster*.29;
-  let shade=Math.max(0,Math.min(6,Math.floor(lit*7)+(grain>.73?1:0)-(depth<.16?2:0)));
-  c.fillStyle=colors[shade];c.fillRect(x,y,1,1);
+ const key=`hd-tree:${theme}:${seed}`;if(textures.has(key))return textures.get(key);
+ const cv=canvas(576,624),c=cv.getContext('2d');c.scale(4,4);
+ const bark=c.createLinearGradient(56,0,88,0);bark.addColorStop(0,'#455d61');bark.addColorStop(.4,'#9c9384');bark.addColorStop(1,'#4d6265');
+ c.fillStyle=bark;c.strokeStyle='#354e53';c.lineWidth=1;
+ c.beginPath();c.moveTo(58,154);c.bezierCurveTo(75,130,68,111,62,77);c.lineTo(75,65);c.bezierCurveTo(70,110,76,138,93,154);c.quadraticCurveTo(74,146,58,154);c.fill();c.stroke();
+ for(const [x,y]of [[30,55],[107,43],[46,30],[112,75]]){c.lineWidth=4;c.strokeStyle='#617572';c.beginPath();c.moveTo(71,115);c.quadraticCurveTo(65,80,x,y);c.stroke();c.lineWidth=.8;c.strokeStyle='#abb3a0';c.stroke();}
+ const cols=foliage[theme]||foliage.green,centers=[[34,60,28,22],[59,37,31,27],[91,36,30,26],[111,61,25,24],[73,65,41,28]];
+ for(const [cx,cy,rx,ry]of centers){const g=c.createRadialGradient(cx-rx*.3,cy-ry*.4,1,cx,cy,rx);g.addColorStop(0,cols[5]);g.addColorStop(.6,cols[3]);g.addColorStop(1,cols[0]);c.fillStyle=g;c.beginPath();c.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);c.fill();}
+ for(let i=0;i<640;i++){
+  const x=8+noise(i,0,seed)*128,y=10+noise(i,1,seed)*86;
+  if(!centers.some(([cx,cy,rx,ry])=>((x-cx)/rx)**2+((y-cy)/ry)**2<.92))continue;
+  const r=1.2+noise(i,2,seed)*3.6,shade=Math.min(5,Math.max(1,Math.floor((1-y/115)*4+noise(i,3,seed)*2)));
+  const g=c.createLinearGradient(x-r,y-r,x+r,y+r);g.addColorStop(0,cols[Math.min(6,shade+1)]);g.addColorStop(1,cols[Math.max(0,shade-1)]);
+  c.fillStyle=g;c.beginPath();c.ellipse(x,y,r,r*.65,noise(i,4,seed)*2,0,Math.PI*2);c.fill();
+  if(i%5===0){c.strokeStyle=cols[Math.min(6,shade+1)];c.lineWidth=.25;c.beginPath();c.moveTo(x-r*.4,y);c.lineTo(x+r*.4,y);c.stroke();}
  }
- // Long hanging leaf strands add depth at the lower canopy edge.
- for(let i=0;i<22;i++){const x=22+i*5,y=79+noise(i,0,seed)*10;c.fillStyle=colors[1+i%2];c.fillRect(x,y,1,5+noise(i,2,seed)*9);}
+ c.strokeStyle='#bec3a166';c.lineWidth=.45;for(let i=0;i<12;i++){c.beginPath();c.moveTo(66+i%5*2,106+i*2);c.quadraticCurveTo(70+i%5*2,120+i,68+i%5*2,139+i%8);c.stroke();}
  textures.set(key,cv);return cv;
 }
 export function drawTree(c,x,y,size=1,theme='green',seed=1){const tree=treeTexture(theme,seed);c.drawImage(tree,Math.round(x-72*size),Math.round(y-154*size),Math.round(144*size),Math.round(156*size));}
 function rockTexture(w,h,seed,floating,ice){
  const key=`rock:${w}:${h}:${seed}:${floating}:${ice}`;if(textures.has(key))return textures.get(key);
- const cv=canvas(w+8,h+10),c=cv.getContext('2d'),pal=ice?['#273e52','#3d5363','#5a6a72','#82918d','#a6afa3']:['#283c46','#4b4c49','#726453','#94816a','#bcaa80'];
+ const cv=canvas((w+8)*4,(h+10)*4),c=cv.getContext('2d');c.scale(4,4);const pal=ice?['#273e52','#3d5363','#5a6a72','#82918d','#a6afa3']:['#283c46','#4b4c49','#726453','#94816a','#bcaa80'];
  c.save();c.beginPath();c.moveTo(3,3);c.lineTo(w+4,3);if(floating){c.lineTo(w-5,h*.48);c.lineTo(w*.74,h*.8);c.lineTo(w*.57,h);c.lineTo(w*.24,h*.76);c.lineTo(8,h*.37);}else{c.lineTo(w+4,h+8);c.lineTo(3,h+8);}c.closePath();c.clip();c.fillStyle=pal[0];c.fillRect(0,0,w+8,h+10);
  for(let row=0;row<Math.ceil(h/18)+1;row++)for(let col=-1;col<Math.ceil(w/22)+1;col++){
   const x=col*22+(row%2)*11,y=row*18+6,n=noise(col,row,seed),light=Math.floor(n*3)+1;
   const pts=[[x+3,y-2],[x+16,y-4],[x+25,y+5],[x+20,y+17],[x+7,y+19],[x-1,y+10]];
-  polygon(c,pts,pal[light]);polygon(c,[[x+3,y-2],[x+16,y-4],[x+25,y+5],[x+14,y+3],[x+4,y+6]],pal[Math.min(4,light+1)]);
-  c.strokeStyle=pal[0];c.lineWidth=1;c.beginPath();c.moveTo(x+21,y+6);c.lineTo(x+15,y+10);c.lineTo(x+17,y+17);c.stroke();
+  const stone=c.createLinearGradient(x,y-4,x+20,y+19);stone.addColorStop(0,pal[Math.min(4,light+1)]);stone.addColorStop(1,pal[light]);polygon(c,pts,stone);polygon(c,[[x+3,y-2],[x+16,y-4],[x+25,y+5],[x+14,y+3],[x+4,y+6]],pal[Math.min(4,light+1)]);
+  c.strokeStyle=pal[0];c.lineWidth=.45;c.beginPath();c.moveTo(x+21,y+6);c.lineTo(x+15,y+10);c.lineTo(x+17,y+17);c.stroke();
   if(n>.6){c.fillStyle='#b2bc9b';c.fillRect(x+5,y+7,2,1);c.fillRect(x+9,y+4,3,1);}
  }
  c.restore();
@@ -53,11 +51,11 @@ export function waterfall(c,x,top,bottom,t,width=11){
 export function drawFloatingIsland(c,p,reg,t,ground){
  const ice=reg.id===2,seed=Math.floor(p.x/13),h=35+Math.round(p.w*.13);
  if(p.w>=110)drawTree(c,p.x+p.w*.77,p.y, .37,ice?'ice':'green',seed%5+1);
- c.drawImage(rockTexture(p.w,h,seed,true,ice),p.x-4,p.y);
+ c.drawImage(rockTexture(p.w,h,seed,true,ice),p.x-4,p.y,p.w+8,h+10);
  if(seed%3===1 || p.x===285 || p.x===430)waterfall(c,p.x+p.w*.36,p.y+3,ground,t,8);
 }
 export function drawLushGround(c,ox,y,reg,t){
- const ice=reg.id===2;for(let x=Math.floor(ox/256)*256-256;x<ox+900;x+=256)c.drawImage(rockTexture(256,78,3,false,ice),x-4,y);
+ const ice=reg.id===2;for(let x=Math.floor(ox/256)*256-256;x<ox+900;x+=256)c.drawImage(rockTexture(256,78,3,false,ice),x-4,y,264,88);
 }
 export function drawForegroundGrove(c,ox,y,reg,t){
  for(const [x,scale,seed]of [[78,.69,3],[332,.83,5],[915,.75,1],[1370,.88,4],[1780,.72,2]]){

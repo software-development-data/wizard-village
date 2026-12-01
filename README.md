@@ -1,6 +1,6 @@
 # Wizard Village · Làng Phù Thủy
 
-Game nhập vai hành động 2D trên trình duyệt, dựa trên mã nguồn Làng Phù Thủy được cung cấp. Nhân vật, thú cưỡi và cảnh vật dùng cùng lưới pixel, đồng bộ với hoạt ảnh quái PixelFX. Giữ hệ thống chiến đấu và thư viện hiệu ứng PixelFX hiện có.
+Game nhập vai hành động 2D trên trình duyệt, dựa trên mã nguồn Làng Phù Thủy được cung cấp. Nhân vật, quái, pet và thú cưỡi dùng đồ họa 2D đường cong ở độ phân giải Full HD 1920×1080. Cây và đá có texture dựng gốc ở mật độ cao; không có bước hạ toàn cảnh xuống lưới pixel nhỏ rồi phóng to. Giữ hệ thống chiến đấu và thư viện hiệu ứng PixelFX hiện có.
 
 ## Chơi game
 
@@ -17,9 +17,9 @@ Truy cập http://localhost:4173. Có thể đổi cổng bằng biến môi tr�
 
 Nhân vật đứng bằng hai chân ở cả bốn hình thái. Hoạt ảnh có 12 frame chạy, 8 frame đấm và 6 tư thế trên không, nội suy tư thế và chuyển trạng thái theo từng actor; có gập gối/khuỷu tay, nhảy co chân theo vận tốc, tiếp đất nén người và đấm theo nhịp lấy đà–vươn tay–thu tay. Đồng hồ hành động bắt đầu lại ở mỗi đòn, tách khỏi chu kỳ đi bộ.
 
-Tám pet dùng `createFx`/`Painter` và các buffer màu/ánh sáng giống quái. Cóc, dơi và chim phượng dùng hoạt ảnh thư viện; mèo, linh cẩu, hồ ly và rồng có sprite theo loài dựng bằng cùng engine. Pet bay theo nhân vật có độ trễ và tự đặt lại vị trí khi dịch chuyển xa.
+Tám pet, quái vật và thú cưỡi dùng chung bộ vẽ HD `hdCreatures.js`: đường cong có viền, chuyển sắc vật liệu, mắt và chi tiết theo loài. Pet bay theo nhân vật có độ trễ và tự đặt lại vị trí khi dịch chuyển xa.
 
-Cảnh pixel ban ngày có nền núi nhiều lớp, cây phủ tán màu, đảo đá nổi và thác nước. Bệ mới dùng cùng dữ liệu va chạm với bệ được vẽ, có thể tiếp cận bằng bay. Các cảnh được dựng bằng code theo hướng ảnh tham khảo, không phải bản sao nguyên ảnh.
+Cảnh 2D ban ngày có nền núi nhiều lớp, cây phủ tán màu, đảo đá nổi và thác nước. Bệ mới dùng cùng dữ liệu va chạm với bệ được vẽ, có thể tiếp cận bằng bay. Các cảnh được dựng bằng code theo hướng ảnh tham khảo, không phải bản sao nguyên ảnh.
 
 ## Tiến hóa
 
@@ -40,13 +40,15 @@ Chạy `npm test` để kiểm tra mốc tiến hóa, lưu tiến trình, đấm
 
 Sửa các module trong `js/`, sau đó chạy `npm run build` để cập nhật `js/bundle.js`. Hai trang HTML sử dụng cùng bundle.
 
-- `pixelCharacter.js`, `evolution.js`: sprite nhân vật, hoạt ảnh đấm tay, thú cưỡi và mốc tiến hóa.
+- `hdCharacter.js`, `hdCreatures.js`: tạo hình HD nhân vật, pet, quái và thú cưỡi.
+- `pixelCharacter.js`: lớp tương thích API bộ vẽ cũ; gọi bộ vẽ HD mới.
+- `evolution.js`, `fighterPose.js`: tiến hóa và hoạt ảnh khớp xương.
 - `provinceScenery.js`, `data/provinceVisuals.js`, `mapView.js`: cảnh tỉnh thành và bản đồ.
 - `scenery2d.js`: cảnh nhiều lớp, địa hình, nhà và hiệu ứng phép mượt.
 - `renderer.js`: ghép cảnh, camera, PixelFX và chữ HD.
 - `state.js`, `combat.js`, `world.js`, `farming.js`, `ui.js`: logic game gốc.
 
-Tiến trình lưu trong localStorage của trình duyệt. Máy chủ Node chỉ phục vụ file tĩnh; lựa chọn “máy chủ” trong game không tạo kết nối nhiều người chơi. Các file PHP/SQL là phần backend được cung cấp, chưa được triển khai hay kiểm thử tích hợp. Hiệu ứng PixelFX và cảnh vật được ghép lên một lưới pixel chung; chữ HUD dùng lớp HD riêng.
+Tiến trình lưu trong localStorage của trình duyệt. Máy chủ Node chỉ phục vụ file tĩnh; lựa chọn “máy chủ” trong game không tạo kết nối nhiều người chơi. Các file PHP/SQL là phần backend được cung cấp, chưa được triển khai hay kiểm thử tích hợp. Các hiệu ứng phép và chữ sát thương kế thừa PixelFX vẫn dùng buffer hiệu ứng cũ được lọc mượt; nhân vật, sinh vật và cảnh vật đã có bộ vẽ HD riêng. Màu nước/tán cây/đá được dựng bằng code, chưa phải bộ texture vẽ tay hoàn chỉnh như game thương mại trong ảnh tham khảo.
 
 ## Thư viện
 

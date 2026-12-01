@@ -1,24 +1,13 @@
+import { drawHDCreature, petSpecies } from "./hdCreatures.js";
 import { drawLushBackdrop, drawLushGround, drawFloatingIsland, drawForegroundGrove } from "./lushLandscape.js";
-import { petEffect } from "./petEffects.js";
 import { provinceVisual } from "./data/provinceVisuals.js";
 import { drawProvinceScenery } from "./provinceScenery.js";
 import { MonsterRenderer, monsterLabelHeight } from "./monsterRenderer.js";
 import { drawForest, drawTerrain, drawRuinPlatform, drawVillage, drawSmoothMagic, drawPortal2D, drawSpiritPet } from "./scenery2d.js";
-// Bộ Dựng Hình 2D HD Anime + Hạt PixelFX Mịn (1280x720 mượt nét như Avatar 2D / MapleStory)
+// Full-HD 2D art; world-space physics stay at 640×360 logical units.
 
 import { createFrame, clearFrame, createFx, composite } from "../pixelfx/core/fx.js";
 import * as portalFx from "../pixelfx/fx/arcane/portal.js";
-import * as slimeFx from "../pixelfx/fx/critters/slime.js";
-import * as skullFx from "../pixelfx/fx/critters/flying-skull.js";
-import * as ghostFx from "../pixelfx/fx/critters/ghost.js";
-import * as wispFx from "../pixelfx/fx/critters/wisp.js";
-import * as batFx from "../pixelfx/fx/critters/bat.js";
-import * as eyeballFx from "../pixelfx/fx/critters/eyeball.js";
-import * as jellyfishFx from "../pixelfx/fx/critters/jellyfish.js";
-import * as snakeFx from "../pixelfx/fx/critters/snake.js";
-import * as butterflyFx from "../pixelfx/fx/critters/butterfly.js";
-import * as spiritFlameFx from "../pixelfx/fx/fire/spirit-flame.js";
-import * as arcaneOrbFx from "../pixelfx/fx/arcane/arcane-orb.js";
 
 import { drawPixelFighter, drawPixelMount } from "./pixelCharacter.js";
 import { FARM_PLOT_POSITIONS, PLATFORMS, MONOLITH_X, MONOLITH_Y, LEFT_PORTAL_X, LEFT_PORTAL_Y, PORTAL_X, PORTAL_Y, WORLD_W, GROUND_Y } from "./world.js";
@@ -29,30 +18,14 @@ export const VIEW_W = 640;
 export const VIEW_H = 360;
 const VIEW_OY = -76;
 
-const CRITTER_MAP = {
-  slime: slimeFx,
-  "flying-skull": skullFx,
-  ghost: ghostFx,
-  wisp: wispFx,
-  bat: batFx,
-  eyeball: eyeballFx,
-  jellyfish: jellyfishFx,
-  snake: snakeFx,
-  butterfly: butterflyFx,
-  "spirit-flame": spiritFlameFx,
-  "arcane-orb": arcaneOrbFx
-};
 
 export class PixelRenderer {
   constructor(canvas, textCanvas) {
     this.canvas = canvas;
-    this.canvas.width = 1280;
-    this.canvas.height = 720;
+    this.canvas.width = 1920;
+    this.canvas.height = 1080;
     this.ctx = canvas.getContext("2d");
-    this.ctx.imageSmoothingEnabled = false;
-    this.pixelScene = document.createElement("canvas");
-    this.pixelScene.width = VIEW_W; this.pixelScene.height = VIEW_H;
-    this.pixelCtx = this.pixelScene.getContext("2d");
+    this.ctx.imageSmoothingEnabled = true;
 
     this.textCanvas = textCanvas;
     if (this.textCanvas) {
@@ -73,8 +46,8 @@ export class PixelRenderer {
 
     this.portalRight = createFx(portalFx, { x: PORTAL_X, y: PORTAL_Y, width: 15, height: 26, seed: 4 });
     this.portalLeft = createFx(portalFx, { x: LEFT_PORTAL_X, y: LEFT_PORTAL_Y, width: 13, height: 22, seed: 9 });
-    this.petFxInst = null;
-    this.petFxKey = "";
+    this.petVisual = null;
+    this.petKey = "";
   }
 
   render(dt, timeSec, state, world, player, disciple, combat) {
@@ -84,8 +57,8 @@ export class PixelRenderer {
 
     const ctx = this.ctx;
     ctx.save();
-    ctx.clearRect(0, 0, 1280, 720);
-    ctx.scale(2, 2); // Hệ tọa độ logic 640x360 vẽ ở độ phân giải HD 1280x720 siêu mịn!
+    ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    ctx.scale(3, 3); // Native vector paths rasterized into 1920×1080 output.
 
     const reg = { ...world.region, ...provinceVisual(world.province.id) };
     const skyCols = reg.sky;
@@ -222,19 +195,18 @@ export class PixelRenderer {
     const activePet = getActivePet(state);
     if (activePet) {
       const key = activePet.uid + "_" + activePet.fx;
-      if (this.petFxKey !== key) {
-        this.petFxKey = key;
-        const effect = petEffect(activePet);
-        this.petFxInst = createFx(effect.module, { x: player.x - 30, y: player.y - 23, seed: 7, ...effect.options });
+      if (this.petKey !== key) {
+        this.petKey = key;
+        this.petVisual = { x: player.x - 30, y: player.y - 23 };
       }
       const targetX = player.x + (player.flip ? 32 : -32), targetY = player.y - 25;
       const blend = 1 - Math.exp(-dt * 7);
-      const snap = Math.hypot(this.petFxInst.options.x - targetX, this.petFxInst.options.y - targetY) > 180;
-      this.petFxInst.options.x += (targetX - this.petFxInst.options.x) * (snap ? 1 : blend);
-      this.petFxInst.options.y += (targetY - this.petFxInst.options.y) * (snap ? 1 : blend);
-      this.petFxInst.options.flip = player.flip;
-      this.petFxInst.update(dt);
-      this.petFxInst.draw(f);
+      const snap = Math.hypot(this.petVisual.x - targetX, this.petVisual.y - targetY) > 180;
+      this.petVisual.x += (targetX - this.petVisual.x) * (snap ? 1 : blend);
+      this.petVisual.y += (targetY - this.petVisual.y) * (snap ? 1 : blend);
+      this.petVisual.flip = player.flip;
+
+
 
     }
 
@@ -247,24 +219,18 @@ export class PixelRenderer {
     // Composite native PixelFX onto the shared world pixel grid.
     ctx.save();
     ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(this.fxCanvas, 0, 0, 1280, 720);
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(this.fxCanvas, 0, 0, this.canvas.width, this.canvas.height);
     ctx.restore();
 
     ctx.save();
-    ctx.scale(2, 2);
+    ctx.scale(3, 3);
     ctx.translate(-ox, -VIEW_OY);
     drawPortal2D(ctx, LEFT_PORTAL_X, LEFT_PORTAL_Y, timeSec);
     drawPortal2D(ctx, PORTAL_X, PORTAL_Y, timeSec);
     drawSmoothMagic(ctx, combat, timeSec);
+    if(activePet && this.petVisual) drawHDCreature(ctx,this.petVisual.x,this.petVisual.y,petSpecies(activePet),timeSec,{flip:player.flip,scale:.85});
     ctx.restore();
-
-    // Quantize the complete world (terrain, sprites, mounts, magic) to one pixel grid.
-    this.pixelCtx.imageSmoothingEnabled = false;
-    this.pixelCtx.clearRect(0, 0, VIEW_W, VIEW_H);
-    this.pixelCtx.drawImage(this.canvas, 0, 0, VIEW_W, VIEW_H);
-    ctx.imageSmoothingEnabled = false;
-    ctx.clearRect(0, 0, 1280, 720);
-    ctx.drawImage(this.pixelScene, 0, 0, 1280, 720);
 
     // 12. Lớp chữ HD sắc nét tuyệt đối
     this.drawCrispLabels(ox, state, world, player, disciple);
@@ -416,7 +382,7 @@ export class PixelRenderer {
     const scaleX = 2; // 1280 / 640
     const scaleY = 2; // 720 / 360
 
-    ctx.clearRect(0, 0, 1280, 720);
+    ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
     ctx.save();
     ctx.textAlign = "center";
     ctx.textBaseline = "bottom";

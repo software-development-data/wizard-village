@@ -450,3 +450,6 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 @media(max-width:900px){ .map-layout { grid-template-columns:330px 1fr; }.vn-map-board{height:510px;}.reg-provs{grid-template-columns:1fr;} }
 @media(max-width:700px){ .map-layout{grid-template-columns:1fr;}.vn-map-board{height:540px;}.region-list{max-height:none;}.evolution-roadmap{grid-template-columns:1fr 1fr;} }
 .sk-ico { shape-rendering: crispEdges; }
+/* Full-HD artwork: no nearest-neighbor enlargement or low-resolution world pass. */
+#game-canvas, #preview-mage-canvas { image-rendering:auto; }
+.sk-ico { shape-rendering:auto; }
