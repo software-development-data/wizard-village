@@ -13,6 +13,14 @@ npm start
 
 Truy cập http://localhost:4173. Có thể đổi cổng bằng biến môi trường `PORT`.
 
+## Hoạt ảnh và cảnh vật
+
+Nhân vật đứng bằng hai chân ở cả bốn hình thái. Hoạt ảnh có 12 frame chạy, 8 frame đấm và 6 tư thế trên không, nội suy tư thế và chuyển trạng thái theo từng actor; có gập gối/khuỷu tay, nhảy co chân theo vận tốc, tiếp đất nén người và đấm theo nhịp lấy đà–vươn tay–thu tay. Đồng hồ hành động bắt đầu lại ở mỗi đòn, tách khỏi chu kỳ đi bộ.
+
+Tám pet dùng `createFx`/`Painter` và các buffer màu/ánh sáng giống quái. Cóc, dơi và chim phượng dùng hoạt ảnh thư viện; mèo, linh cẩu, hồ ly và rồng có sprite theo loài dựng bằng cùng engine. Pet bay theo nhân vật có độ trễ và tự đặt lại vị trí khi dịch chuyển xa.
+
+Cảnh pixel ban ngày có nền núi nhiều lớp, cây phủ tán màu, đảo đá nổi và thác nước. Bệ mới dùng cùng dữ liệu va chạm với bệ được vẽ, có thể tiếp cận bằng bay. Các cảnh được dựng bằng code theo hướng ảnh tham khảo, không phải bản sao nguyên ảnh.
+
 ## Tiến hóa
 
 Nhân vật mới bắt đầu là **Ếch Linh (Lv.1)**, tiến hóa tự động thành **Ếch Chiến Binh (Lv.10)**, **Bán Nhân Có Sừng (Lv.30)** và **Người Có Sừng (Lv.60)**. Đánh thường dùng liên hoàn quyền, không cần đũa phép. Cấp đã lưu quyết định hình thái nên tiến trình cũ được giữ nguyên. Nút xem trước hình thái ở màn tạo nhân vật không đổi cấp khởi đầu.

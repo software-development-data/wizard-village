@@ -87,6 +87,7 @@ export class CombatManager {
     if (state.mp < sk.mp) return false;
 
     const d = state.derived;
+    player.actionTime = 0;
     state.mp -= sk.mp;
     this.cooldowns[skillId] = sk.cd / d.castSpeedMul;
 

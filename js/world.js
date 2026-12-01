@@ -16,6 +16,11 @@ export const PORTAL_Y = GROUND_Y;
 
 // Bệ nhảy / Cầu gỗ / Đảo đá nổi nhiều tầng (y là mặt trên của bệ)
 export const PLATFORMS = [
+  { x: 285, y: 174, w: 115 },
+  { x: 430, y: 126, w: 120 },
+  { x: 605, y: 78, w: 130 },
+  { x: 1080, y: 92, w: 115 },
+  { x: 1420, y: 84, w: 110 },
   { x: 430, y: 186, w: 120 },
   { x: 600, y: 146, w: 110 },
   { x: 760, y: 176, w: 95 },

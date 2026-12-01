@@ -1,3 +1,4 @@
+import { mixedFighterPose } from "./fighterPose.js";
 import { getEvolution } from './evolution.js';
 // Native 64×72 pixel sprites; integer coordinates, hand-shaded anatomy, no wand.
 const canvas = typeof document !== 'undefined' ? document.createElement('canvas') : null;
@@ -16,36 +17,25 @@ export function drawPixelFighter(ctx,x,y,o={}){
  if(!canvas)return;
  const c=canvas.getContext('2d');c.clearRect(0,0,80,88);c.save();c.translate(40,76);
  const form=getEvolution(o.level||1).id, t=o.animTime||0, walk=o.animState==='walk', attack=o.animState==='attack', cast=o.animState==='cast', flying=['fly','jump','dash'].includes(o.animState);
- const stride=walk?Math.round(Math.sin(t*11)*4):0,bob=walk?Math.round(Math.abs(Math.cos(t*11))):Math.round(Math.sin(t*3)*.5);
- c.translate(0,-bob);
+ const pose=mixedFighterPose(o),stride=pose.stride,bob=pose.bob;
+ c.translate(Math.round(pose.lean),-Math.round(bob));
+ c.scale(1+pose.squash,1-pose.squash);
  const skin=form==='horned'?'#d7b993':'#60af6d',light=form==='horned'?'#f4d9b1':'#b6df86',dark=form==='horned'?'#9f7760':'#307153';
  const robe=o.academy==='thuy'?'#357db4':o.academy==='loi'?'#8156a4':'#ae4d42';
  const rim='#15252d',gold='#efc773';
- if(form==='frog'){
-  oval(c,-6, -5-stride*.3,7,4,rim);oval(c,-6,-5-stride*.3,5,3,dark);
-  oval(c,6,-5+stride*.3,7,4,rim);oval(c,6,-5+stride*.3,5,3,skin);
-  oval(c,0,-13,10,10,rim);oval(c,0,-13,9,9,skin);oval(c,2,-10,6,5,'#d6d28a');
-  oval(c,0,-23,13,9,rim);oval(c,0,-23,12,8,skin);oval(c,-5,-29,5,5,rim);oval(c,6,-29,5,5,rim);
-  oval(c,-5,-29,4,4,light);oval(c,6,-29,4,4,light);
-  for(const ex of [-4,7]){rect(c,ex,-31,3,5,'#faf2c9');rect(c,ex+1,-30,2,4,'#142b25');rect(c,ex+1,-31,1,1,'#ffffff');}
-  rect(c,-8,-22,17,1,dark);rect(c,3,-21,4,1,light);
-  rect(c,-10,-16,20,3,robe);rect(c,-10,-13,4,9,robe);rect(c,-11,-6,3,4,gold);
-  const punch=attack?15:cast?9:0;
-  limb(c,-7,-15,-12-stride,-7,5,dark,light);limb(c,8,-15,10+punch,-10-(cast?9:0),5,skin,light);
-  oval(c,11+punch,-10-(cast?9:0),4,3,rim);oval(c,11+punch,-10-(cast?9:0),3,2,light);
-  for(const [px,py] of [[-8,-25],[0,-28],[7,-24]])rect(c,px,py,2,2,dark);
- }else{
-  const high=form==='warrior'?0:4,headY=-33-high;
-  // Rear sash and separated legs create a readable martial stance.
-  rect(c,-9,-26-high,4,18,robe);rect(c,-12,-11,6,4,robe);
-  limb(c,-4,-15,-5-stride,flying?-5:-2,6,'#243b49','#4b6570');
-  limb(c,4,-15,5+stride,flying?-7:-2,6,'#2f4b59','#597782');
-  rect(c,-9-stride,-3,8,4,'#111e2a');rect(c,3+stride,-3,9,4,'#111e2a');rect(c,4+stride,-3,5,1,gold);
-  limb(c,-6,-27-high,-10-stride,-17-high,6,dark,skin);
+ {
+  const high=form==='frog'?-3:form==='warrior'?0:4,headY=-33-high;
+  // Bent elbows and knees follow a continuous stride, rather than sliding rigid limbs.
+  rect(c,-9-pose.scarf,-26-high,4,18,robe);rect(c,-12-pose.scarf,-11,6,4,robe);
+  const leg=(hip,knee,foot,col)=>{limb(c,hip,-15,knee[0],knee[1],6,col,'#597782');limb(c,knee[0],knee[1],foot[0],foot[1],5,col);rect(c,foot[0]-3,foot[1],8,3,'#111e2a');rect(c,foot[0]-1,foot[1],4,1,gold);};
+  leg(-4,pose.farKnee,pose.farFoot,'#243b49');leg(4,pose.nearKnee,pose.nearFoot,'#2f4b59');
+  limb(c,-6,-27-high,pose.farElbow[0],pose.farElbow[1]-high,6,dark,skin);
+  limb(c,pose.farElbow[0],pose.farElbow[1]-high,pose.farHand[0],pose.farHand[1]-high,5,dark,skin);
   rect(c,-7,-29-high,14,16,rim);rect(c,-6,-28-high,12,14,robe);rect(c,-4,-26-high,3,9,'#f2c77d');rect(c,3,-25-high,3,9,'#ffffff22');
+  if(form==='frog'){oval(c,0,-22-high,5,6,'#72b475');oval(c,1,-21-high,3,4,'#d5d68f');}
   rect(c,-7,-16,14,3,'#253844');rect(c,-1,-16,3,3,gold);rect(c,0,-13,2,5,gold);
   oval(c,0,headY,9,8,rim);oval(c,1,headY,8,7,skin);oval(c,4,headY+2,4,4,light);
-  if(form==='warrior'){
+  if(form==='warrior'||form==='frog'){
    oval(c,-5,headY-6,4,4,dark);oval(c,5,headY-6,4,4,skin);
    for(const ex of [-4,5]){rect(c,ex,headY-7,3,4,'#f8efc4');rect(c,ex+1,headY-6,2,3,'#142d26');}
   }else{
@@ -56,13 +46,15 @@ export function drawPixelFighter(ctx,x,y,o={}){
   }
   rect(c,2,headY+5,4,1,dark);
   if(o.hat!=='none'){rect(c,-8,headY-4,16,2,gold);rect(c,-11,headY-3,4,7,robe);}
-  const punch=attack?((o.combo||0)%2?9:6):0;
-  limb(c,6,-26-high,attack?12+punch:cast?13:10-stride,-18-high-(cast?10:0),6,skin,light);
-  oval(c,attack?13+punch:cast?14:10-stride,-18-high-(cast?10:0),4,3,rim);oval(c,attack?13+punch:cast?14:10-stride,-18-high-(cast?10:0),3,2,light);
-  rect(c,attack?10+punch:cast?11:7-stride,-20-high-(cast?10:0),2,5,robe);
+  const [hx,hy]=pose.nearHand,[ex,ey]=pose.nearElbow;
+  limb(c,6,-26-high,ex,ey-high,6,skin,light);
+  limb(c,ex,ey-high,hx,hy-high,5,skin,light);
+  oval(c,hx+1,hy-high,4,3,rim);oval(c,hx+1,hy-high,3,2,light);
+  rect(c,hx-2,hy-high-2,2,5,robe);
+
  }
- if(attack){rect(c,29,-21,5,1,'#fff3b1');rect(c,31,-18,6,1,'#ffca69');rect(c,28,-15,5,1,'#fff3b1');}
- if(cast){oval(c,22,-35,4,4,'#679fc2');rect(c,20,-37,4,4,'#d2f9ff');}
+ if(attack && pose.hit>10){rect(c,29,-21,5,1,'#fff3b1');rect(c,31,-18,6,1,'#ffca69');rect(c,28,-15,5,1,'#fff3b1');}
+ if(cast && pose.cast>.4){oval(c,22,-35,4,4,'#679fc2');rect(c,20,-37,4,4,'#d2f9ff');}
  if(o.awakened || (o.upgradeLv||0)>=6){for(let i=0;i<7;i++){const a=t*3+i*6.28/7;rect(c,Math.cos(a)*17,-20+Math.sin(a)*23,1,2,gold);}}
  c.restore();ctx.save();ctx.globalAlpha*=o.alpha??1;ctx.translate(Math.round(x),Math.round(y));ctx.scale(o.flip?-1:1,1);ctx.imageSmoothingEnabled=false;ctx.drawImage(canvas,-40,-76);ctx.restore();
 }

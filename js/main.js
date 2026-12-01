@@ -290,6 +290,8 @@ function setupControls() {
 }
 
 function updatePlayer(dt) {
+  const wasGrounded = player.isGrounded;
+  player.landingTimer = Math.max(0, (player.landingTimer || 0) - dt);
   const d = state.derived;
   const mount = MOUNTS.find(m => m.id === state.activeMount) || MOUNTS[0];
   const spd = (d.moveSpeed + 28) * (1 + mount.speedBonus);
@@ -407,7 +409,9 @@ function updatePlayer(dt) {
   player.ghosts.forEach(g => { g.alpha -= dt * 2.4; });
   player.ghosts = player.ghosts.filter(g => g.alpha > 0.05);
 
+  if (!wasGrounded && player.isGrounded) player.landingTimer = .16;
   if (player.animTimer > 0) {
+    player.actionTime = (player.actionTime || 0) + dt;
     player.animTimer -= dt;
   } else if (player.isFlying || !player.isGrounded) {
     player.animState = player.isFlying ? "fly" : "jump";
@@ -492,6 +496,7 @@ function updateDiscipleAndPet(dt) {
       } else if (disciple.attackCd <= 0) {
         disciple.attackCd = 0.85;
         disciple.animState = "attack";
+        disciple.actionTime = 0;
         combat.spawnFx(hitSparkFx, nearest.x, nearest.y - 12, { flip: disciple.flip, height: 12 });
         combat.damageEnemy(nearest, d.spellAtk * 0.55, state, world, player);
       }
@@ -506,6 +511,7 @@ function updateDiscipleAndPet(dt) {
     disciple.animState = disciple.y < GROUND_Y - 4 ? "fly" : moving ? "walk" : "idle";
   }
   disciple.animTime += dt;
+  disciple.actionTime = (disciple.actionTime || 0) + dt;
 
   const pet = getActivePet(state);
   if (pet) {

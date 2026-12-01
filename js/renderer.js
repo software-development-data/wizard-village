@@ -1,3 +1,5 @@
+import { drawLushBackdrop, drawLushGround, drawFloatingIsland, drawForegroundGrove } from "./lushLandscape.js";
+import { petEffect } from "./petEffects.js";
 import { provinceVisual } from "./data/provinceVisuals.js";
 import { drawProvinceScenery } from "./provinceScenery.js";
 import { MonsterRenderer, monsterLabelHeight } from "./monsterRenderer.js";
@@ -90,71 +92,21 @@ export class PixelRenderer {
     const gndCols = reg.ground;
     const skyEndY = GROUND_Y - VIEW_OY;
 
-    // 1. Bầu trời 2D mượt & Ánh trăng / Sao trời
-    const skyGrad = ctx.createLinearGradient(0, 0, 0, skyEndY);
-    skyGrad.addColorStop(0, skyCols[0]);
-    skyGrad.addColorStop(0.55, skyCols[1]);
-    skyGrad.addColorStop(1, skyCols[2]);
-    ctx.fillStyle = skyGrad;
-    ctx.fillRect(0, 0, VIEW_W, skyEndY);
-
-    // Mặt trăng huyền ảo
-    const moonX = 510 - ox * 0.06;
-    ctx.save();
-    ctx.fillStyle = "rgba(254, 240, 138, 0.14)";
-    ctx.beginPath(); ctx.arc(moonX, 58, 34, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#fef9c3";
-    ctx.beginPath(); ctx.arc(moonX, 58, 19, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-
-    // Mây mềm 2D
-    ctx.fillStyle = "rgba(148, 163, 184, 0.16)";
-    for (let c = 0; c < 7; c++) {
-      const cx = ((c * 240 + timeSec * 5 - ox * 0.2) % (VIEW_W + 120) + (VIEW_W + 120)) % (VIEW_W + 120) - 60;
-      const cy = 42 + (c % 3) * 28;
-      ctx.beginPath();
-      ctx.ellipse(cx, cy, 34, 11, 0, 0, Math.PI * 2);
-      ctx.ellipse(cx + 18, cy - 5, 22, 9, 0, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Dãy núi đá & tháp cổ Parallax (2 lớp)
-    ctx.fillStyle = "rgba(17, 24, 48, 0.65)";
-    ctx.beginPath();
-    ctx.moveTo(0, skyEndY);
-    for (let x = 0; x <= VIEW_W; x += 24) {
-      const wx = x + ox * 0.25;
-      const mh = skyEndY - 82 - Math.sin(wx * 0.012) * 34 - Math.cos(wx * 0.03) * 16;
-      ctx.lineTo(x, mh);
-    }
-    ctx.lineTo(VIEW_W, skyEndY);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
-    ctx.beginPath();
-    ctx.moveTo(0, skyEndY);
-    for (let x = 0; x <= VIEW_W; x += 18) {
-      const wx = x + ox * 0.45;
-      const mh = skyEndY - 48 - Math.sin(wx * 0.018 + 1.2) * 22 - Math.cos(wx * 0.045) * 10;
-      ctx.lineTo(x, mh);
-    }
-    ctx.lineTo(VIEW_W, skyEndY);
-    ctx.closePath();
-    ctx.fill();
-
-    drawForest(ctx, ox, timeSec, reg, skyEndY);
+    drawLushBackdrop(ctx, ox, timeSec, reg);
+    ctx.save(); ctx.globalAlpha = .82;
     drawProvinceScenery(ctx, world.province, ox, timeSec, skyEndY);
+    ctx.restore();
 
     // Chuyển sang không gian World theo Camera
     ctx.save();
     ctx.translate(-ox, -VIEW_OY);
 
-    drawTerrain(ctx, ox, GROUND_Y, reg, timeSec);
+    drawForegroundGrove(ctx, ox, GROUND_Y, reg, timeSec);
+    drawLushGround(ctx, ox, GROUND_Y, reg, timeSec);
 
     // 3. Các Bệ Đá Cổ & Tinh Thể Phát Sáng (phong cách Ảnh 5 & Ảnh 6)
     for (const plat of PLATFORMS) {
-      drawRuinPlatform(ctx, plat, reg);
+      drawFloatingIsland(ctx, plat, reg, timeSec, GROUND_Y);
     }
 
     // 4. Nhà Cổ Làng Phù Thủy & 6 Ô Vườn Linh Thảo 8 Bước
@@ -196,8 +148,10 @@ export class PixelRenderer {
       drawPixelFighter(ctx, disciple.x, disciple.y, {
         level: state.level, academy: state.academy,
         hat: "nonla",
+        actor: disciple,
         animState: disciple.animState,
         animTime: disciple.animTime,
+        actionTime: disciple.actionTime,
         flip: disciple.flip,
         isDisciple: true,
         alpha: state.disciple.fusionTimer > 0 ? 0.45 : 1
@@ -240,8 +194,12 @@ export class PixelRenderer {
     drawPixelFighter(ctx, player.x, player.y + mountOffsetY, {
       level: state.level, academy: state.academy,
       hat: state.hat,
+      actor: player,
       animState: player.animState,
       animTime: player.animTime,
+      actionTime: player.actionTime,
+      vy: player.vy,
+      landingTimer: player.landingTimer,
       flip: player.flip,
       upgradeLv: state.derived.maxEquipLv,
       awakened: state.awakenedTimer > 0,
@@ -266,13 +224,17 @@ export class PixelRenderer {
       const key = activePet.uid + "_" + activePet.fx;
       if (this.petFxKey !== key) {
         this.petFxKey = key;
-        const mod = CRITTER_MAP[activePet.fx] || wispFx;
-        this.petFxInst = createFx(mod, { x: player.x - 24, y: player.y - 20, seed: 7 });
+        const effect = petEffect(activePet);
+        this.petFxInst = createFx(effect.module, { x: player.x - 30, y: player.y - 23, seed: 7, ...effect.options });
       }
-      this.petFxInst.options.x = player.x + (player.flip ? 24 : -24);
-      this.petFxInst.options.y = player.y - 20 + Math.sin(timeSec * 3.8) * 3;
+      const targetX = player.x + (player.flip ? 32 : -32), targetY = player.y - 25;
+      const blend = 1 - Math.exp(-dt * 7);
+      const snap = Math.hypot(this.petFxInst.options.x - targetX, this.petFxInst.options.y - targetY) > 180;
+      this.petFxInst.options.x += (targetX - this.petFxInst.options.x) * (snap ? 1 : blend);
+      this.petFxInst.options.y += (targetY - this.petFxInst.options.y) * (snap ? 1 : blend);
       this.petFxInst.options.flip = player.flip;
       this.petFxInst.update(dt);
+      this.petFxInst.draw(f);
 
     }
 
@@ -293,7 +255,6 @@ export class PixelRenderer {
     ctx.translate(-ox, -VIEW_OY);
     drawPortal2D(ctx, LEFT_PORTAL_X, LEFT_PORTAL_Y, timeSec);
     drawPortal2D(ctx, PORTAL_X, PORTAL_Y, timeSec);
-    if (activePet) drawSpiritPet(ctx, player.x + (player.flip ? 24 : -24), player.y - 28, timeSec);
     drawSmoothMagic(ctx, combat, timeSec);
     ctx.restore();
 
