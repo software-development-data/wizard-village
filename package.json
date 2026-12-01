@@ -1,0 +1,16 @@
+{
+  "name": "wizard-village",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Làng Phù Thủy — game nhập vai 2D, Huyền Tích 34 Linh Tỉnh",
+  "main": "index.html",
+  "scripts": {
+    "start": "node server/dev.mjs",
+    "dev": "node server/dev.mjs",
+    "build": "esbuild js/main.js --bundle --format=iife --outfile=js/bundle.js"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  }
+}

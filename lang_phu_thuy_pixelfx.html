@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Làng Phù Thủy Việt Nam — Huyền Tích 34 Linh Tỉnh</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app-root">
+    <!-- ================= MÀN HÌNH 1 & 2: CỔNG LINH MẠCH & KHỞI TẠO NHÂN VẬT PIXELFX ================= -->
+    <div id="screen-title">
+      <div class="title-stars"></div>
+      <div class="title-card">
+        <div class="title-header">
+          <div class="badge-top">WIZARD VILLAGE · HÀNH TRÌNH PHÉP THUẬT</div>
+          <h1>Làng Phù Thủy</h1>
+          <p class="subtitle">Bước qua cánh cổng cổ. Đánh thức phép thuật trong bạn.</p>
+        </div>
+
+        <div class="create-layout">
+          <div class="preview-pane">
+            <canvas id="preview-mage-canvas" width="72" height="68"></canvas>
+            <div class="preview-caption">Người giữ linh mạch · Hành trình của bạn bắt đầu từ đây</div>
+            <div class="hat-selector">
+              <span>Trang Phục Đầu:</span>
+              <button class="hat-btn active" data-hat="witch">🧙 Mũ Phù Thủy</button>
+              <button class="hat-btn" data-hat="nonla">🎋 Nón Lá Bùa</button>
+              <button class="hat-btn" data-hat="none">💇 Tóc Tự Do</button>
+            </div>
+          </div>
+
+          <div class="config-pane">
+            <div class="form-row">
+              <label>Tên Phù Thủy</label>
+              <input type="text" id="inp-char-name" value="Huyền Sư 34" maxlength="18">
+            </div>
+            <div class="form-row">
+              <label>Máy Chủ (Vũ Trụ)</label>
+              <select id="sel-server">
+                <option value="Vũ Trụ 1: Thăng Long">Vũ Trụ 1: Thăng Long</option>
+                <option value="Vũ Trụ 2: Sài Gòn">Vũ Trụ 2: Sài Gòn</option>
+                <option value="Vũ Trụ 3: Đà Nẵng">Vũ Trụ 3: Đà Nẵng</option>
+              </select>
+            </div>
+
+            <div class="acad-grid">
+              <button class="acad-card active" data-acad="hoa">
+                <b>🔥 Hỏa Phù Lục</b>
+                <small>+4 INT, +2 STR • Cầu Lửa &amp; Thiên Thạch</small>
+              </button>
+              <button class="acad-card" data-acad="thuy">
+                <b>❄️ Thủy Ấn Sư</b>
+                <small>+4 SPI, +2 VIT • Băng Tiễn &amp; Hồi Phục</small>
+              </button>
+              <button class="acad-card" data-acad="loi">
+                <b>⚡ Lôi Pháp Giả</b>
+                <small>+4 AGI, +2 INT • Thiên Lôi &amp; Chí Mạng</small>
+              </button>
+            </div>
+
+            <div class="title-actions">
+              <button class="btn-gold hidden" id="btn-continue-game">▶ Tiếp Tục Hành Trình Đã Lưu</button>
+              <button class="btn-primary-big" id="btn-start-game">✨ Khởi Hành Vào Làng Phù Thủy</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= MÀN HÌNH 3: IN-GAME HUD & CANVAS PIXELFX ================= -->
+    <div id="screen-game" class="hidden">
+      <div id="viewport-stage">
+        <canvas id="game-canvas" width="640" height="360"></canvas>
+        <canvas id="ui-text-canvas" width="1280" height="720"></canvas>
+      </div>
+
+      <div id="hud-overlay">
+        <div class="hud-top">
+          <!-- Góc trên trái: Nhân vật + Đệ tử + Pet -->
+          <div class="hud-left-col">
+            <div class="player-box">
+              <div class="player-top-line">
+                <b id="hud-name">Phù Thủy</b>
+                <span class="lv-pill" id="hud-level">Lv.1</span>
+              </div>
+              <div class="bar-wrap"><div class="bar-fill hp" id="hud-hp-fill"></div><span id="hud-hp-text">HP</span></div>
+              <div class="bar-wrap"><div class="bar-fill mp" id="hud-mp-fill"></div><span id="hud-mp-text">MP</span></div>
+              <div class="bar-wrap"><div class="bar-fill exp" id="hud-exp-fill"></div><span id="hud-exp-text">EXP</span></div>
+            </div>
+            <div class="companion-strip">
+              <button class="comp-btn" id="btn-disciple-mode" title="Bấm để đổi 4 chế độ AI Đệ Tử">⚔️ Tự Đánh</button>
+              <button class="comp-btn" id="btn-soul-fusion">✨ Hợp Thể Linh Hồn</button>
+              <span class="pet-pill" id="hud-pet-badge">🐾 Pet</span>
+            </div>
+          </div>
+
+          <!-- Góc trên giữa: Tên Linh Tỉnh + Nhật ký -->
+          <div class="hud-center-col">
+            <div class="map-banner">
+              <b id="hud-map-title">Hà Nội (Làng Phù Thủy)</b>
+              <small id="hud-map-sub">1. Bắc Bộ Tổ Đình</small>
+            </div>
+            <div class="log-ticker" id="hud-log-line">Đang tải linh mạch...</div>
+          </div>
+
+          <!-- Góc trên phải: Tiền tệ + Radar + Menu Nhanh -->
+          <div class="hud-right-col">
+            <div class="currency-row">
+              <span class="curr-pill gold">🪙 <b id="hud-gold">0</b></span>
+              <span class="curr-pill dia">💎 <b id="hud-diamonds">0</b></span>
+              <canvas id="radar-canvas" width="128" height="36" title="Mini-map Radar"></canvas>
+            </div>
+            <div class="quick-menu">
+              <button class="q-btn" id="btn-open-stats">📊 Tiềm Năng <span class="q-badge" id="badge-stat-pts"></span></button>
+              <button class="q-btn" id="btn-open-farm">🌿 Vườn Thảo</button>
+              <button class="q-btn" id="btn-open-map">🗺️ 34 Tỉnh [M]</button>
+              <button class="q-btn" id="btn-open-pets">🐾 Trùng Ôn</button>
+              <button class="q-btn" id="btn-open-market">⚖️ Chợ Tự Do</button>
+              <button class="q-btn" id="btn-open-forge">⚒️ Lò Rèn</button>
+              <button class="q-btn" id="btn-open-jewels">🐉 Ngọc Linh</button>
+              <button class="q-btn" id="btn-open-disciple">🧒 Đệ Tử</button>
+              <button class="q-btn danger" id="btn-reset-save" title="Tạo lại nhân vật">↺</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-bottom">
+          <!-- Joystick ảo -->
+          <div class="joystick-wrap">
+            <div id="joystick-base"><div id="joystick-thumb"></div></div>
+            <small class="ctrl-hint">A/D chạy • W nhảy/giữ bay • S tụt bệ • Space/J đánh • H/4 hồi 100% • E cổng/vườn</small>
+          </div>
+
+          <!-- Cụm nút kỹ năng PixelFX có biểu tượng trực quan kiểu Game 2D -->
+          <div class="skills-dock">
+            <div class="dock-top-actions">
+              <button class="act-btn" id="btn-auto-fight">🤖 AUTO: TẮT</button>
+              <button class="act-btn" id="btn-jump-fly">🪽 Bay / Nhảy [W]</button>
+              <button class="act-btn" id="btn-herb-hud">🌿 Hồi 100% [H]</button>
+              <button class="act-btn" id="btn-interact-hud">🚪 Tương Tác [E]</button>
+              <button class="act-btn" id="btn-mount-hud">🐉 Thú Cưỡi [R]</button>
+            </div>
+            <div class="skill-row">
+              <button class="sk-btn main" id="skill-btn-basic" title="Liên Hoàn Trượng Pháp [Space / J]">
+                <svg viewBox="0 0 24 24" class="sk-ico"><path d="M4 20L16 8M14 6l4-2-2 4-2-2z" stroke="#fde047" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="17" cy="7" r="2.6" fill="#fef08a"/></svg>
+                <span class="sk-key">J</span><small>Trượng</small><span class="sk-cd"></span>
+              </button>
+              <button class="sk-btn fire" id="skill-btn-fireball" title="Cầu Lửa Phượng Hoàng [Z / 1] • 14 MP">
+                <svg viewBox="0 0 24 24" class="sk-ico"><path d="M12 3c2 3 5 5 5 9a5 5 0 1 1-10 0c0-2 1-4 2-5 0 2 1 3 2 3-1-2 0-5 1-7z" fill="#fb923c" stroke="#fde047" stroke-width="1.2"/></svg>
+                <span class="sk-key">Z</span><small>Cầu Lửa</small><span class="sk-cd"></span>
+              </button>
+              <button class="sk-btn ice" id="skill-btn-icelance" title="Băng Tiễn Hàn Băng [X / 2] • 18 MP">
+                <svg viewBox="0 0 24 24" class="sk-ico"><path d="M12 2v20M4 7l16 10M20 7L4 17" stroke="#7dd3fc" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="2.5" fill="#e0f2fe"/></svg>
+                <span class="sk-key">X</span><small>Băng Tiễn</small><span class="sk-cd"></span>
+              </button>
+              <button class="sk-btn bolt" id="skill-btn-lightning" title="Thiên Lôi Giáng Thế [K / 3] • 28 MP">
+                <svg viewBox="0 0 24 24" class="sk-ico"><path d="M13 2L5 13h6l-1 9 9-12h-6l0-8z" fill="#fde047" stroke="#f59e0b" stroke-width="1.2" stroke-linejoin="round"/></svg>
+                <span class="sk-key">K</span><small>Thiên Lôi</small><span class="sk-cd"></span>
+              </button>
+              <button class="sk-btn clone" id="skill-btn-clones" title="Phân Thân Bùa Giấy [V] • 40 MP">
+                <svg viewBox="0 0 24 24" class="sk-ico"><rect x="4" y="5" width="9" height="13" rx="1.5" fill="#67e8f9" opacity="0.65"/><rect x="10" y="7" width="9" height="13" rx="1.5" fill="#22d3ee" stroke="#ecfeff" stroke-width="1.2"/></svg>
+                <span class="sk-key">V</span><small>Phân Thân</small><span class="sk-cd"></span>
+              </button>
+              <button class="sk-btn dash" id="skill-btn-dash" title="Lướt Ảnh Độn Thổ [F] • 10 MP">
+                <svg viewBox="0 0 24 24" class="sk-ico"><path d="M3 12h12m-4-4l5 4-5 4" stroke="#a7f3d0" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 7h6M4 17h6" stroke="#34d399" stroke-width="1.6" stroke-linecap="round"/></svg>
+                <span class="sk-key">F</span><small>Lướt Ảnh</small><span class="sk-cd"></span>
+              </button>
+              <button class="sk-btn ult" id="skill-btn-meteor" title="Mưa Thiên Thạch Ngũ Hành [B] • 55 MP">
+                <svg viewBox="0 0 24 24" class="sk-ico"><path d="M18 4l-7 7m4-9l-5 5" stroke="#fdba74" stroke-width="2" stroke-linecap="round"/><circle cx="9" cy="15" r="5" fill="#ef4444" stroke="#fde047" stroke-width="1.4"/></svg>
+                <span class="sk-key">B</span><small>Thiên Thạch</small><span class="sk-cd"></span>
+              </button>
+              <button class="sk-btn ult" id="skill-btn-blackhole" title="Hố Đen Hư Không [N] • 60 MP">
+                <svg viewBox="0 0 24 24" class="sk-ico"><circle cx="12" cy="12" r="7" fill="#0f0720" stroke="#c084fc" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="#3b0764" stroke="#e9d5ff" stroke-width="1" stroke-dasharray="3 2"/></svg>
+                <span class="sk-key">N</span><small>Hố Đen</small><span class="sk-cd"></span>
+              </button>
+              <button class="sk-btn awk" id="skill-btn-awaken" title="Thức Tỉnh Đại Pháp Sư [C]">
+                <svg viewBox="0 0 24 24" class="sk-ico"><path d="M12 2l2.4 5.6L20 9l-4.2 4 1 6-4.8-2.8L7.2 19l1-6L4 9l5.6-1.4z" fill="#fde047" stroke="#f97316" stroke-width="1.2"/></svg>
+                <span class="sk-key">C</span><small>Thức Tỉnh</small><span class="sk-cd"></span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= MODAL CHỨC NĂNG ================= -->
+      <div id="game-modal" class="hidden">
+        <div class="modal-backdrop" onclick="document.getElementById('btn-modal-close').click()"></div>
+        <div class="modal-window">
+          <div class="modal-head">
+            <h3 id="modal-title">Bảng Chức Năng</h3>
+            <button id="btn-modal-close">✕</button>
+          </div>
+          <div class="modal-body" id="modal-body"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/bundle.js"></script>
+</body>
+</html>
