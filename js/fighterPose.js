@@ -1,3 +1,5 @@
+import { ANIMATION_TIMING, timedFrame } from "./animationTiming.js";
+const TAU_IDLE=Math.PI*2/ANIMATION_TIMING.idle.duration;
 const clamp=x=>Math.max(0,Math.min(1,x));
 const smooth=x=>{x=clamp(x);return x*x*(3-2*x);};
 // Authored frame channels: stride, front-foot lift, back-foot lift, body rise, twist.
@@ -19,12 +21,14 @@ export function fighterPose(o={}) {
  const t=o.animTime||0,s=o.animState||'idle',a=Math.max(0,o.actionTime??t%.32);
  const walk=s==='walk',jump=s==='jump',fly=s==='fly',dash=s==='dash';
  const gait=sampleFrames(WALK_FRAMES,t*18,true),stride=walk?gait[0]:0;
- const strike=sampleFrames(ATTACK_FRAMES,a/.32*7),hit=s==='attack'?strike[0]:0;
+ const duration=o.actionDuration||ANIMATION_TIMING.punch.duration;
+ const strike=sampleFrames(ATTACK_FRAMES,timedFrame(ANIMATION_TIMING.punch.keys,a*ANIMATION_TIMING.punch.duration/duration)),hit=s==='attack'?strike[0]:0;
  const cast=s==='cast'?smooth(a/.16):0,land=clamp((o.landingTimer||0)/.16),air=jump||fly||dash;
+ const recoil=clamp((o.hitFlash||0)/ANIMATION_TIMING.hit.duration);
  const legs=sampleFrames(AIR_FRAMES,clamp(((o.vy||0)+225)/450)*5);
  return {
-  stride:stride*5,bob:walk?gait[3]:fly?Math.sin(t*5)*1.4:Math.sin(t*3)*.6,
-  lean:dash?5:fly?2:s==='attack'?strike[1]:walk?gait[4]:0,squash:land*.12,
+  stride:stride*5,bob:walk?gait[3]:fly?Math.sin(t*5)*1.4:Math.sin(t*TAU_IDLE)*.6,
+  lean:(dash?5:fly?2:s==='attack'?strike[1]:walk?gait[4]:0)-Math.sin(recoil*Math.PI)*2.5,squash:land*.12,
   farFoot:[-5-stride*6,air?legs[0]:-2-(walk?gait[2]:0)],
   nearFoot:[5+stride*6,air?legs[1]:-2-(walk?gait[1]:0)],
   farKnee:[-6-stride*2.5,air?legs[2]:-9-(walk?gait[2]*.4:0)],
@@ -33,7 +37,7 @@ export function fighterPose(o={}) {
   farElbow:[-11+stride,-24],
   nearHand:[10-stride*4+hit,-18+stride*2-cast*13-(air?5:0)+(s==='attack'?strike[2]:0)],
   nearElbow:[11-stride*2+hit*.35,-24+stride*1.5-cast*4],
-  hit,cast,air,blink:t%4.1>3.94,scarf:Math.sin(t*(walk?13:4))*2+(walk?4:fly?7:0)
+  hit,cast,air,blink:t%4.1>3.94,scarf:Math.sin(t*(walk?13:4)-.7)*2+(walk?4:fly?7:0)+hit*.14
  };
 }
 // Smooth state changes for each live actor while preserving its action-specific clock.

@@ -171,6 +171,8 @@ export class PixelRenderer {
       animState: player.animState,
       animTime: player.animTime,
       actionTime: player.actionTime,
+      actionDuration: player.actionDuration,
+      hitFlash: player.hitFlash,
       vy: player.vy,
       landingTimer: player.landingTimer,
       flip: player.flip,

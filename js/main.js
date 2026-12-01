@@ -55,6 +55,7 @@ let runningGame = false;
 
 function startGameWithState(loadedState) {
   state = loadedState;
+  combat.pendingMelee = [];
   recalcVitality(state, false);
   world.loadProvince(state.provinceId || "hanoi");
   player.x = 165;
@@ -82,6 +83,7 @@ function travelToProvince(provinceId, viaPortal) {
   player.isFlying = false;
   disciple.x = player.x - 28;
   disciple.y = player.y;
+  combat.pendingMelee = [];
   combat.projectiles = [];
   combat.blackHoles = [];
   combat.clones = [];

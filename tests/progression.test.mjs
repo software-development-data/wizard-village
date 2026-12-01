@@ -25,11 +25,28 @@ test('a free hand attack damages nearby enemies and preserves MP on the first hi
  const state=createInitialState(),world=new WorldManager(),combat=new CombatManager();
  world.loadProvince('hanoi');const enemy=world.enemies[0];enemy.x=510;enemy.y=GROUND_Y;enemy.hp=enemy.maxHp=10000;
  const player={x:490,y:GROUND_Y,flip:false,animState:'idle',animTimer:0};const hp=enemy.hp,mp=state.mp;
- assert.equal(combat.castSkill('basic',player,state,world),true);assert.ok(enemy.hp<hp);assert.equal(state.mp,mp);assert.equal(player.animState,'attack');
+ assert.equal(combat.castSkill('basic',player,state,world),true);assert.equal(enemy.hp,hp);combat.update(.08,player,state,world);assert.equal(enemy.hp,hp);combat.update(.06,player,state,world);assert.ok(enemy.hp<hp);assert.equal(state.mp,mp);assert.equal(player.animState,'attack');
 });
 test('34 current destination names, geographic anchors, scene profiles and valid travel links', () => {
  assert.equal(PROVINCES.length,34);assert.equal(new Set(PROVINCES.map(p=>p.name)).size,34);assert.equal(Object.keys(PROVINCE_VISUALS).length,34);
  for(const p of PROVINCES){assert.ok(PROVINCE_VISUALS[p.id]);for(const n of p.neighbors)assert.ok(PROVINCES.some(p=>p.id===n));}
  const pins=mapPins(PROVINCES);assert.equal(pins.length,34);
  for(let i=0;i<pins.length;i++)for(let j=i+1;j<pins.length;j++)assert.ok(Math.hypot(pins[i].x-pins[j].x,(pins[i].y-pins[j].y)*1.25)>4.2,'numbered markers must remain separated');
+});
+
+test('punch contact is refresh-rate independent and cannot hit after interruption or travel',()=>{
+ for(const fps of [30,60,120]){
+  const state=createInitialState(),world=new WorldManager(),combat=new CombatManager();world.loadProvince('hanoi');
+  world.enemies=[{x:510,y:GROUND_Y,hp:9999}];const player={x:490,y:GROUND_Y,flip:false};let hits=0;combat.damageEnemy=()=>hits++;
+  combat.castSkill('basic',player,state,world);
+  for(let i=0;i<Math.ceil(.3*fps);i++)combat.update(1/fps,player,state,world);
+  assert.equal(hits,1,`${fps} Hz`);
+ }
+ for(const interrupt of ['action','travel']){
+  const state=createInitialState(),world=new WorldManager(),combat=new CombatManager();world.loadProvince('hanoi');
+  world.enemies=[{x:510,y:GROUND_Y,hp:9999}];const player={x:490,y:GROUND_Y,flip:false};let hits=0;combat.damageEnemy=()=>hits++;
+  combat.castSkill('basic',player,state,world);
+  if(interrupt==='action')player.actionToken++;else world.loadProvince('haiphong');
+  combat.update(.2,player,state,world);assert.equal(hits,0);
+ }
 });

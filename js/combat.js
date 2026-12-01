@@ -1,3 +1,4 @@
+import { ANIMATION_TIMING } from "./animationTiming.js";
 // Hệ Thống Chiến Đấu 2D Platformer & 9 Kỹ Năng PixelFX (Phong Cách Ngọc Rồng Online)
 
 import { createFx } from "../pixelfx/core/fx.js";
@@ -44,6 +45,7 @@ export class CombatManager {
     this.clones = [];
     this.cooldowns = {};
     this.combo = 0;
+    this.pendingMelee = [];
     this.seedCounter = 1;
   }
 
@@ -88,6 +90,8 @@ export class CombatManager {
 
     const d = state.derived;
     player.actionTime = 0;
+    player.actionToken = (player.actionToken || 0) + 1;
+    player.actionDuration = ANIMATION_TIMING.punch.duration / d.castSpeedMul;
     state.mp -= sk.mp;
     this.cooldowns[skillId] = sk.cd / d.castSpeedMul;
 
@@ -96,7 +100,7 @@ export class CombatManager {
     if (skillId === "basic") {
       this.combo = (this.combo + 1) % 3;
       player.animState = "attack";
-      player.animTimer = 0.32;
+      player.animTimer = player.actionDuration;
       if (this.combo === 2) {
         state.mp = Math.min(d.maxMp, state.mp + 5 + Math.floor(d.spi * 0.1));
       }
@@ -111,12 +115,9 @@ export class CombatManager {
       }
 
       const atkDir = player.flip ? -1 : 1;
-      this.spawnFx(hitSparkFx, player.x + atkDir * 20, player.y - 16, { flip: player.flip, height: 14 });
-      for (const e of [...world.enemies]) {
-        if (Math.abs(e.x - (player.x + atkDir * 18)) < 42 && Math.abs(e.y - player.y) < 36) {
-          this.damageEnemy(e, d.physAtk * (this.combo === 2 ? 1.38 : 1.0), state, world, player);
-        }
-      }
+      this.pendingMelee.push({ remaining: ANIMATION_TIMING.punch.impact / d.castSpeedMul,
+        damage: d.physAtk * (this.combo === 2 ? 1.38 : 1), dir: atkDir,
+        actionToken: player.actionToken, provinceId: world.province.id });
       return true;
     }
 
@@ -284,6 +285,18 @@ export class CombatManager {
   }
 
   update(dt, player, state, world) {
+    // Resolve the hit at the contact pose, after anticipation. Cancel interrupted/travelled punches.
+    this.pendingMelee = this.pendingMelee.filter(hit => {
+      if(hit.provinceId !== world.province.id || hit.actionToken !== player.actionToken || state.hp <= 0) return false;
+      hit.remaining -= dt;
+      if(hit.remaining > 1e-8) return true;
+      this.spawnFx(hitSparkFx, player.x + hit.dir * 20, player.y - 16, { flip: hit.dir < 0, height: 14 });
+      for(const enemy of [...world.enemies]) {
+        if(Math.abs(enemy.x - (player.x + hit.dir * 18)) < 42 && Math.abs(enemy.y - player.y) < 36)
+          this.damageEnemy(enemy, hit.damage, state, world, player);
+      }
+      return false;
+    });
     for (const k of Object.keys(this.cooldowns)) {
       if (this.cooldowns[k] > 0) this.cooldowns[k] = Math.max(0, this.cooldowns[k] - dt);
     }

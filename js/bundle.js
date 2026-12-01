@@ -1144,6 +1144,19 @@
     }
   };
 
+  // js/animationTiming.js
+  var ANIMATION_TIMING = Object.freeze({
+    punch: Object.freeze({ duration: 0.32, impact: 0.13, keys: [0, 0.035, 0.075, 0.105, 0.13, 0.17, 0.24, 0.32] }),
+    idle: Object.freeze({ duration: 2.1 }),
+    landing: Object.freeze({ duration: 0.16 }),
+    hit: Object.freeze({ duration: 0.2 })
+  });
+  function timedFrame(times, seconds) {
+    if (seconds <= times[0]) return 0;
+    for (let i = 1; i < times.length; i++) if (seconds < times[i]) return i - 1 + (seconds - times[i - 1]) / (times[i] - times[i - 1]);
+    return times.length - 1;
+  }
+
   // pixelfx/core/math.js
   var TAU = Math.PI * 2;
   var clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
@@ -6490,6 +6503,7 @@
       this.clones = [];
       this.cooldowns = {};
       this.combo = 0;
+      this.pendingMelee = [];
       this.seedCounter = 1;
     }
     nextSeed() {
@@ -6527,13 +6541,15 @@
       if (state2.mp < sk.mp) return false;
       const d = state2.derived;
       player2.actionTime = 0;
+      player2.actionToken = (player2.actionToken || 0) + 1;
+      player2.actionDuration = ANIMATION_TIMING.punch.duration / d.castSpeedMul;
       state2.mp -= sk.mp;
       this.cooldowns[skillId] = sk.cd / d.castSpeedMul;
       const dir = player2.flip ? -1 : 1;
       if (skillId === "basic") {
         this.combo = (this.combo + 1) % 3;
         player2.animState = "attack";
-        player2.animTimer = 0.32;
+        player2.animTimer = player2.actionDuration;
         if (this.combo === 2) {
           state2.mp = Math.min(d.maxMp, state2.mp + 5 + Math.floor(d.spi * 0.1));
         }
@@ -6545,12 +6561,13 @@
           player2.y += (near.y - player2.y) * 0.35;
         }
         const atkDir = player2.flip ? -1 : 1;
-        this.spawnFx(hit_spark_exports, player2.x + atkDir * 20, player2.y - 16, { flip: player2.flip, height: 14 });
-        for (const e of [...world2.enemies]) {
-          if (Math.abs(e.x - (player2.x + atkDir * 18)) < 42 && Math.abs(e.y - player2.y) < 36) {
-            this.damageEnemy(e, d.physAtk * (this.combo === 2 ? 1.38 : 1), state2, world2, player2);
-          }
-        }
+        this.pendingMelee.push({
+          remaining: ANIMATION_TIMING.punch.impact / d.castSpeedMul,
+          damage: d.physAtk * (this.combo === 2 ? 1.38 : 1),
+          dir: atkDir,
+          actionToken: player2.actionToken,
+          provinceId: world2.province.id
+        });
         return true;
       }
       if (skillId === "fireball") {
@@ -6697,6 +6714,17 @@
       this.spawnFx(small_explosion_exports, e.x, e.y - 10, {});
     }
     update(dt, player2, state2, world2) {
+      this.pendingMelee = this.pendingMelee.filter((hit) => {
+        if (hit.provinceId !== world2.province.id || hit.actionToken !== player2.actionToken || state2.hp <= 0) return false;
+        hit.remaining -= dt;
+        if (hit.remaining > 1e-8) return true;
+        this.spawnFx(hit_spark_exports, player2.x + hit.dir * 20, player2.y - 16, { flip: hit.dir < 0, height: 14 });
+        for (const enemy of [...world2.enemies]) {
+          if (Math.abs(enemy.x - (player2.x + hit.dir * 18)) < 42 && Math.abs(enemy.y - player2.y) < 36)
+            this.damageEnemy(enemy, hit.damage, state2, world2, player2);
+        }
+        return false;
+      });
       for (const k of Object.keys(this.cooldowns)) {
         if (this.cooldowns[k] > 0) this.cooldowns[k] = Math.max(0, this.cooldowns[k] - dt);
       }
@@ -7877,6 +7905,7 @@
   }
 
   // js/fighterPose.js
+  var TAU_IDLE = Math.PI * 2 / ANIMATION_TIMING.idle.duration;
   var clamp2 = (x) => Math.max(0, Math.min(1, x));
   var smooth2 = (x) => {
     x = clamp2(x);
@@ -7907,13 +7936,15 @@
     const t = o.animTime || 0, s = o.animState || "idle", a = Math.max(0, o.actionTime ?? t % 0.32);
     const walk2 = s === "walk", jump = s === "jump", fly2 = s === "fly", dash = s === "dash";
     const gait = sampleFrames(WALK_FRAMES, t * 18, true), stride = walk2 ? gait[0] : 0;
-    const strike = sampleFrames(ATTACK_FRAMES, a / 0.32 * 7), hit = s === "attack" ? strike[0] : 0;
+    const duration = o.actionDuration || ANIMATION_TIMING.punch.duration;
+    const strike = sampleFrames(ATTACK_FRAMES, timedFrame(ANIMATION_TIMING.punch.keys, a * ANIMATION_TIMING.punch.duration / duration)), hit = s === "attack" ? strike[0] : 0;
     const cast = s === "cast" ? smooth2(a / 0.16) : 0, land = clamp2((o.landingTimer || 0) / 0.16), air = jump || fly2 || dash;
+    const recoil = clamp2((o.hitFlash || 0) / ANIMATION_TIMING.hit.duration);
     const legs = sampleFrames(AIR_FRAMES, clamp2(((o.vy || 0) + 225) / 450) * 5);
     return {
       stride: stride * 5,
-      bob: walk2 ? gait[3] : fly2 ? Math.sin(t * 5) * 1.4 : Math.sin(t * 3) * 0.6,
-      lean: dash ? 5 : fly2 ? 2 : s === "attack" ? strike[1] : walk2 ? gait[4] : 0,
+      bob: walk2 ? gait[3] : fly2 ? Math.sin(t * 5) * 1.4 : Math.sin(t * TAU_IDLE) * 0.6,
+      lean: (dash ? 5 : fly2 ? 2 : s === "attack" ? strike[1] : walk2 ? gait[4] : 0) - Math.sin(recoil * Math.PI) * 2.5,
       squash: land * 0.12,
       farFoot: [-5 - stride * 6, air ? legs[0] : -2 - (walk2 ? gait[2] : 0)],
       nearFoot: [5 + stride * 6, air ? legs[1] : -2 - (walk2 ? gait[1] : 0)],
@@ -7927,7 +7958,7 @@
       cast,
       air,
       blink: t % 4.1 > 3.94,
-      scarf: Math.sin(t * (walk2 ? 13 : 4)) * 2 + (walk2 ? 4 : fly2 ? 7 : 0)
+      scarf: Math.sin(t * (walk2 ? 13 : 4) - 0.7) * 2 + (walk2 ? 4 : fly2 ? 7 : 0) + hit * 0.14
     };
   }
   var actors = /* @__PURE__ */ new WeakMap();
@@ -8258,6 +8289,8 @@
         animState: player2.animState,
         animTime: player2.animTime,
         actionTime: player2.actionTime,
+        actionDuration: player2.actionDuration,
+        hitFlash: player2.hitFlash,
         vy: player2.vy,
         landingTimer: player2.landingTimer,
         flip: player2.flip,
@@ -9488,6 +9521,7 @@
   var runningGame = false;
   function startGameWithState(loadedState) {
     state = loadedState;
+    combat.pendingMelee = [];
     recalcVitality(state, false);
     world.loadProvince(state.provinceId || "hanoi");
     player.x = 165;
@@ -9513,6 +9547,7 @@
     player.isFlying = false;
     disciple.x = player.x - 28;
     disciple.y = player.y;
+    combat.pendingMelee = [];
     combat.projectiles = [];
     combat.blackHoles = [];
     combat.clones = [];

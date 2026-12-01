@@ -15,7 +15,7 @@ Truy cập http://localhost:4173. Có thể đổi cổng bằng biến môi tr�
 
 ## Hoạt ảnh và cảnh vật
 
-Nhân vật đứng bằng hai chân ở cả bốn hình thái. Hoạt ảnh có 12 frame chạy, 8 frame đấm và 6 tư thế trên không, nội suy tư thế và chuyển trạng thái theo từng actor; có gập gối/khuỷu tay, nhảy co chân theo vận tốc, tiếp đất nén người và đấm theo nhịp lấy đà–vươn tay–thu tay. Đồng hồ hành động bắt đầu lại ở mỗi đòn, tách khỏi chu kỳ đi bộ.
+Nhân vật đứng bằng hai chân ở cả bốn hình thái. Hoạt ảnh có 12 frame chạy, 8 frame đấm và 6 tư thế trên không, nội suy tư thế và chuyển trạng thái theo từng actor; có gập gối/khuỷu tay, nhảy co chân theo vận tốc, tiếp đất nén người và đấm theo nhịp lấy đà–vươn tay–thu tay. Đồng hồ hành động bắt đầu lại ở mỗi đòn, tách khỏi chu kỳ đi bộ. Nhịp đấm dùng mốc thời gian theo giây: lấy đà, vươn tay nhanh, tiếp xúc ở 0,13 giây trong đòn cơ sở 0,32 giây, rồi theo đà và thu tay. Các mốc co theo tốc độ đánh; sát thương phát đúng mốc tiếp xúc, không phụ thuộc màn hình 30/60/120 Hz. Đổi kỹ năng hoặc chuyển tỉnh hủy cú đấm chưa tiếp xúc.
 
 Tám pet, quái vật và thú cưỡi dùng chung bộ vẽ HD `hdCreatures.js`: đường cong có viền, chuyển sắc vật liệu, mắt và chi tiết theo loài. Pet bay theo nhân vật có độ trễ và tự đặt lại vị trí khi dịch chuyển xa.
 
