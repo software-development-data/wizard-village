@@ -1,3 +1,4 @@
+import {drawAnimeSkyline} from './animeVillage.js';
 // Layered pixel scenery: cached foliage clusters and faceted cliffs, animated water.
 const textures=new Map();
 const noise=(x,y,s=1)=>{const n=Math.sin(x*127.1+y*311.7+s*74.7)*43758.5453;return n-Math.floor(n);};
@@ -86,6 +87,12 @@ function mountainMaterial(col,seed){
  for(let y=0;y<360;y++)for(let x=0;x<768;x++){const broad=sample(grids[0],x,y),mid=sample(grids[1],x,y),fine=sample(grids[2],x,y),erosion=Math.abs(Math.sin(x*.085+broad*7+y*.008)),shade=.88+broad*.15+(mid-.5)*.11+(fine-.5)*.045-(erosion<.06?.055:0),i=(y*768+x)*4;img.data[i]=rgb[0]*shade;img.data[i+1]=rgb[1]*shade;img.data[i+2]=rgb[2]*shade;img.data[i+3]=255;}
  c.putImageData(img,0,0);textures.set(key,cv);return cv;
 }
+function animeCloud(seed){
+ const key='anime-cloud:'+seed;if(textures.has(key))return textures.get(key);const cv=canvas(512,224),c=cv.getContext('2d'),img=c.createImageData(512,224);
+ const lobes=[[16,35,16,8],[29,28,17,12],[46,20,19,18],[67,23,20,16],[86,30,18,12],[108,36,17,8]];
+ for(let py=0;py<224;py++)for(let px=0;px<512;px++){const x=px/4,y=py/4;let dist=10,cy=0;for(const [cx,yy,rx,ry]of lobes){const d=((x-cx)/rx)**2+((y-yy)/ry)**2;if(d<dist){dist=d;cy=yy;}}const edge=(1-dist)*10+(noise(Math.floor(px/4),Math.floor(py/4),seed)-.5)*.25;if(edge<=0)continue;const shade=Math.max(0,Math.min(1,(y-cy+8)/24)),grain=noise(px,py,seed)*1.5,i=(py*512+px)*4;img.data[i]=255-shade*38+grain;img.data[i+1]=255-shade*16+grain;img.data[i+2]=243-shade*17+grain;img.data[i+3]=Math.min(255,edge*255);}
+ c.putImageData(img,0,0);textures.set(key,cv);return cv;
+}
 export function drawLushBackdrop(c,ox,t,reg){
  const cave=reg.biome==='cave',night=reg.night,sky=c.createLinearGradient(0,0,0,360);sky.addColorStop(0,night?'#143547':'#54bee4');sky.addColorStop(1,night?'#527c83':'#d7f3dc');c.fillStyle=sky;c.fillRect(0,0,640,360);
  // Puffy cloud banks consist of lit clusters with a shadowed base, not flat ellipses.
@@ -93,11 +100,11 @@ export function drawLushBackdrop(c,ox,t,reg){
   const mx=420-ox*.035,g=c.createRadialGradient(mx,62,10,mx,62,65);g.addColorStop(0,'#b6e4db44');g.addColorStop(1,'#b6e4db00');c.fillStyle=g;c.fillRect(mx-65,-3,130,130);c.fillStyle='#cee7da';c.beginPath();c.arc(mx,62,23,0,Math.PI*2);c.fill();for(let i=0;i<12;i++){c.fillStyle='#92b4ad33';c.beginPath();c.ellipse(mx-13+noise(i,0)*26,47+noise(i,1)*27,1+noise(i,2)*4,1+noise(i,3)*3,0,0,6.29);c.fill();}
   for(let i=0;i<25;i++){c.fillStyle='#ccded477';c.fillRect(i*27%640,noise(i,7)*90,1,1);}
  }
- if(!night&&!cave)for(let i=-1;i<7;i++){
-  const x=i*140-(ox*.06)%140+(t*.7)%140,y=35+(i%3)*27;
-  for(let j=0;j<5;j++){const cx=x+j*16,cy=y-Math.sin(j/4*Math.PI)*20;c.fillStyle='#b7e7df';c.beginPath();c.arc(cx,cy+4,14+(j%2)*4,0,6.29);c.fill();c.fillStyle='#f0fff0';c.beginPath();c.arc(cx-2,cy,13+(j%2)*4,0,6.29);c.fill();}
-  c.fillStyle='#e4fbec';c.fillRect(x-12,y+6,88,6);
+ if(!night&&!cave)for(let i=-1;i<6;i++){
+  const x=i*155-(ox*.06)%155+(t*.7)%155,y=12+(i%3)*22;
+  c.drawImage(animeCloud((i+6)%3),x,y,140,61);
  }
+
  const layers=night?[['#3c6375',.10,115],['#315b6c',.19,155],['#224e5d',.32,205]]:[['#97ced2',.10,105],['#72b4bf',.19,150],['#51989f',.32,193]];
  for(const [col,speed,base]of layers){
   const ridge=c.createLinearGradient(0,base-40,0,360);ridge.addColorStop(0,col);ridge.addColorStop(1,night?'#4c777b':'#b1d4a2');
@@ -121,6 +128,7 @@ export function drawLushBackdrop(c,ox,t,reg){
  if(night)for(let i=-1;i<6;i++){
   const x=i*150-(ox*.32)%150,base=274-i%2*16;c.fillStyle='#355966';c.fillRect(x,base-66,9,66);c.fillRect(x+43,base-66,9,66);c.fillRect(x-4,base-72,60,8);c.fillStyle='#6a8280';c.fillRect(x-4,base-72,60,1);c.fillRect(x+2,base-61,2,50);c.fillRect(x+45,base-61,2,50);c.fillStyle='#685470';c.fillRect(x+21,base-60,11,29);c.strokeStyle='#a99269';c.lineWidth=.6;c.beginPath();c.ellipse(x+26.5,base-47,3,5,0,0,6.29);c.stroke();
  }
+ drawAnimeSkyline(c,reg);
  // Distant treeline and soft valley haze separate gameplay islands from the landscape.
  for(let i=0;i<14;i++)drawTree(c,i*55-(ox*.41)%55,300+Math.sin(i)*14,.45,night?'mystic':'green',i%4+1);
  const mist=c.createLinearGradient(0,230,0,360);mist.addColorStop(0,'#c3e5d100');mist.addColorStop(1,night?'#8ab9b433':'#d2ebcd77');c.fillStyle=mist;c.fillRect(0,230,640,130);

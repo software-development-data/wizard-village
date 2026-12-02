@@ -1,3 +1,3 @@
-// Active fighter artwork is generated from articulated 2D contours and material samples.
-export {drawNaturalFighter as drawPixelFighter} from './naturalFighter.js';
+// Active anime artwork is rasterized by Canvas from original, code-authored contours.
+export {drawAnimeFighter as drawPixelFighter} from './animeFighter.js';
 export {drawHDMount as drawPixelMount} from './hdCreatures.js';

@@ -437,10 +437,10 @@ export class PixelRenderer {
     }
 
     if (disciple) {
-      drawLbl(disciple.x, disciple.y - 65, state.disciple.name, "#6ee7b7", 12);
+      drawLbl(disciple.x, disciple.y - 52, state.disciple.name, "#6ee7b7", 12);
     }
     const mountOffsetY = state.activeMount !== "none" ? -24 : 0;
-    drawLbl(player.x, player.y + mountOffsetY - 68, `${state.playerName} (Lv.${state.level})`, state.awakenedTimer > 0 ? "#fde047" : "#ffffff", 13);
+    drawLbl(player.x, player.y + mountOffsetY - 65, `${state.playerName} (Lv.${state.level})`, state.awakenedTimer > 0 ? "#fde047" : "#ffffff", 13);
 
     ctx.restore();
   }

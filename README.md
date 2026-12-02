@@ -64,3 +64,10 @@ The active 2D renderer uses the original PixelFX critter modules for monster ide
 `examples/high-bit-warrior.html` is a standalone 48-by-64 ASCII study, not the active game fighter renderer.
 
 Static landscape layers are cached per province. The main canvas follows physical display density up to 1920×1080; terrain caches retain full resolution. Empty particle layers are skipped, and HUD text/radar update at 12 Hz independently of actor frames.
+
+
+### Anime chibi artwork
+
+`js/animeFighter.js` now draws the active player, disciple, clones and evolution previews. Original layered contours, cel shadows, expressive eyes, academy palettes, a magical headband, cloth folds and secondary scarf motion replace the previous slender fighter. `js/animeVillage.js` draws the dojo and village skyline; dense procedural cloud samples complete the bright 2D landscape. The supplied promotional artwork is a style reference, not a background image or sprite sheet.
+
+Run `node tests/browser/anime.cjs` to check 56 sprite states and four visually distinct evolution forms, and produce an artwork contact sheet.

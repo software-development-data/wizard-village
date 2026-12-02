@@ -1,3 +1,4 @@
+import {drawAnimeDojo} from './animeVillage.js';
 // Original, resolution-independent scenery. All coordinates share the physics world.
 const TAU = Math.PI * 2;
 function shape(c, points, fill, stroke = '#253749') {
@@ -63,29 +64,8 @@ export function drawRuinPlatform(c,p,region){
   crystal(c,x+12,y-2,8,lava?'#ffbd75':'#8ce7eb');
   c.restore();
 }
-export function drawVillage(c,y,t){
-  c.save();c.translate(155,y);
-  // Crooked plaster tower, timber framing, luminous windows, scalloped roofs.
-  shape(c,[[-38,0],[-38,-54],[31,-54],[37,0]],'#ded1ac');
-  c.fillStyle='#725852';c.fillRect(-37,-51,5,51);c.fillRect(29,-51,5,51);c.fillRect(-36,-22,68,3);
-  shape(c,[[-49,-50],[-28,-65],[-7,-93],[8,-74],[46,-49],[15,-53],[-5,-59],[-26,-53]],'#355970');
-  c.strokeStyle='#6c97a3';c.lineWidth=1;
-  for(let i=0;i<4;i++){c.beginPath();c.moveTo(-32+i*3,-54-i*6);c.quadraticCurveTo(-5,-57-i*6,31-i*7,-53-i*6);c.stroke();}
-  shape(c,[[20,-69],[20,-88],[29,-90],[30,-65]],'#a08c7b');
-  for(const x of [-23,15]){
-    const glow=c.createRadialGradient(x,-36,1,x,-36,20);glow.addColorStop(0,'#ffda9377');glow.addColorStop(1,'#ffda9300');
-    c.fillStyle=glow;c.fillRect(x-20,-56,40,40);
-    c.fillStyle='#ffd98a';c.beginPath();c.roundRect(x-5,-44,10,15,4);c.fill();
-    c.strokeStyle='#735f54';c.stroke();c.beginPath();c.moveTo(x,-44);c.lineTo(x,-29);c.moveTo(x-5,-37);c.lineTo(x+5,-37);c.stroke();
-  }
-  c.fillStyle='#3b3c48';c.beginPath();c.roundRect(-8,-24,17,25,[9,9,0,0]);c.fill();
-  c.fillStyle='#eacb83';c.beginPath();c.arc(5,-11,1,0,TAU);c.fill();
-  c.strokeStyle='#abc8b5';c.lineWidth=2;c.beginPath();c.moveTo(-33,-48);c.bezierCurveTo(-20,-37,-38,-20,-27,-5);c.stroke();
-  for(let i=0;i<6;i++){c.fillStyle='#6ea68c';c.beginPath();c.ellipse(-30+Math.sin(i*2)*4,-42+i*6,4,1.8,i,0,TAU);c.fill();}
-  c.save();c.translate(-46,-43);c.rotate(Math.sin(t*2)*.07);c.strokeStyle='#7e6759';c.beginPath();c.moveTo(0,-8);c.lineTo(0,0);c.stroke();
-  c.fillStyle='#ffbd78';c.shadowColor='#ffb96a';c.shadowBlur=12;c.beginPath();c.ellipse(0,4,4,6,0,0,TAU);c.fill();c.restore();
-  c.restore();
-}
+export function drawVillage(c,y,t){drawAnimeDojo(c,y);}
+
 export function drawSmoothMagic(c,combat,t){
   c.save();c.globalCompositeOperation='screen';
   for(const p of combat.projectiles){
