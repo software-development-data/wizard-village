@@ -26,9 +26,8 @@ export class PixelRenderer {
     this.canvas.height = 1080;
     this.ctx = canvas.getContext("2d");
     this.ctx.imageSmoothingEnabled = true;
-    this.pixelArtSurface = document.createElement('canvas');
-    this.pixelArtSurface.width = 960; this.pixelArtSurface.height = 540;
-    this.pixelArtContext = this.pixelArtSurface.getContext('2d');
+    // Keep native full-HD samples: do not destroy fine detail with a low-res pass.
+    this.ctx.imageSmoothingQuality = 'high';
     canvas.dataset.renderer = 'pixel-art-2d';
 
     this.textCanvas = textCanvas;
@@ -239,12 +238,6 @@ export class PixelRenderer {
     if(activePet && this.petVisual) drawHDCreature(ctx,this.petVisual.x,this.petVisual.y,petSpecies(activePet),timeSec,{flip:player.flip,scale:.85});
     ctx.restore();
 
-    // Fine 2D raster grid: source detail is authored above, then sampled at pixel-art density.
-    this.pixelArtContext.imageSmoothingEnabled = true;
-    this.pixelArtContext.drawImage(this.canvas, 0, 0, 960, 540);
-    ctx.save();ctx.imageSmoothingEnabled = false;
-    ctx.clearRect(0,0,this.canvas.width,this.canvas.height);
-    ctx.drawImage(this.pixelArtSurface,0,0,this.canvas.width,this.canvas.height);ctx.restore();
     this.canvas.dataset.playerX=player.x.toFixed(1);
     this.canvas.dataset.effects=String(combat.fxList.length+combat.projectiles.length+combat.blackHoles.length);
     this.canvas.dataset.province=world.province.id;

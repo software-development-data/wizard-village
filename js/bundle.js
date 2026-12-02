@@ -6895,35 +6895,57 @@
 
   // js/pixelBeasts.js
   var BEASTS = ["dien_thu", "ha_mo", "da_lang", "da_tru", "hac_bao", "thiet_hung", "thach_te", "huyet_doi", "kim_hat", "hac_ngac", "kiem_ho", "u_ho", "huyet_lang", "hoa_su", "thanh_loan", "loi_ung", "loi_long"];
-  var colors = ["#986247", "#58ae47", "#647080", "#423846", "#252938", "#89563c", "#89939a", "#bb2336", "#dda638", "#344e59", "#e5e9ef", "#9863d0", "#bd3544", "#eeb04e", "#2788d8", "#343d74", "#9255d1"];
+  var colors = ["#866653", "#6d8b43", "#62646b", "#504349", "#242930", "#795d49", "#7d8485", "#94403d", "#b3944d", "#435850", "#bfc7cc", "#79638f", "#934848", "#b3945c", "#487c9c", "#464f68", "#79668b"];
   function beastFrame(id, frame2 = 0, action = "walk") {
     const n = BEASTS.indexOf(id);
     if (n < 0) throw new Error("Unknown beast " + id);
-    const w = 96, h = 80, p = new Uint8Array(w * h), f = (frame2 % 4 + 4) % 4;
+    const density = 4, w = 96 * density, h = 80 * density, p = new Uint8Array(w * h), f = (frame2 % 4 + 4) % 4;
     const dot2 = (x, y, k) => {
-      x = Math.round(x);
-      y = Math.round(y);
-      if (x >= 0 && x < w && y >= 0 && y < h) p[y * w + x] = k;
+      const xx = Math.round(x * density), yy = Math.round(y * density);
+      for (let j = 0; j < density; j++) for (let i = 0; i < density; i++) if (xx + i >= 0 && xx + i < w && yy + j >= 0 && yy + j < h) p[(yy + j) * w + xx + i] = k;
+    };
+    const hash2 = (x, y) => {
+      const a = Math.sin(x * 12.9898 + y * 78.233 + n * 13) * 43758.5453;
+      return a - Math.floor(a);
     };
     const disk2 = (x, y, rx, ry, k) => {
-      for (let b = Math.floor(y - ry); b <= y + ry; b++) for (let a = Math.floor(x - rx); a <= x + rx; a++) if (((a - x) / rx) ** 2 + ((b - y) / ry) ** 2 <= 1) dot2(a, b, k);
+      for (let b = Math.max(0, Math.floor((y - ry) * density)); b < Math.min(h, (y + ry) * density); b++) for (let a = Math.max(0, Math.floor((x - rx) * density)); a < Math.min(w, (x + rx) * density); a++) {
+        const nx = (a / density - x) / rx, ny = (b / density - y) / ry, r = nx * nx + ny * ny;
+        if (r > 1) continue;
+        const nz = Math.sqrt(1 - r), light = Math.max(0, Math.min(1, 0.4 - nx * 0.12 - ny * 0.23 + nz * 0.16));
+        const grain = (hash2(a, b) - 0.5) * 0.055, shade = Math.max(0, Math.min(47, Math.round((light + grain) * 47)));
+        p[b * w + a] = k === 2 ? 8 + shade : k;
+      }
     };
     const line = (x, y, a, b, r, k) => {
-      const d = Math.max(Math.abs(a - x), Math.abs(b - y), 1);
+      const d = Math.max(Math.abs(a - x), Math.abs(b - y), 1) * 2;
       for (let i = 0; i <= d; i++) disk2(x + (a - x) * i / d, y + (b - y) * i / d, r, r, k);
     };
     const poly2 = (v, k) => {
-      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const xmin = Math.max(0, Math.floor(Math.min(...v.map((v2) => v2[0])) * density)), xmax = Math.min(w, Math.ceil(Math.max(...v.map((v2) => v2[0])) * density)), ymin = Math.max(0, Math.floor(Math.min(...v.map((v2) => v2[1])) * density)), ymax = Math.min(h, Math.ceil(Math.max(...v.map((v2) => v2[1])) * density));
+      for (let yy = ymin; yy < ymax; yy++) for (let xx = xmin; xx < xmax; xx++) {
+        const x = xx / density, y = yy / density;
         let inside = false;
         for (let i = 0, j = v.length - 1; i < v.length; j = i++) {
           const a = v[i], b = v[j];
           if (a[1] > y != b[1] > y && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) inside = !inside;
         }
-        if (inside) dot2(x, y, k);
+        if (inside) p[yy * w + xx] = k === 2 ? 8 + Math.max(0, Math.min(47, Math.round(17 + (1 - (yy - ymin) / Math.max(1, ymax - ymin)) * 21 + (hash2(xx, yy) - 0.5) * 2))) : k;
       }
     };
+    const soft2 = (v, k) => {
+      const out = [];
+      for (let i = 0; i < v.length; i++) {
+        const a = v[(i + v.length - 1) % v.length], b = v[i], c = v[(i + 1) % v.length], d = v[(i + 2) % v.length];
+        for (let j = 0; j < 5; j++) {
+          const t = j / 5, t2 = t * t, t3 = t2 * t;
+          out.push([0.5 * (2 * b[0] + (-a[0] + c[0]) * t + (2 * a[0] - 5 * b[0] + 4 * c[0] - d[0]) * t2 + (-a[0] + 3 * b[0] - 3 * c[0] + d[0]) * t3), 0.5 * (2 * b[1] + (-a[1] + c[1]) * t + (2 * a[1] - 5 * b[1] + 4 * c[1] - d[1]) * t2 + (-a[1] + 3 * b[1] - 3 * c[1] + d[1]) * t3)]);
+        }
+      }
+      poly2(out, k);
+    };
     const flying = [7, 14, 15].includes(n), frog = n === 1, scorpion = n === 8, bear = n === 5, dragon = [7, 16].includes(n), bird = [14, 15].includes(n);
-    const step = action === "idle" ? 0 : [-3, 1, 3, -1][f], bob = action === "walk" ? [0, -1, 0, 1][f] : 0, attack = action === "attack" ? [0, -3, 5, 1][f] : 0;
+    const step = action === "idle" ? 0 : [-5, 1, 5, -1][f], bob = action === "walk" ? [0, -1, 0, 1][f] : 0, attack = action === "attack" ? [0, -3, 5, 1][f] : 0;
     const by = 49 + bob - (flying ? 8 : 0), head2 = by - 13, hx = 67 + attack;
     if (scorpion) {
       for (let i = 0; i < 10; i++) {
@@ -6945,88 +6967,162 @@
       }
       dot2(62, by - 3, 5);
     } else {
-      const tails = n === 11 ? 7 : 1;
-      for (let i = 0; i < tails; i++) {
-        const ty = by - 7 - i * 4;
-        line(31, by - 1, 17 - i, ty, n === 0 ? 1 : 3, 2);
-        line(17 - i, ty, 13 + i * 2, ty - 13 + (f - 1) * 2, n === 0 ? 1 : 3, 2);
-        if (n === 11) line(13 + i * 2, ty - 13, 23 + i * 3, ty - 23, 3, 4);
-      }
-      if (flying || dragon) {
-        for (const s of [-1, 1]) {
-          const lift = [0, 7, 13, 5][f];
-          poly2([[43, by - 7], [43 + s * 29, by - 39 + lift], [43 + s * 23, by - 13 + lift], [43 + s * 10, by - 7]], 2);
-          line(43, by - 7, 43 + s * 29, by - 39 + lift, 1, 3);
-          for (let j = 0; j < 4; j++) line(44 + s * j * 5, by - 14 - j * 3 + lift / 2, 43 + s * (14 + j * 5), by - 8 + lift, 1, 4);
+      const furry = [0, 2, 3, 4, 5, 10, 11, 12, 13].includes(n), cat = [4, 10, 13].includes(n), rat = n === 0, croc = n === 9, rhino = n === 6, boar = n === 3;
+      const cy = by - (bear ? 8 : 0), neckX = cat ? 65 : 61, neckY = cy - 9, faceX = rat ? 72 : cat ? 72 : 70, faceY = cy - (bear ? 22 : bird ? 20 : frog ? 8 : 13);
+      const curve = (a, b, d, e, r1, r2, k) => {
+        const points = [];
+        for (let i = 0; i <= 20; i++) {
+          const t = i / 20, q = 1 - t, x = q * q * q * a[0] + 3 * q * q * t * b[0] + 3 * q * t * t * d[0] + t * t * t * e[0], y = q * q * q * a[1] + 3 * q * q * t * b[1] + 3 * q * t * t * d[1] + t * t * t * e[1];
+          points.push([x, y]);
         }
-      }
-      for (let i = 0; i < 4; i++) {
-        const x = [31, 41, 57, 66][i], d = i % 2 ? step : -step;
-        line(x, by + 4, x + d, by + 17, 3, i % 2 ? 2 : 3);
-        line(x + d, by + 17, x + d + 5, by + 18, 2, 4);
-      }
-      disk2(45, by - 1, frog ? 20 : 23, frog ? 12 : 13, 2);
-      disk2(51, by + 3, 16, 7, 4);
-      if (bear) {
-        disk2(47, by - 16, 16, 20, 2);
-        line(55, by - 13, 67 + step, by + 1, 5, 2);
-      }
-      if (n === 13) {
-        disk2(hx - 3, head2, 16, 18, 6);
-        for (let i = 0; i < 13; i++) {
-          const a = i * 6.28 / 13;
-          poly2([[hx - 3 + Math.cos(a) * 12, head2 + Math.sin(a) * 14], [hx - 3 + Math.cos(a + 0.2) * 21, head2 + Math.sin(a + 0.2) * 21], [hx - 3 + Math.cos(a + 0.4) * 12, head2 + Math.sin(a + 0.4) * 14]], 2);
+        const left = [], right = [];
+        points.forEach(([x, y], i) => {
+          const prev = points[Math.max(0, i - 1)], next = points[Math.min(20, i + 1)], dx = next[0] - prev[0], dy = next[1] - prev[1], len2 = Math.hypot(dx, dy) || 1, r = r1 + (r2 - r1) * i / 20;
+          left.push([x - dy / len2 * r, y + dx / len2 * r]);
+          right.push([x + dy / len2 * r, y - dx / len2 * r]);
+        });
+        poly2([...left, ...right.reverse()], k);
+      };
+      for (let i = 0; i < (n === 11 ? 7 : 1); i++) {
+        const tailY = cy - 3 - i * 1.7;
+        if ([2, 3, 12].includes(n)) {
+          curve([27, cy - 4], [18, cy], [14, cy + 6], [9, cy + 3 + f], 3, 1, 2);
+          continue;
         }
+        if (frog) continue;
+        curve([27, cy], [8, tailY + 10], [8 - i * 1, tailY - 17 - i * 2], [n === 11 ? 5 + i * 5 : 16 + i * 3, tailY - 24 + i * 2 + (f - 1) * 1.3], rat ? 0.8 : n === 11 ? 4.6 : dragon || croc ? 5 : 2.5, rat ? 0.3 : n === 11 ? 1.2 : 0.5, rat ? 6 : 2);
       }
-      disk2(hx, head2, frog ? 16 : 12, frog ? 10 : 12, 2);
-      disk2(hx + 9, head2 + 5, n === 9 ? 16 : 8, 5, 4);
+      const leg = (x, side, hind = false) => {
+        const d = step * side, hipY = cy + 1, kneeX = x + (hind ? 6 : -1) + d * 0.4, kneeY = cy + 11, hockX = x + (hind ? -1 : 0) + d, hockY = cy + 17;
+        soft2([[x - 4, hipY - 3], [x + 5, hipY], [kneeX + 2, kneeY], [hockX + 1.8, hockY], [hockX + 6, hockY + 1], [hockX + 6, hockY + 3], [hockX - 2, hockY + 3], [hockX - 3, hockY - 1], [kneeX - 2, kneeY], [x - 5, hipY + 4]], side < 0 ? 3 : 2);
+        if (!boar && !rhino) for (let j = 0; j < 3; j++) line(hockX + 2 + j * 1.4, hockY + 2, hockX + 3 + j * 1.4, hockY + 3, 0.22, 7);
+        else line(hockX + 2, hockY + 1, hockX + 2, hockY + 3, 0.35, 1);
+      };
       if (!frog && !bird) {
-        poly2([[hx - 10, head2 - 7], [hx - 9, head2 - 22], [hx, head2 - 10]], 2);
-        poly2([[hx + 1, head2 - 10], [hx + 5, head2 - 20], [hx + 9, head2 - 7]], 2);
-        dot2(hx - 7, head2 - 14, 6);
+        leg(35, -1, true);
+        leg(60, 1);
       }
-      if (frog) {
-        disk2(hx - 7, head2 - 9, 5, 6, 2);
-        disk2(hx + 6, head2 - 9, 5, 6, 2);
-        disk2(hx + 6, head2 - 10, 3, 4, 7);
-        dot2(hx + 7, head2 - 10, 1);
-        disk2(31, by + 7, 11, 8, 2);
+      if (bird) {
+        for (let i = 0; i < 7; i++) curve([39, cy], [17 - i * 2, cy + 9 + i], [14 - i, cy + 14 + i * 2], [6 + i * 2, cy + 11 + i * 2], 2.3, 0.25, 2);
+        disk2(49, cy - 1, 13, 10, 2);
+        curve([58, cy - 4], [61, cy - 14], [63, cy - 20], [68, cy - 20], 6, 4, 2);
+        const lift = [0, 8, 16, 6][f];
+        for (let i = 0; i < 12; i++) {
+          const x = 13 + i * 2.8, y = cy - 32 + lift + Math.abs(i - 4) * 1.2;
+          curve([48, cy - 4], [34, cy - 13], [x + 4, y + 8], [x, y], 4 - i * 0.12, 0.2, i % 3 === 0 ? 3 : 2);
+        }
+        for (const x of [47, 55]) {
+          line(x, cy + 6, x - 2 + step * 0.2, cy + 18, 1, 4);
+          for (let j = 0; j < 3; j++) line(x - 2 + step * 0.2, cy + 18, x + 1 + j * 2, cy + 20, 0.5, 4);
+        }
+        disk2(69, cy - 21, 7, 6, 2);
+        poly2([[73, cy - 22], [82, cy - 19], [76, cy - 16], [76, cy - 19]], 4);
+        disk2(72, cy - 22, 1.4, 1.1, 7);
+        disk2(72.7, cy - 22, 0.7, 0.9, 1);
+        for (let i = 0; i < 4; i++) curve([65 + i, cy - 24], [63 + i, cy - 30], [61 + i, cy - 32], [62 + i, cy - 35], 1.4, 0.1, 2);
+      } else if (frog) {
+        disk2(46, cy + 2, 19, 11, 2);
+        disk2(36, cy + 7, 10, 7, 2);
+        poly2([[31, cy + 9], [38, cy + 15], [49, cy + 15], [46, cy + 17], [31, cy + 16], [25, cy + 12]], 2);
+        curve([63, cy + 1], [61, cy + 9], [60, cy + 14], [69, cy + 15], 2.7, 1.2, 2);
+        for (let i = 0; i < 3; i++) line(65, cy + 15, 71 + i * 2, cy + 14 + i, 0.7, 2);
+        disk2(65, cy - 6, 17, 9, 2);
+        disk2(70, cy - 13, 4.7, 4.2, 2);
+        disk2(71, cy - 13, 3, 2.1, 4);
+        disk2(71, cy - 13, 2.2, 0.6, 1);
+        disk2(70.3, cy - 13.8, 0.6, 0.4, 7);
+        line(56, cy - 1, 78, cy - 1, 0.4, 1);
+        disk2(78, cy - 5, 0.7, 0.4, 1);
+        for (let i = 0; i < 25; i++) {
+          const x = 30 + i * 7.7 % 44, y = cy - 7 + i * 3.7 % 14;
+          disk2(x, y, 0.55 + i % 3 * 0.22, 0.4 + i % 2 * 0.3, 3);
+        }
+      } else {
+        soft2([[24, cy - 8], [32, cy - 13], [48, cy - 14], [59, cy - 13], [65, cy - 18], [73, cy - 13], [73, cy - 3], [67, cy + 7], [58, cy + 10], [46, cy + 6], [34, cy + 8], [25, cy + 3]], 2);
+        disk2(35, cy - 1, 11, 10, 2);
+        disk2(54, cy - 3, 13, 11, 2);
+        curve([59, cy + 1], [63, cy - 2], [64, cy - 14], [67, faceY + 3], 8, 6, 2);
+        if (bear) {
+          disk2(48, cy - 13, 15, 18, 2);
+          curve([54, cy - 13], [61, cy - 8], [67 + step, cy + 1], [65 + step, cy + 8], 5, 3, 2);
+        }
+        if (n === 13) for (let i = 0; i < 23; i++) {
+          const a = i * 6.28 / 23;
+          poly2([[67 + Math.cos(a) * 9, faceY + 3 + Math.sin(a) * 10], [67 + Math.cos(a + 0.1) * 15, faceY + 3 + Math.sin(a + 0.1) * 16], [67 + Math.cos(a + 0.3) * 10, faceY + 3 + Math.sin(a + 0.3) * 10]], i % 3 ? 2 : 3);
+        }
+        disk2(faceX - 4, faceY, cat ? 8 : rat ? 8 : 11, cat ? 8 : boar ? 11 : 8, 2);
+        const snout = croc ? 18 : cat ? 6 : rat ? 8 : 10;
+        soft2([[faceX - 1, faceY - 4], [faceX + snout - 1, faceY - 1], [faceX + snout, faceY + 4], [faceX + snout - 3, faceY + 6], [faceX - 4, faceY + 5]], 2);
+        disk2(faceX + snout - 1, faceY + 1, boar ? 2.2 : 1.5, boar ? 2.2 : 1.1, boar ? 6 : 1);
+        line(faceX + 2, faceY + 5, faceX + snout - 2, faceY + 5, 0.35, 1);
+        if (rat || bear) {
+          disk2(faceX - 9, faceY - 6, rat ? 4.5 : 3, rat ? 5 : 3, 2);
+          disk2(faceX - 9, faceY - 6, rat ? 3 : 1.6, rat ? 3.5 : 1.6, 6);
+        } else if (!croc && !rhino) {
+          poly2([[faceX - 11, faceY - 4], [faceX - 10, faceY - 15], [faceX - 4, faceY - 7]], 2);
+          poly2([[faceX - 9, faceY - 6], [faceX - 9, faceY - 12], [faceX - 6, faceY - 7]], 6);
+        }
+        disk2(faceX + 1, faceY - 2, 2, 1.1, 4);
+        disk2(faceX + 1.5, faceY - 2, 0.6, 1, 1);
+        disk2(faceX + 0.5, faceY - 2.5, 0.4, 0.25, 7);
+        line(faceX - 1.5, faceY - 4, faceX + 3.2, faceY - 3, 0.45, 3);
+        if (rat || cat) for (let i = 0; i < 4; i++) line(faceX + 3, faceY + 3, faceX + 12, faceY - 1 + i * 2, 0.13, 7);
+        if (boar) curve([faceX + 5, faceY + 5], [faceX + 8, faceY + 3], [faceX + 8, faceY], [faceX + 6, faceY - 2], 1.5, 0.1, 7);
+        if (rhino) poly2([[faceX + 7, faceY], [faceX + 11, faceY - 14], [faceX + 13, faceY + 2]], 7);
+        if (dragon) {
+          for (let i = 0; i < 8; i++) poly2([[27 + i * 5, cy - 11], [28 + i * 5, cy - 17 - i % 2 * 3], [31 + i * 5, cy - 11]], 3);
+          for (const x of [faceX - 8, faceX - 1]) curve([x, faceY - 5], [x - 2, faceY - 10], [x - 7, faceY - 14], [x - 3, faceY - 18], 1.6, 0.1, 7);
+        }
+        leg(30, 1, true);
+        if (!bear) leg(59, -1);
+        if ([5, 6].includes(n)) for (let i = 0; i < 3; i++) {
+          poly2([[27 + i * 10, cy - 12], [34 + i * 10, cy - 17], [41 + i * 10, cy - 9], [36 + i * 10, cy], [27 + i * 10, cy - 2]], 3);
+          line(29 + i * 10, cy - 11, 35 + i * 10, cy - 14, 0.45, 7);
+          for (let j = 0; j < 3; j++) line(29 + i * 10, cy - 9 + j * 2, 37 + i * 10, cy - 10 + j * 2, 0.25, 4);
+        }
+        if (n === 10) for (let i = 0; i < 9; i++) curve([28 + i * 4, cy - 11], [27 + i * 4, cy - 7], [33 + i * 4, cy - 4], [31 + i * 4, cy], 0.6, 0.15, 1);
+        if ([2, 3, 12].includes(n)) for (let i = 0; i < 16; i++) {
+          const x = 48 + i * 1.2;
+          poly2([[x, cy - 10], [x - 2, cy - 17 - i % 3], [x + 3, cy - 11]], i % 3 === 0 ? 3 : 2);
+        }
+        if (croc) for (let i = 0; i < 8; i++) poly2([[27 + i * 5, cy - 10], [29 + i * 5, cy - 15], [32 + i * 5, cy - 10]], 3);
       }
-      if (bird) poly2([[hx + 7, head2], [hx + 19, head2 + 5], [hx + 7, head2 + 7]], 4);
-      if ([3, 6, 7, 16].includes(n)) poly2([[hx + 7, head2 + 3], [hx + 15, head2 - 11], [hx + 14, head2 + 4]], 7);
-      if ([3, 7].includes(n)) poly2([[hx + 8, head2 + 8], [hx + 10, head2 + 1], [hx + 13, head2 + 8]], 7);
-      if ([2, 4, 12].includes(n)) for (let i = 0; i < 6; i++) poly2([[49 + i * 2, by - 13], [51 + i * 2, by - 21 + i], [53 + i * 2, by - 11]], 3);
-      if ([5, 6].includes(n)) for (let i = 0; i < 3; i++) {
-        poly2([[27 + i * 10, by - 15], [34 + i * 10, by - 20], [41 + i * 10, by - 12], [36 + i * 10, by - 2], [27 + i * 10, by - 4]], 3);
-        line(29 + i * 10, by - 13, 35 + i * 10, by - 16, 1, 7);
+      if (dragon) {
+        const lift = [0, 6, 12, 4][f];
+        poly2([[47, cy - 6], [27, cy - 35 + lift], [15, cy - 37 + lift], [22, cy - 25 + lift], [14, cy - 17 + lift], [25, cy - 18 + lift], [30, cy - 7 + lift], [37, cy - 12 + lift]], 2);
+        for (const [x, y] of [[15, cy - 37 + lift], [22, cy - 25 + lift], [14, cy - 17 + lift]]) curve([47, cy - 6], [35, cy - 20], [x + 3, y + 2], [x, y], 0.7, 0.25, 3);
       }
-      if (n === 4) line(31, by - 5, 57, by - 3, 1, 3);
-      if (n === 12) for (let i = 0; i < 4; i++) poly2([[28 + i * 6, by - 12], [30 + i * 6, by - 23], [34 + i * 6, by - 10]], 2);
-      if (n === 15) for (let i = 0; i < 4; i++) line(27 + i * 6, by - 28, 32 + i * 5, by - 15, 1, 7);
-      if (n === 16) for (let i = 0; i < 5; i++) poly2([[28 + i * 6, by - 12], [30 + i * 6, by - 22], [34 + i * 6, by - 12]], 4);
-      if (n === 10) for (let i = 0; i < 6; i++) line(28 + i * 6, by - 11, 32 + i * 5, by - 1, 1, 3);
-      if (n === 0) {
-        disk2(hx - 8, head2 - 9, 5, 6, 6);
-        line(25, by, 17, by - 8, 1, 3);
+      if (furry) {
+        const mask = p.slice();
+        for (let i = 0; i < 900; i++) {
+          const x = 20 + hash2(i, 1) * 58, y = cy - 15 + hash2(i, 2) * 28, idx = Math.floor(y * density) * w + Math.floor(x * density);
+          if (mask[idx] < 8) continue;
+          const k = hash2(i, 3) > 0.5 ? Math.min(55, mask[idx] + 4) : Math.max(8, mask[idx] - 5);
+          const len2 = 0.5 + hash2(i, 4) * 1.6;
+          for (let j = 0; j < 5; j++) {
+            const xx = Math.floor((x + j * len2 / 5) * density), yy = Math.floor((y + j * 0.12) * density), at = yy * w + xx;
+            if (mask[at] >= 8) p[at] = k;
+          }
+        }
       }
-      if ([1, 9, 16].includes(n)) for (let i = 0; i < 12; i++) dot2(29 + i * 13 % 35, by - 10 + i * 7 % 16, 3);
-      disk2(hx + 5, head2 - 3, 3, 2, 7);
-      dot2(hx + 6, head2 - 3, 1);
-      dot2(hx + 12, head2 + 4, 1);
-      line(hx + 5, head2 + 9, hx + 12, head2 + 9, 0.6, 1);
     }
     const source = p.slice();
     for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
       const i = y * w + x;
-      if (source[i] === 2) {
-        if (!source[i - w] || !source[i - 2 * w]) p[i] = 4;
-        else if (y > by + 3) p[i] = 3;
-        else if ((x * 17 + y * 31) % 29 === 0) p[i] = 3;
+      if (source[i] >= 8) {
+        const grain = hash2(x, y);
+        if (grain > 0.985) p[i] = Math.max(8, source[i] - 6);
+        if ([1, 9, 16].includes(n) && x % 9 === 0 && y % 7 === 0) p[i] = Math.max(8, source[i] - 8);
       }
       if (!source[i] && [source[i - 1], source[i + 1], source[i - w], source[i + w]].some(Boolean)) p[i] = 1;
     }
     const tint = (hex2, f2) => "#" + hex2.slice(1).match(/../g).map((v) => Math.min(255, Math.round(parseInt(v, 16) * f2)).toString(16).padStart(2, "0")).join("");
-    return { width: w, height: h, pixels: p, palette: ["transparent", "#20212d", colors[n], tint(colors[n], 0.63), tint(colors[n], 1.35), "#78e8b7", "#d86a78", "#f5f1d6"] };
+    const palette = ["transparent", "#262934", colors[n], tint(colors[n], 0.63), tint(colors[n], 1.35), "#78e8b7", "#d86a78", "#f5f1d6"];
+    for (let i = 0; i < 48; i++) {
+      const rgb2 = colors[n].slice(1).match(/../g).map((v) => parseInt(v, 16)), l = i / 47;
+      palette.push("#" + rgb2.map((v, j) => Math.round(Math.min(255, v * (0.48 + l * 0.79) + l * l * (j === 2 ? 12 : 19))).toString(16).padStart(2, "0")).join(""));
+    }
+    return { width: w, height: h, pixels: p, palette };
   }
   var cache = /* @__PURE__ */ new Map();
   function drawPixelBeast(ctx, x, y, id, t = 0, o = {}) {
@@ -7052,12 +7148,13 @@
     ctx.translate(x, y);
     const scale2 = (o.scale ?? (o.isBoss ? 1.8 : 1)) * 0.58;
     ctx.scale(o.flip ? -scale2 : scale2, scale2);
-    ctx.imageSmoothingEnabled = false;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
     if (o.hitFlash > 0) ctx.filter = "brightness(1.7)";
-    ctx.drawImage(canvas2, -48, -69);
+    ctx.drawImage(canvas2, -48, -69, 96, 80);
     ctx.restore();
   }
-  var beastAlias = { cat: "hac_bao", frog: "ha_mo", hound: "da_lang", fox: "u_ho", dragon: "loi_long", lion: "hoa_su", eagle: "loi_ung", phoenix: "thanh_loan", bird: "thanh_loan", snake: "hac_ngac", shark: "hac_ngac", whale: "thach_te" };
+  var beastAlias = { cat: "hac_bao", frog: "ha_mo", hound: "da_lang", fox: "u_ho", dragon: "loi_long", lion: "hoa_su", eagle: "loi_ung", phoenix: "thanh_loan", bird: "thanh_loan", snake: "hac_ngac" };
 
   // js/hdCreatures.js
   var TAU2 = Math.PI * 2;
@@ -7416,13 +7513,6 @@
     c.height = h;
     return c;
   }
-  function polygon(c, p, col) {
-    c.fillStyle = col;
-    c.beginPath();
-    p.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y));
-    c.closePath();
-    c.fill();
-  }
   var foliage = { mystic: ["#153740", "#224b50", "#2f5c5d", "#47736b", "#70958a", "#98b2a0", "#c0cdb0"], green: ["#1c3d42", "#29564b", "#387553", "#529553", "#79b856", "#a3cf68", "#d0e78c"], pink: ["#393c57", "#60516c", "#88638d", "#b17fae", "#d198c9", "#edbadc", "#f9d9e7"], ice: ["#213c54", "#285976", "#2b83a1", "#3ba8c5", "#71cde0", "#a4e7ec", "#dcfcf4"] };
   function treeTexture(theme, seed) {
     const key = `hd-tree:${theme}:${seed}`;
@@ -7456,26 +7546,34 @@
       c.stroke();
     }
     const cols = foliage[theme] || foliage.green, centers = [[34, 60, 28, 22], [59, 37, 31, 27], [91, 36, 30, 26], [111, 61, 25, 24], [73, 65, 41, 28]];
-    for (const [cx, cy, rx, ry] of centers) {
-      const g = c.createRadialGradient(cx - rx * 0.3, cy - ry * 0.4, 1, cx, cy, rx);
-      g.addColorStop(0, cols[5]);
-      g.addColorStop(0.6, cols[3]);
-      g.addColorStop(1, cols[0]);
-      c.fillStyle = g;
+    for (let i = 0; i < 30; i++) {
+      const x = 12 + noise3(i, 21, seed) * 118, y = 17 + noise3(i, 22, seed) * 65;
+      c.strokeStyle = i % 2 ? "#687765" : "#394c44";
+      c.lineWidth = 0.5 + noise3(i, 23, seed) * 1.2;
       c.beginPath();
-      c.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+      c.moveTo(70, 112);
+      c.bezierCurveTo(66, 75, x - 9, y + 12, x, y);
+      c.stroke();
+    }
+    for (let i = 0; i < 1100; i++) {
+      const x = 5 + noise3(i, 24, seed) * 133, y = 7 + noise3(i, 25, seed) * 88;
+      if (!centers.some(([cx, cy, rx, ry]) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 < 0.85 + noise3(i, 26, seed) * 0.3)) continue;
+      const shade = Math.min(5, Math.max(0, Math.floor(4 - y / 24 + noise3(i, 27, seed) * 2))), r = 1 + noise3(i, 28, seed) * 3.2;
+      c.fillStyle = cols[shade];
+      c.beginPath();
+      c.ellipse(x, y, r * 1.4, r * 0.6, noise3(i, 29, seed) * 3, 0, 6.29);
       c.fill();
     }
-    for (let i = 0; i < 640; i++) {
+    for (let i = 0; i < 2800; i++) {
       const x = 8 + noise3(i, 0, seed) * 128, y = 10 + noise3(i, 1, seed) * 86;
       if (!centers.some(([cx, cy, rx, ry]) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 < 0.92)) continue;
-      const r = 1.2 + noise3(i, 2, seed) * 3.6, shade = Math.min(5, Math.max(1, Math.floor((1 - y / 115) * 4 + noise3(i, 3, seed) * 2)));
+      const r = 0.35 + noise3(i, 2, seed) * 1.6, shade = Math.min(5, Math.max(1, Math.floor((1 - y / 115) * 4 + noise3(i, 3, seed) * 2)));
       const g = c.createLinearGradient(x - r, y - r, x + r, y + r);
       g.addColorStop(0, cols[Math.min(6, shade + 1)]);
       g.addColorStop(1, cols[Math.max(0, shade - 1)]);
       c.fillStyle = g;
       c.beginPath();
-      c.ellipse(x, y, r, r * 0.65, noise3(i, 4, seed) * 2, 0, Math.PI * 2);
+      c.ellipse(x, y, r, r * 0.4, noise3(i, 4, seed) * 3, 0, Math.PI * 2);
       c.fill();
       if (i % 5 === 0) {
         c.strokeStyle = cols[Math.min(6, shade + 1)];
@@ -7525,47 +7623,59 @@
     c.clip();
     c.fillStyle = pal[0];
     c.fillRect(0, 0, w + 8, h + 10);
-    for (let row = 0; row < Math.ceil(h / 18) + 1; row++) for (let col = -1; col < Math.ceil(w / 22) + 1; col++) {
-      const x = col * 22 + row % 2 * 11, y = row * 18 + 6, n = noise3(col, row, seed), light = Math.floor(n * 3) + 1;
-      const pts = [[x + 3, y - 2], [x + 16, y - 4], [x + 25, y + 5], [x + 20, y + 17], [x + 7, y + 19], [x - 1, y + 10]];
-      const stone3 = c.createLinearGradient(x, y - 4, x + 20, y + 19);
-      stone3.addColorStop(0, pal[Math.min(4, light + 1)]);
-      stone3.addColorStop(1, pal[light]);
-      polygon(c, pts, stone3);
-      polygon(c, [[x + 3, y - 2], [x + 16, y - 4], [x + 25, y + 5], [x + 14, y + 3], [x + 4, y + 6]], pal[Math.min(4, light + 1)]);
-      c.strokeStyle = pal[0];
-      c.lineWidth = 0.45;
-      c.beginPath();
-      c.moveTo(x + 21, y + 6);
-      c.lineTo(x + 15, y + 10);
-      c.lineTo(x + 17, y + 17);
-      c.stroke();
-      if (n > 0.6) {
-        c.fillStyle = "#b2bc9b";
-        c.fillRect(x + 5, y + 7, 2, 1);
-        c.fillRect(x + 9, y + 4, 3, 1);
-      }
+    const img = c.createImageData(cv.width, cv.height), rgba = img.data;
+    const rgb2 = ice ? [89, 111, 128] : [95, 88, 73];
+    const smooth3 = (x, y, scale2) => {
+      const a = x / scale2, b = y / scale2, ix = Math.floor(a), iy = Math.floor(b), u = (a - ix) ** 2 * (3 - 2 * (a - ix)), v = (b - iy) ** 2 * (3 - 2 * (b - iy));
+      return (noise3(ix, iy, seed) * (1 - u) + noise3(ix + 1, iy, seed) * u) * (1 - v) + (noise3(ix, iy + 1, seed) * (1 - u) + noise3(ix + 1, iy + 1, seed) * u) * v;
+    };
+    const height = (x, y) => smooth3(x, y, 22) * 0.65 + smooth3(x, y, 7) * 0.25 + smooth3(x, y, 2) * 0.1;
+    for (let py = 0; py < cv.height; py++) for (let px = 0; px < cv.width; px++) {
+      const x = px / 4, y = py / 4, ht = height(x, y), dx = height(x + 0.5, y) - height(x - 0.5, y), dy = height(x, y + 0.5) - height(x, y - 0.5);
+      const vein = Math.abs(Math.sin(x * 0.13 + smooth3(x, y, 28) * 5 + y * 0.031)), strata = Math.abs(Math.sin(y * 0.17 + smooth3(x, y, 16) * 2)), crack = vein < 0.028 || strata < 0.025;
+      let light = 0.65 + ht * 0.6 - dx * 3 - dy * 5;
+      if (crack) light *= 0.4;
+      const grit = (noise3(px, py, seed) - 0.5) * 8, moss = y < 13 + smooth3(x, y, 12) * 15 && smooth3(x, y, 5) > 0.46;
+      const i = (py * cv.width + px) * 4;
+      rgba[i] = Math.max(0, Math.min(255, rgb2[0] * light + grit - (moss ? 21 : 0)));
+      rgba[i + 1] = Math.max(0, Math.min(255, rgb2[1] * light + grit + (moss ? 16 : 0)));
+      rgba[i + 2] = Math.max(0, Math.min(255, rgb2[2] * light + grit - (moss ? 9 : 0)));
+      rgba[i + 3] = 255;
     }
+    const stone3 = canvas(cv.width, cv.height);
+    stone3.getContext("2d").putImageData(img, 0, 0);
+    c.drawImage(stone3, 0, 0, w + 8, h + 10);
     c.restore();
     const grass = ice ? ["#3c7796", "#6db9d2", "#b0eced"] : ["#35684c", "#68a653", "#b2d569"];
-    for (let x = 1; x < w + 6; x++) {
-      const thick = 3 + Math.floor(noise3(x, 0, seed) * 4);
-      c.fillStyle = grass[1];
-      c.fillRect(x, 1, 1, thick);
-      c.fillStyle = grass[2];
-      c.fillRect(x, 0, 1, 2);
-      if (noise3(x, 2, seed) > 0.72) {
-        c.fillStyle = grass[0];
-        c.fillRect(x, 4, 1, 5 + noise3(x, 3, seed) * 9);
-      }
+    const turf = c.createLinearGradient(0, 0, 0, 8);
+    turf.addColorStop(0, grass[2]);
+    turf.addColorStop(1, grass[0]);
+    c.fillStyle = turf;
+    c.fillRect(3, 1, w, 5);
+    for (let i = 0; i < w * 5; i++) {
+      const x = 3 + noise3(i, 7, seed) * w, y = 1 + noise3(i, 8, seed) * 4, len2 = 0.7 + noise3(i, 9, seed) * 3;
+      c.strokeStyle = grass[i % 3];
+      c.lineWidth = 0.18;
+      c.beginPath();
+      c.moveTo(x, y + len2);
+      c.quadraticCurveTo(x - 0.3, y, x + 0.6, y - len2 * 0.4);
+      c.stroke();
     }
-    for (let i = 0; i < w / 8; i++) {
-      const x = i * 8 + 3;
-      c.fillStyle = grass[1];
-      c.fillRect(x, -1, 1, 3);
+    for (let i = 0; i < w / 13; i++) {
+      const x = 4 + i * 13, y = noise3(i, 11, seed) * 3;
       if (i % 3 === 0) {
-        c.fillStyle = ice ? "#e9fcff" : "#f0d994";
-        c.fillRect(x, -2, 2, 2);
+        c.strokeStyle = grass[1];
+        c.lineWidth = 0.24;
+        c.beginPath();
+        c.moveTo(x, y + 3);
+        c.lineTo(x, y - 2);
+        c.stroke();
+        for (let j = 0; j < 5; j++) {
+          c.fillStyle = i % 2 ? "#d5b6d4" : "#ebd8ae";
+          c.beginPath();
+          c.ellipse(x + Math.cos(j * 1.26) * 0.65, y - 2 + Math.sin(j * 1.26) * 0.65, 0.45, 0.35, j, 0, 6.29);
+          c.fill();
+        }
       }
     }
     textures.set(key, cv);
@@ -7604,7 +7714,7 @@
     for (let x = Math.floor(ox / 256) * 256 - 256; x < ox + 900; x += 256) c.drawImage(rockTexture(256, 78, 3, false, ice), x - 4, y, 264, 88);
   }
   function drawForegroundGrove(c, ox, y, reg, t) {
-    for (const [x, scale2, seed] of [[78, 0.69, 3], [332, 0.83, 5], [915, 0.75, 1], [1370, 0.88, 4], [1780, 0.72, 2]]) {
+    for (const [x, scale2, seed] of [[78, 0.92, 3], [332, 0.83, 5], [915, 0.75, 1], [1370, 0.88, 4], [1780, 0.72, 2]]) {
       if (x < ox - 130 || x > ox + 770) continue;
       drawTree(c, x, y, scale2, reg.id === 2 ? "ice" : x === 332 && reg.id === 1 ? "pink" : reg.night ? "mystic" : "green", seed);
     }
@@ -7658,7 +7768,7 @@
       c.beginPath();
       c.moveTo(0, 360);
       for (let x = 0; x <= 650; x += 9) {
-        const wx = x + ox * speed, h = base + Math.sin(wx * 0.014) * 25 + Math.sin(wx * 0.033) * 14;
+        const wx = x + ox * speed, h = base + Math.sin(wx * 0.014) * 25 + Math.sin(wx * 0.033) * 14 + Math.sin(wx * 0.071) * 5 + Math.sin(wx * 0.129) * 2;
         c.lineTo(x, h);
       }
       c.lineTo(650, 360);
@@ -7666,11 +7776,31 @@
       c.fill();
     }
     for (let i = -1; i < 6; i++) {
-      const x = i * 170 - ox * 0.26 % 170, base = 244 + Math.sin(i * 3) * 11;
-      polygon(c, [[x, 360], [x + 7, base - 95], [x + 37, base - 111], [x + 66, base - 81], [x + 74, 360]], night ? "#315461" : "#628f96");
-      polygon(c, [[x + 7, base - 95], [x + 25, base - 106], [x + 31, 360], [x + 4, 360]], night ? "#4b707b" : "#85abb0");
-      c.fillStyle = night ? "#72918a" : "#a0c3bb";
-      for (let j = 0; j < 6; j++) c.fillRect(x + 12 + j * 7, base - 80 + j % 3 * 8, 2, 30 + j % 2 * 13);
+      const x = i * 170 - ox * 0.26 % 170, base = 250 + Math.sin(i * 3) * 11, top = base - 100;
+      const stone3 = c.createLinearGradient(x, top, x + 75, base);
+      stone3.addColorStop(0, night ? "#567680" : "#84a6a5");
+      stone3.addColorStop(0.3, night ? "#365d6b" : "#618b90");
+      stone3.addColorStop(1, night ? "#264b5c" : "#46777f");
+      c.fillStyle = stone3;
+      c.beginPath();
+      c.moveTo(x - 20, 360);
+      c.bezierCurveTo(x + 5, base - 12, x - 3, top + 30, x + 21, top + 6);
+      c.bezierCurveTo(x + 34, top - 13, x + 45, top + 4, x + 52, top + 19);
+      c.bezierCurveTo(x + 72, top + 23, x + 65, base - 20, x + 91, 360);
+      c.closePath();
+      c.fill();
+      c.save();
+      c.clip();
+      for (let j = 0; j < 35; j++) {
+        const xx = x + noise3(i, j, 4) * 80, yy = top + noise3(j, i, 5) * 150;
+        c.strokeStyle = j % 2 ? "#a5b2a120" : "#1f425333";
+        c.lineWidth = 0.4 + noise3(j, i, 6);
+        c.beginPath();
+        c.moveTo(xx, yy);
+        c.bezierCurveTo(xx - 5, yy + 9, xx + 4, yy + 15, xx - 3, yy + 28);
+        c.stroke();
+      }
+      c.restore();
     }
     if (night) for (let i = -1; i < 6; i++) {
       const x = i * 150 - ox * 0.32 % 150, base = 274 - i % 2 * 16;
@@ -8254,17 +8384,17 @@
     return g;
   }
   function limb(c, a, b, d, width, base, light) {
-    c.lineCap = "round";
-    c.lineJoin = "round";
-    for (const [w, col, dx] of [[width + 1, "#263740", 0], [width, base, 0], [width * 0.25, light, -width * 0.19]]) {
-      c.beginPath();
-      c.moveTo(a[0] + dx, a[1]);
-      c.lineTo(b[0] + dx, b[1]);
-      c.lineTo(d[0] + dx, d[1]);
-      c.strokeStyle = col;
-      c.lineWidth = w;
-      c.stroke();
+    const points = [a, b, d], left = [], right = [];
+    for (let i = 0; i < 3; i++) {
+      const prev = points[Math.max(0, i - 1)], next = points[Math.min(2, i + 1)], dx = next[0] - prev[0], dy = next[1] - prev[1], len2 = Math.hypot(dx, dy) || 1, r = width * (i === 0 ? 0.52 : i === 1 ? 0.47 : 0.34);
+      left.push([points[i][0] - dy / len2 * r, points[i][1] + dx / len2 * r]);
+      right.push([points[i][0] + dy / len2 * r, points[i][1] - dx / len2 * r]);
     }
+    const grad = c.createLinearGradient(a[0] - width, a[1], d[0] + width, d[1]);
+    grad.addColorStop(0, light);
+    grad.addColorStop(0.36, base);
+    grad.addColorStop(1, "#263b39");
+    path(c, [left[0], [left[1][0], left[1][1], left[2][0], left[2][1]], right[2], [right[1][0], right[1][1], right[0][0], right[0][1]]], grad, "#243732", 0.3);
   }
   function path(c, points, fill, stroke2 = "#263740", width = 0.7) {
     c.beginPath();
@@ -8285,8 +8415,8 @@
   }
   function drawHDFighter(c, x, y, o = {}) {
     const p = mixedFighterPose(o), form = getEvolution(o.level || 1).id, human = form === "horned", frog = form === "frog" || form === "warrior", high = form === "frog" ? -3 : form === "warrior" ? 0 : 4;
-    const skin = human ? "#d2a583" : "#63ae80", light = human ? "#fff0ce" : "#c3e6a0", dark = human ? "#966655" : "#336b60";
-    const robe = o.academy === "thuy" ? "#3976aa" : o.academy === "loi" ? "#735a9e" : "#a95349";
+    const skin = human ? "#c69a7d" : "#748849", light = human ? "#f4d8ba" : "#bec887", dark = human ? "#795546" : "#384d36";
+    const robe = o.academy === "thuy" ? "#355767" : o.academy === "loi" ? "#574565" : "#654653";
     const gold = "#dfc389", t = o.animTime || 0, hy = -33 - high;
     c.save();
     c.globalAlpha *= o.alpha ?? 1;
@@ -8299,7 +8429,7 @@
     cloth.addColorStop(0.4, robe);
     cloth.addColorStop(0.7, robe);
     cloth.addColorStop(1, "#293541");
-    path(c, [[-7, -28 - high], [-11 - p.scarf, -15], [-14 - p.scarf, -6], [-5, -9], [0, -24]], cloth);
+    path(c, [[-5, -29 - high], [-11, -24], [-13 - p.scarf, -15], [-15 - p.scarf, -3], [-11, -6], [-7, -4], [-4, -14], [0, -25]], cloth);
     for (const [hip, knee, foot, col] of [[-4, p.farKnee, p.farFoot, "#293f50"], [4, p.nearKnee, p.nearFoot, "#405a6b"]]) {
       limb(c, [hip, -15], knee, foot, 4.5, col, "#81939d");
       path(c, [[foot[0] - 2.5, foot[1] - 3], [foot[0] + 2.5, foot[1] - 3], [foot[0] + 3, foot[1] - 1], [foot[0] + 6, foot[1]], [foot[0] + 5.5, foot[1] + 2], [foot[0] - 3, foot[1] + 2]], "#33404c");
@@ -8311,7 +8441,7 @@
       c.stroke();
     }
     limb(c, [-6, -26 - high], [p.farElbow[0], p.farElbow[1] - high], [p.farHand[0], p.farHand[1] - high], 4, dark, skin);
-    path(c, [[-6, -29 - high], [5, -29 - high], [7, -15], [-7, -15]], cloth);
+    path(c, [[-6, -29 - high], [5, -29 - high], [8, -22], [6, -14], [8, -8], [1, -10], [-6, -8], [-7, -17], [-8, -23]], cloth);
     path(c, [[-4, -28 - high], [0, -24 - high], [-1, -16], [-4, -17]], "#e6cf9e", null);
     path(c, [[4, -28 - high], [0, -24 - high], [1, -16], [4, -17]], "#caa97d", null);
     c.strokeStyle = "#ffffff25";
@@ -8322,7 +8452,29 @@
       c.quadraticCurveTo(-3 + i * 2, -19, -4 + i * 2, -16);
       c.stroke();
     }
-    if (form === "frog") oval2(c, 0.5, -22 - high, 4.3, 5.3, gradient(c, 0, -22 - high, 6, "#e2e1a0", "#b9c486", "#70a77b"), null);
+    for (let i = 0; i < 7; i++) {
+      const yy = -26 + i * 1.5;
+      c.strokeStyle = i % 2 ? "#d7b87788" : "#1d273b66";
+      c.lineWidth = 0.22;
+      c.beginPath();
+      c.moveTo(-5, yy);
+      c.quadraticCurveTo(0, yy + 2, 5, yy);
+      c.stroke();
+    }
+    for (const side of [-1, 1]) {
+      c.strokeStyle = gold;
+      c.lineWidth = 0.28;
+      c.beginPath();
+      c.moveTo(side * 5, -27 - high);
+      c.bezierCurveTo(side * 8, -22, side * 3, -19, side * 6, -16);
+      c.stroke();
+      for (let i = 0; i < 4; i++) {
+        c.beginPath();
+        c.ellipse(side * (4 + i % 2), -24 + i * 2, 0.65, 1, side * 0.7, 0, TAU4);
+        c.stroke();
+      }
+    }
+    if (form === "frog") oval2(c, 0.5, -22 - high, 3.3, 4.8, gradient(c, 0, -22 - high, 6, "#c9c38e", "#989a65", "#5c7554"), null);
     path(c, [[-7, -16], [7, -16], [7, -13], [-7, -13]], "#263a46");
     oval2(c, 0, -14.5, 1.8, 1.6, gold, "#6f6249", 0.45);
     c.fillStyle = gold;
@@ -8330,21 +8482,36 @@
     c.strokeStyle = "#dcc795";
     c.lineWidth = 0.5;
     c.strokeRect(-0.8, -15.3, 1.6, 1.6);
-    oval2(c, 0.5, hy, 8.8, 8, gradient(c, 0, hy, 10, light, skin, dark));
+    oval2(c, 0.5, hy, frog ? 8.3 : 7.2, frog ? 7 : 8, gradient(c, 0, hy, 10, light, skin, dark));
     if (frog) {
-      for (const ex2 of [-4.5, 5.1]) {
-        oval2(c, ex2, hy - 5.7, 4.1, 4.6, gradient(c, ex2, hy - 6, 5, light, skin, dark));
-        oval2(c, ex2 + 0.8, hy - 6, 2.25, 3, "#fff4cf", "#344b43", 0.45);
-        oval2(c, ex2 + 1.2, hy - 5.8, 0.9, 2.2, "#224039", null);
-        oval2(c, ex2 + 0.7, hy - 7, 0.55, 0.8, "#ffffff", null);
+      oval2(c, 2.5, hy + 2.1, 9, 4.7, gradient(c, 0, hy, 11, "#c5c58d", skin, dark), "#394a35", 0.38);
+      for (const [ex2, ey2, rx] of [[-3.7, hy - 5, 2.7], [5.3, hy - 4.7, 3.1]]) {
+        oval2(c, ex2, ey2, rx + 1.1, 3.7, gradient(c, ex2, ey2, 5, light, skin, dark), "#354b34", 0.3);
+        oval2(c, ex2 + 0.3, ey2 + 0.5, rx, 2.15, gradient(c, ex2, ey2, 4, "#ffdf7f", "#b7983e", "#6a542c"), "#303a2b", 0.35);
+        oval2(c, ex2 + 0.5, ey2 + 0.6, rx * 0.83, 0.57, "#19291f", null);
+        oval2(c, ex2 - 0.7, ey2 - 0.3, 0.55, 0.35, "#fff6ca", null);
+        c.strokeStyle = "#53643b";
+        c.lineWidth = 0.7;
+        c.beginPath();
+        c.ellipse(ex2, ey2, rx + 1, 2.5, 0, Math.PI, TAU4);
+        c.stroke();
       }
-      c.strokeStyle = "#386a57";
-      c.lineWidth = 0.5;
+      c.strokeStyle = "#4c5436";
+      c.lineWidth = 0.38;
       c.beginPath();
-      c.moveTo(-4, hy + 3);
-      c.quadraticCurveTo(2, hy + 6, 7, hy + 2.5);
+      c.moveTo(-5.6, hy + 3.5);
+      c.bezierCurveTo(-1, hy + 6.2, 7, hy + 5.3, 10.2, hy + 2.5);
       c.stroke();
-      for (const [xx, yy] of [[-6, 0], [-3, 2], [6, 2]]) oval2(c, xx, hy + yy, 0.55, 0.4, "#4f8e6b", null);
+      for (let i = 0; i < 46; i++) {
+        const rand2 = (v) => {
+          const n = Math.sin(v * 12.9898) * 43758.5453;
+          return n - Math.floor(n);
+        };
+        const xx = -7 + rand2(i + 3) * 15, yy = hy - 2 + rand2(i + 71) * 6;
+        if (((xx - 1) / 8) ** 2 + ((yy - hy) / 6) ** 2 > 1) continue;
+        oval2(c, xx, yy, 0.16 + i % 3 * 0.07, 0.12 + i % 2 * 0.08, i % 3 ? "#465b3977" : "#cad19788", null);
+      }
+      oval2(c, 8, hy + 1, 0.45, 0.25, "#34442d", null);
     } else {
       for (const side of [-1, 1]) path(c, [[side * 6, hy - 5], [side * 8, hy - 11], [side * 10, hy - 17], [side * 10, hy - 10], [side * 8, hy - 4]], gradient(c, side * 8, hy - 10, 7, "#fff1c0", "#c4b185", "#7c7962"));
       path(c, [[-8, hy - 1], [-10, hy - 7], [-5, hy - 9], [-2, hy - 12], [1, hy - 9], [6, hy - 10], [10, hy - 5], [8, hy], [5, hy - 5], [2, hy - 2], [-1, hy - 5], [-5, hy]], gradient(c, -2, hy - 7, 12, "#6b8494", "#324b5a", "#1d303e"));
@@ -8366,8 +8533,9 @@
       path(c, [[-7, hy - 2], [-10 - p.scarf * 0.3, hy + 7], [-12 - p.scarf * 0.4, hy + 6], [-10, hy - 2]], robe);
     }
     const [hx, handY] = p.nearHand, [ex, ey] = p.nearElbow;
-    limb(c, [6, -26 - high], [ex, ey - high], [hx, handY - high], 4.6, skin, light);
-    oval2(c, hx + 1, handY - high, 3.4, 3, gradient(c, hx, handY - high, 4, light, skin, dark));
+    limb(c, [6, -26 - high], [ex, ey - high], [hx, handY - high], 3.6, skin, light);
+    limb(c, [6, -26 - high], [(6 + ex) / 2, (-26 + ey) / 2 - high], [ex, ey - high], 5.1, robe, "#a59b8a");
+    oval2(c, hx + 1, handY - high, 2.5, 2.4, gradient(c, hx, handY - high, 4, light, skin, dark));
     c.strokeStyle = dark;
     c.lineWidth = 0.35;
     for (let i = 0; i < 3; i++) {
@@ -8411,10 +8579,7 @@
       this.canvas.height = 1080;
       this.ctx = canvas2.getContext("2d");
       this.ctx.imageSmoothingEnabled = true;
-      this.pixelArtSurface = document.createElement("canvas");
-      this.pixelArtSurface.width = 960;
-      this.pixelArtSurface.height = 540;
-      this.pixelArtContext = this.pixelArtSurface.getContext("2d");
+      this.ctx.imageSmoothingQuality = "high";
       canvas2.dataset.renderer = "pixel-art-2d";
       this.textCanvas = textCanvas;
       if (this.textCanvas) {
@@ -8596,13 +8761,6 @@
       drawPortal2D(ctx, PORTAL_X, PORTAL_Y, timeSec2);
       drawSmoothMagic(ctx, combat2, timeSec2);
       if (activePet && this.petVisual) drawHDCreature(ctx, this.petVisual.x, this.petVisual.y, petSpecies(activePet), timeSec2, { flip: player2.flip, scale: 0.85 });
-      ctx.restore();
-      this.pixelArtContext.imageSmoothingEnabled = true;
-      this.pixelArtContext.drawImage(this.canvas, 0, 0, 960, 540);
-      ctx.save();
-      ctx.imageSmoothingEnabled = false;
-      ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-      ctx.drawImage(this.pixelArtSurface, 0, 0, this.canvas.width, this.canvas.height);
       ctx.restore();
       this.canvas.dataset.playerX = player2.x.toFixed(1);
       this.canvas.dataset.effects = String(combat2.fxList.length + combat2.projectiles.length + combat2.blackHoles.length);
