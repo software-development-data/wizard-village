@@ -48,7 +48,7 @@ const PALETTES={
 };
 export function provinceVisual(id){
  const [name,biome,landmark,lat,lon]=PROVINCE_VISUALS[id]||PROVINCE_VISUALS.hanoi;
- const sky=PALETTES[biome];return {name,biome,landmark,lat,lon,sky,night:['city','temple','citadel','cave','lotus','mangrove'].includes(biome),ground:[sky[0],sky[1],sky[2],sky[0]]};
+ const sky=PALETTES[biome];return {name,biome,landmark,lat,lon,sky,night:['temple','cave','lotus','mangrove'].includes(biome),ground:[sky[0],sky[1],sky[2],sky[0]]};
 }
 export function destinationPoint(id){
  const v=provinceVisual(id);return {x:12+(v.lon-102)*10,y:6+(23.5-v.lat)*5.9};

@@ -122,7 +122,7 @@ export class UIManager {
       fusionBtn.textContent = ` Hợp Thể (${Math.ceil(state.disciple.fusionTimer)}s)`;
       fusionBtn.classList.add("active");
     } else if (state.disciple.fusionCooldown > 0) {
-      fusionBtn.textContent = `⏳ Hợp Thể (${Math.ceil(state.disciple.fusionCooldown)}s)`;
+      fusionBtn.textContent = `Hợp Thể (${Math.ceil(state.disciple.fusionCooldown)}s)`;
       fusionBtn.classList.remove("active");
     } else {
       fusionBtn.textContent = " Hợp Thể Linh Hồn";
@@ -185,6 +185,7 @@ export class UIManager {
     document.querySelector('.hud-right-col')?.classList.remove('menu-open');
     document.getElementById('btn-menu-tray')?.setAttribute('aria-expanded','false');
     const modal = document.getElementById("game-modal");
+    modal.dataset.view = name;
     modal.classList.remove("hidden");
     this.renderModal(state, world);
   }
@@ -200,7 +201,7 @@ export class UIManager {
     const bodyEl = document.getElementById("modal-body");
 
     if (this.activeModal === "stats") {
-      titleEl.textContent = ` Tiềm Năng Stat Cap ${STAT_CAP} & Đường Cong EXP`;
+      titleEl.textContent = ` Nhân Vật & Tiềm Năng`;
       const needExp = expForNextLevel(state.level);
       const d = state.derived;
       const statDefs = [

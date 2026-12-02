@@ -1,3 +1,3 @@
-// Compatibility exports; active art is drawn directly as high-resolution curves.
-export { drawHDFighter as drawPixelFighter } from './hdCharacter.js';
-export { drawHDMount as drawPixelMount } from './hdCreatures.js';
+// Active fighter artwork is generated from articulated 2D contours and material samples.
+export {drawNaturalFighter as drawPixelFighter} from './naturalFighter.js';
+export {drawHDMount as drawPixelMount} from './hdCreatures.js';

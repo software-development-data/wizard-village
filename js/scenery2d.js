@@ -104,7 +104,7 @@ export function drawSmoothMagic(c,combat,t){
   }c.restore();
 }
 export function drawPortal2D(c,x,y,t,color='#bf9bf5'){
- c.save();c.translate(x,y-20);c.shadowColor=color;c.shadowBlur=10;
+ c.save();c.translate(x,y-20);const halo=c.createRadialGradient(0,0,5,0,0,30);halo.addColorStop(0,'#9e78cb22');halo.addColorStop(1,'#9e78cb00');c.fillStyle=halo;c.fillRect(-30,-32,60,64);
  c.strokeStyle='#506a80';c.lineWidth=5;c.beginPath();c.ellipse(0,0,12,22,0,Math.PI,TAU);c.stroke();
  const g=c.createRadialGradient(0,0,1,0,0,22);g.addColorStop(0,'#141b3f');g.addColorStop(.8,'#7952bb77');g.addColorStop(1,'#c7b5ff00');c.fillStyle=g;c.beginPath();c.ellipse(0,0,11,21,0,0,TAU);c.fill();
  c.strokeStyle=color;c.lineWidth=1.2;c.beginPath();c.ellipse(0,0,10,20,0,0,TAU);c.stroke();

@@ -612,7 +612,8 @@ function loop(nowMs) {
   }
 
   renderer.render(dt, timeSec, state, world, player, disciple, combat);
-  ui.updateHud(state, world, player, combat);
+  // Text, cooldown decimals and radar need 12 Hz; actor motion keeps every frame.
+  if(!ui.lastHudAt || nowMs-ui.lastHudAt>=80){ui.updateHud(state,world,player,combat);ui.lastHudAt=nowMs;}
   requestAnimationFrame(loop);
 }
 

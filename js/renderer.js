@@ -1,5 +1,5 @@
 import { drawHDCreature, petSpecies } from "./hdCreatures.js";
-import { drawLushBackdrop, drawLushGround, drawFloatingIsland, drawForegroundGrove } from "./lushLandscape.js";
+import { drawLushBackdrop, drawLushGround, drawFloatingIsland, drawForegroundGrove, drawPlatformWater } from "./lushLandscape.js";
 import { provinceVisual } from "./data/provinceVisuals.js";
 import { drawProvinceScenery } from "./provinceScenery.js";
 import { MonsterRenderer, monsterLabelHeight } from "./monsterRenderer.js";
@@ -24,7 +24,7 @@ export class PixelRenderer {
     this.canvas = canvas;
     this.canvas.width = 1920;
     this.canvas.height = 1080;
-    this.ctx = canvas.getContext("2d");
+    this.ctx = canvas.getContext("2d", {alpha:false, desynchronized:true});
     this.ctx.imageSmoothingEnabled = true;
     // Keep native full-HD samples: do not destroy fine detail with a low-res pass.
     this.ctx.imageSmoothingQuality = 'high';
@@ -51,9 +51,16 @@ export class PixelRenderer {
     this.portalLeft = createFx(portalFx, { x: LEFT_PORTAL_X, y: LEFT_PORTAL_Y, width: 13, height: 22, seed: 9 });
     this.petVisual = null;
     this.petKey = "";
+    this.sceneCache = null;
+    this.backdropCache = null;
+    this.backdropAt = -1;
   }
 
   render(dt, timeSec, state, world, player, disciple, combat) {
+    const desiredHeight=Math.min(1080,Math.max(720,Math.round(this.canvas.clientHeight*(globalThis.devicePixelRatio||1)/18)*18));
+    const desiredWidth=Math.round(desiredHeight*16/9);
+    if(this.canvas.height!==desiredHeight){this.canvas.width=desiredWidth;this.canvas.height=desiredHeight;this.ctx.imageSmoothingEnabled=true;this.ctx.imageSmoothingQuality='high';}
+    this.rasterScale=this.canvas.width/VIEW_W;
     const portrait = this.canvas.clientWidth / this.canvas.clientHeight < 1;
     const targetCam = portrait ? player.x - VIEW_W / 2 : Math.max(0, Math.min(WORLD_W - VIEW_W, player.x - VIEW_W / 2));
     this.camX += (targetCam - this.camX) * Math.min(1, dt * 8);
@@ -62,33 +69,35 @@ export class PixelRenderer {
     const ctx = this.ctx;
     ctx.save();
     ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-    ctx.scale(3, 3); // Native vector paths rasterized into 1920×1080 output.
+    ctx.scale(this.rasterScale,this.rasterScale); // Match physical display density, capped at Full HD.
 
     const reg = { ...world.region, ...provinceVisual(world.province.id) };
     const skyCols = reg.sky;
     const gndCols = reg.ground;
     const skyEndY = GROUND_Y - VIEW_OY;
 
-    drawLushBackdrop(ctx, ox, timeSec, reg);
-    ctx.save(); ctx.globalAlpha = .82;
-    drawProvinceScenery(ctx, world.province, ox, timeSec, skyEndY);
-    ctx.restore();
-
-    // Chuyển sang không gian World theo Camera
-    ctx.save();
-    ctx.translate(-ox, -VIEW_OY);
-
-    drawForegroundGrove(ctx, ox, GROUND_Y, reg, timeSec);
-    drawLushGround(ctx, ox, GROUND_Y, reg, timeSec);
-
-    // 3. Các Bệ Đá Cổ & Tinh Thể Phát Sáng (phong cách Ảnh 5 & Ảnh 6)
-    for (const plat of PLATFORMS) {
-      drawFloatingIsland(ctx, plat, reg, timeSec, GROUND_Y);
+    if(!this.backdropCache || this.backdropProvince!==world.province.id){
+      if(!this.backdropCache){this.backdropCache=document.createElement('canvas');this.backdropCache.width=3840;this.backdropCache.height=1080;}
+      const b=this.backdropCache.getContext('2d');b.setTransform(3,0,0,3,0,0);b.clearRect(0,0,1280,360);
+      drawLushBackdrop(b,0,0,reg);b.save();b.globalAlpha=.82;drawProvinceScenery(b,world.province,0,0,skyEndY);b.restore();
+      b.save();b.setTransform(-1,0,0,1,3840,0);b.drawImage(this.backdropCache,0,0,1920,1080,0,0,1920,1080);b.restore();
+      this.backdropProvince=world.province.id;this.backdropAt=timeSec;
     }
-
-    // 4. Nhà Cổ Làng Phù Thủy & 6 Ô Vườn Linh Thảo 8 Bước
-    drawVillage(ctx, GROUND_Y, timeSec);
-    this.drawFarmPlots2D(ctx, state, timeSec);
+    ctx.drawImage(this.backdropCache,Math.max(0,ox*.2)*3,0,1920,1080,0,0,640,360);
+    ctx.save();ctx.translate(-ox,-VIEW_OY);
+    // Terrain, foliage and architecture are static per province. Rasterize once at
+    // native resolution; moving actors and water retain their normal frame rate.
+    if(!this.sceneCache || this.sceneProvince!==world.province.id){
+      this.sceneCache=document.createElement('canvas');this.sceneCache.width=(WORLD_W+160)*3;this.sceneCache.height=1080;
+      const s=this.sceneCache.getContext('2d');s.scale(3,3);s.translate(80,-VIEW_OY);
+      drawForegroundGrove(s,-130,GROUND_Y,reg,0);
+      for(const camera of [0,640,1280]){drawForegroundGrove(s,camera,GROUND_Y,reg,0);drawLushGround(s,camera,GROUND_Y,reg,0);}
+      for(const plat of PLATFORMS)drawFloatingIsland(s,plat,reg,null,GROUND_Y);
+      drawVillage(s,GROUND_Y,0);this.sceneProvince=world.province.id;
+    }
+    ctx.drawImage(this.sceneCache,(ox+80)*3,0,VIEW_W*3,1080,ox,VIEW_OY,VIEW_W,360);
+    drawPlatformWater(ctx,PLATFORMS,timeSec,GROUND_Y,ox);
+    this.drawFarmPlots2D(ctx,state,timeSec);
 
     // 5. Cột Đá Linh Mạch
     this.drawMonolith2D(ctx, state, world.province, timeSec);
@@ -123,7 +132,7 @@ export class PixelRenderer {
         ctx.beginPath(); ctx.ellipse(disciple.x, GROUND_Y + 1, 8, 2.5, 0, 0, Math.PI * 2); ctx.fill();
       }
       drawPixelFighter(ctx, disciple.x, disciple.y, {
-        level: state.level, academy: state.academy,
+        level: state.level, academy: state.academy, disciple: true,
         hat: "nonla",
         actor: disciple,
         animState: disciple.animState,
@@ -220,20 +229,16 @@ export class PixelRenderer {
     for (const bh of combat.blackHoles) bh.fxInst.draw(f);
     for (const fx of combat.fxList) fx.inst.draw(f);
 
-    composite(f, this.img.data, null);
-    this.fxCtx.putImageData(this.img, 0, 0);
-    // Composite native PixelFX onto the shared world pixel grid.
-    ctx.save();
-    ctx.imageSmoothingEnabled = false;
-    ctx.imageSmoothingEnabled = true;
-    ctx.drawImage(this.fxCanvas, 0, 0, this.canvas.width, this.canvas.height);
-    ctx.restore();
+    if(combat.projectiles.length || combat.blackHoles.length || combat.fxList.length){
+      composite(f,this.img.data,null);this.fxCtx.putImageData(this.img,0,0);
+      ctx.save();ctx.imageSmoothingEnabled=true;ctx.drawImage(this.fxCanvas,0,0,this.canvas.width,this.canvas.height);ctx.restore();
+    }
 
     ctx.save();
-    ctx.scale(3, 3);
+    ctx.scale(this.rasterScale,this.rasterScale);
     ctx.translate(-ox, -VIEW_OY);
-    drawPortal2D(ctx, LEFT_PORTAL_X, LEFT_PORTAL_Y, timeSec);
-    drawPortal2D(ctx, PORTAL_X, PORTAL_Y, timeSec);
+    if(LEFT_PORTAL_X>ox-40&&LEFT_PORTAL_X<ox+680)drawPortal2D(ctx, LEFT_PORTAL_X, LEFT_PORTAL_Y, timeSec);
+    if(PORTAL_X>ox-40&&PORTAL_X<ox+680)drawPortal2D(ctx, PORTAL_X, PORTAL_Y, timeSec);
     drawSmoothMagic(ctx, combat, timeSec);
     if(activePet && this.petVisual) drawHDCreature(ctx,this.petVisual.x,this.petVisual.y,petSpecies(activePet),timeSec,{flip:player.flip,scale:.85});
     ctx.restore();
@@ -432,10 +437,10 @@ export class PixelRenderer {
     }
 
     if (disciple) {
-      drawLbl(disciple.x, disciple.y - 49, state.disciple.name, "#6ee7b7", 12);
+      drawLbl(disciple.x, disciple.y - 65, state.disciple.name, "#6ee7b7", 12);
     }
     const mountOffsetY = state.activeMount !== "none" ? -24 : 0;
-    drawLbl(player.x, player.y + mountOffsetY - 54, `${state.playerName} (Lv.${state.level})`, state.awakenedTimer > 0 ? "#fde047" : "#ffffff", 13);
+    drawLbl(player.x, player.y + mountOffsetY - 68, `${state.playerName} (Lv.${state.level})`, state.awakenedTimer > 0 ? "#fde047" : "#ffffff", 13);
 
     ctx.restore();
   }

@@ -55,16 +55,19 @@ function rockTexture(w,h,seed,floating,ice){
  textures.set(key,cv);return cv;
 }
 export function waterfall(c,x,top,bottom,t,width=11){
- const h=bottom-top;if(h<=0)return;c.save();c.fillStyle='#2b7b9caa';c.fillRect(x-2,top,width+4,h);c.fillStyle='#71d5e8dd';c.fillRect(x,top,width,h);c.fillStyle='#cbfaf1';c.fillRect(x,top,width,3);
- for(let i=0;i<7;i++){const xx=x+1+(i*7)%width,yy=top+((t*(38+i*3)+i*17)%h);c.fillStyle=i%2?'#e9fff1':'#adf1ed';c.fillRect(xx,yy,1,Math.min(12,h-(yy-top)));}
- for(let i=0;i<9;i++){const a=t*5+i,y=bottom-2-Math.abs(Math.sin(a))*4;c.fillStyle=i%2?'#f0fff4':'#a8e5e3';c.fillRect(x-width*.4+i*width*.23,y,3,2);}
- c.restore();
+ const h=bottom-top;if(h<=0)return;c.save();
+ const g=c.createLinearGradient(x,0,x+width,0);g.addColorStop(0,'#b9ede6aa');g.addColorStop(.12,'#b6edebee');g.addColorStop(.35,'#4aacc4dd');g.addColorStop(.75,'#5fc2d4cc');g.addColorStop(1,'#dcfff099');c.fillStyle=g;
+ c.beginPath();c.moveTo(x,top);c.bezierCurveTo(x+.5,top+h*.3,x-1,bottom-h*.2,x-2,bottom);c.lineTo(x+width+2,bottom);c.bezierCurveTo(x+width-1,bottom-h*.2,x+width+.5,top+h*.3,x+width,top);c.closePath();c.fill();
+ c.save();c.clip();for(let i=0;i<width*4;i++){const xx=x+i*.25,yy=top+((t*(43+i%5*5)+i*11)%h),len=4+i%7*1.3;c.strokeStyle=i%3?'#c7f5ed66':'#f1fff3bb';c.lineWidth=.18+i%2*.13;c.beginPath();c.moveTo(xx,yy);c.quadraticCurveTo(xx+Math.sin(t*3+i)*.4,yy+len*.5,xx+.4,yy+len);c.stroke();}c.restore();
+ for(let i=0;i<22;i++){const a=t*4+i*1.7,xx=x+width*.5+Math.sin(a)*width*.8,y=bottom-Math.abs(Math.cos(a*.7))*(2+i%4);c.fillStyle=i%3?'#d4f9ef88':'#f3fff2cc';c.beginPath();c.ellipse(xx,y,.6+i%3*.3,.3+i%2*.2,0,0,6.29);c.fill();}
+ const mist=c.createRadialGradient(x+width*.5,bottom,0,x+width*.5,bottom,width*1.8);mist.addColorStop(0,'#d8f7e844');mist.addColorStop(1,'#d8f7e800');c.fillStyle=mist;c.fillRect(x-width*1.5,bottom-width,width*4,width*2);c.restore();
 }
+
 export function drawFloatingIsland(c,p,reg,t,ground){
  const ice=reg.id===2,seed=Math.floor(p.x/13),h=35+Math.round(p.w*.13);
  if(p.w>=110)drawTree(c,p.x+p.w*.77,p.y, .37,ice?'ice':reg.night?'mystic':'green',seed%5+1);
  c.drawImage(rockTexture(p.w,h,seed,true,ice),p.x-4,p.y,p.w+8,h+10);
- if(seed%3===1 || p.x===285 || p.x===430)waterfall(c,p.x+p.w*.36,p.y+3,ground,t,8);
+ if(t!==null && (seed%3===1 || p.x===285 || p.x===430))waterfall(c,p.x+p.w*.36,p.y+3,ground,t,8);
 }
 export function drawLushGround(c,ox,y,reg,t){
  const ice=reg.id===2;for(let x=Math.floor(ox/256)*256-256;x<ox+900;x+=256)c.drawImage(rockTexture(256,78,3,false,ice),x-4,y,264,88);
@@ -74,6 +77,14 @@ export function drawForegroundGrove(c,ox,y,reg,t){
   if(x<ox-130||x>ox+770)continue;
   drawTree(c,x,y,scale,reg.id===2?'ice':x===332&&reg.id===1?'pink':reg.night?'mystic':'green',seed);
  }
+}
+function mountainMaterial(col,seed){
+ const key='mountain-material:'+col+seed;if(textures.has(key))return textures.get(key);
+ const cv=canvas(768,360),c=cv.getContext('2d'),img=c.createImageData(768,360),rgb=col.slice(1).match(/../g).map(v=>parseInt(v,16));
+ const grids=[48,17,5].map((step,k)=>{const w=Math.ceil(768/step)+3,h=Math.ceil(360/step)+3,data=new Float32Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++)data[y*w+x]=noise(x,y,seed+k*3);return{step,w,data};});
+ const sample=(g,x,y)=>{const xx=x/g.step,yy=y/g.step,ix=Math.floor(xx),iy=Math.floor(yy),u=xx-ix,v=yy-iy,a=g.data[iy*g.w+ix],b=g.data[iy*g.w+ix+1],d=g.data[(iy+1)*g.w+ix],e=g.data[(iy+1)*g.w+ix+1];return(a*(1-u)+b*u)*(1-v)+(d*(1-u)+e*u)*v;};
+ for(let y=0;y<360;y++)for(let x=0;x<768;x++){const broad=sample(grids[0],x,y),mid=sample(grids[1],x,y),fine=sample(grids[2],x,y),erosion=Math.abs(Math.sin(x*.085+broad*7+y*.008)),shade=.88+broad*.15+(mid-.5)*.11+(fine-.5)*.045-(erosion<.06?.055:0),i=(y*768+x)*4;img.data[i]=rgb[0]*shade;img.data[i+1]=rgb[1]*shade;img.data[i+2]=rgb[2]*shade;img.data[i+3]=255;}
+ c.putImageData(img,0,0);textures.set(key,cv);return cv;
 }
 export function drawLushBackdrop(c,ox,t,reg){
  const cave=reg.biome==='cave',night=reg.night,sky=c.createLinearGradient(0,0,0,360);sky.addColorStop(0,night?'#143547':'#54bee4');sky.addColorStop(1,night?'#527c83':'#d7f3dc');c.fillStyle=sky;c.fillRect(0,0,640,360);
@@ -88,7 +99,18 @@ export function drawLushBackdrop(c,ox,t,reg){
   c.fillStyle='#e4fbec';c.fillRect(x-12,y+6,88,6);
  }
  const layers=night?[['#3c6375',.10,115],['#315b6c',.19,155],['#224e5d',.32,205]]:[['#97ced2',.10,105],['#72b4bf',.19,150],['#51989f',.32,193]];
- for(const [col,speed,base]of layers){c.fillStyle=col;c.beginPath();c.moveTo(0,360);for(let x=0;x<=650;x+=9){const wx=x+ox*speed,h=base+Math.sin(wx*.014)*25+Math.sin(wx*.033)*14+Math.sin(wx*.071)*5+Math.sin(wx*.129)*2;c.lineTo(x,h);}c.lineTo(650,360);c.closePath();c.fill();}
+ for(const [col,speed,base]of layers){
+  const ridge=c.createLinearGradient(0,base-40,0,360);ridge.addColorStop(0,col);ridge.addColorStop(1,night?'#4c777b':'#b1d4a2');
+  c.fillStyle=ridge;c.beginPath();c.moveTo(0,360);const height=wx=>base+Math.sin(wx*.014)*25+Math.sin(wx*.033)*14+Math.sin(wx*.071)*5+Math.sin(wx*.129)*2;
+  for(let x=0;x<=650;x+=3)c.lineTo(x,height(x+ox*speed));c.lineTo(650,360);c.closePath();c.fill();
+  c.save();c.clip();c.globalAlpha=.76;c.drawImage(mountainMaterial(col,Math.round(base)),0,0,650,360);c.restore();
+ }
+ if(!night&&!cave){
+  const sx=96-ox*.025,sy=53,g=c.createRadialGradient(sx,sy,4,sx,sy,83);g.addColorStop(0,'#fff1bf88');g.addColorStop(1,'#ffe7b000');c.fillStyle=g;c.fillRect(sx-83,sy-83,166,166);
+  c.fillStyle='#fff0c6';c.beginPath();c.arc(sx,sy,12,0,6.29);c.fill();
+  c.save();c.globalCompositeOperation='screen';for(let i=0;i<5;i++){const ray=c.createLinearGradient(sx,sy,sx+160+i*15,350);ray.addColorStop(0,'#fff2bd00');ray.addColorStop(.3,'#fff2bd15');ray.addColorStop(1,'#fff2bd00');polygon(c,[[sx-4+i*4,sy],[sx+5+i*4,sy],[sx+190+i*46,360],[sx+140+i*39,360]],ray);}c.restore();
+ }
+
  for(let i=-1;i<6;i++){
   const x=i*170-(ox*.26)%170,base=250+Math.sin(i*3)*11,top=base-100;
   const stone=c.createLinearGradient(x,top,x+75,base);stone.addColorStop(0,night?'#567680':'#84a6a5');stone.addColorStop(.3,night?'#365d6b':'#618b90');stone.addColorStop(1,night?'#264b5c':'#46777f');
@@ -103,3 +125,5 @@ export function drawLushBackdrop(c,ox,t,reg){
  for(let i=0;i<14;i++)drawTree(c,i*55-(ox*.41)%55,300+Math.sin(i)*14,.45,night?'mystic':'green',i%4+1);
  const mist=c.createLinearGradient(0,230,0,360);mist.addColorStop(0,'#c3e5d100');mist.addColorStop(1,night?'#8ab9b433':'#d2ebcd77');c.fillStyle=mist;c.fillRect(0,230,640,130);
 }
+
+export function drawPlatformWater(c,platforms,t,ground,ox=0){for(const p of platforms){if(p.x+p.w<ox-30||p.x>ox+680)continue;const seed=Math.floor(p.x/13);if(seed%3===1||p.x===285||p.x===430)waterfall(c,p.x+p.w*.36,p.y+3,ground,t,8);}}

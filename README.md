@@ -55,3 +55,12 @@ Tiến trình lưu trong localStorage của trình duyệt. Máy chủ Node ch�
 ## Thư viện
 
 PixelFX: https://github.com/patch-gg/pixelfx. Thư mục `pixelfx/` giữ nguyên mã nguồn được cung cấp trong bản lưu trữ.
+
+
+### Martial fantasy presentation
+
+The active 2D renderer uses the original PixelFX critter modules for monster identity and animation. Slime adds a dense sampled gel material driven by the original squash-and-jump geometry. Character artwork uses articulated contours, layered clothing and procedural material textures; disciples use a smaller silhouette and green cloak. Skill buttons render actual PixelFX effects onto Canvas. The compact green status panel, orange square skill slots and parchment menus follow the supplied martial-fantasy interface references. No reference screenshots are cropped into game assets.
+
+`examples/high-bit-warrior.html` is a standalone 48-by-64 ASCII study, not the active game fighter renderer.
+
+Static landscape layers are cached per province. The main canvas follows physical display density up to 1920×1080; terrain caches retain full resolution. Empty particle layers are skipped, and HUD text/radar update at 12 Hz independently of actor frames.

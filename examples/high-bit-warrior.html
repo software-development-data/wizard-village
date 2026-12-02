@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chiến binh ếch · ASCII 48 × 64</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#12212a;color:#e5dcc3;font:16px system-ui;min-height:100vh;display:grid;place-items:center}main{padding:28px;text-align:center}h1{font-size:24px;margin:0 0 8px}p{color:#a9b9b6;margin:8px 0 20px}canvas{display:block;margin:0 auto;background:radial-gradient(ellipse at 50% 55%,#45605c,#233b42);image-rendering:pixelated;width:288px;height:384px;border:1px solid #62766b;border-radius:4px}nav{display:flex;justify-content:center;gap:10px;margin-top:18px}button{font:inherit;color:#efdfb8;background:#29473f;border:1px solid #8a9473;border-radius:6px;padding:9px 13px;cursor:pointer}small{display:block;margin-top:14px;color:#a9b9b6}
+</style>
+<main><h1>Chiến binh ếch</h1><p>Ma trận ASCII 48 × 64 · Phóng ×6 · 5 sắc độ mỗi chất liệu</p>
+<canvas id="warrior" aria-label="Chiến binh ếch mặc giáp, đứng hai chân ở góc ba phần tư"></canvas>
+<nav><button id="pause">Tạm dừng</button><button id="next">Frame tiếp</button></nav><small id="frame">Frame 1 / 4</small></main>
+<script>
+// Five tones per material: highlight, light, base, shadow, colored outline.
+const PALETTE = Object.freeze({
+  '.': null,
+  a:'#d5d89d', b:'#a4b36c', c:'#758951', d:'#4c603e', e:'#2d4035', // skin
+  f:'#d0d8d9', g:'#9baeb7', h:'#687e8e', i:'#435565', j:'#293845', // leg armor
+  k:'#c6929b', l:'#9a6577', m:'#73485f', n:'#4f334b', o:'#32263b', // cloak
+  u:'#e0c193', v:'#b99a70', w:'#92754f', x:'#65513c', y:'#3e352e', // leather
+  A:'#f6df8a', B:'#cba44b', C:'#9a763b', D:'#6c512f', E:'#463b2b', // brass
+  F:'#33483a' // horizontal pupils, never pure black
+});
+const MATERIALS = Object.freeze({skin:'abcde', armor:'fghij', cloak:'klmno', leather:'uvwxy', brass:'ABCDE'});
+const WIDTH=48, HEIGHT=64, SCALE=6;
+const SPRITE = Object.freeze([
+  '................................................',
+  '................................................',
+  '................................................',
+  '................................................',
+  '................................................',
+  '................................................',
+  '...................edcbaaabcdeee................',
+  '..................edbaAABbcbaABcde..............',
+  '..................ecbAFFAcbbAFFAbde.............',
+  '..................edcABAcbbbcABAcde.............',
+  '..................edcbbbbbaabbcccde.............',
+  '..................ecbbabbbbabcbbcde.............',
+  '..................edbbccbbbbbccccde.............',
+  '...................edcccccccccdde...............',
+  '....................edcbbbbbccdde...............',
+  '.....................edcbbccdde.................',
+  '......................edbcccde..................',
+  '.....................yyedccdeyy.................',
+  '..................yyxvuuvxyxuvvxy...............',
+  '................yxvuuuuvxyuuvvxyy...............',
+  '...............yxvuwvuvxyuvuwvxyy...............',
+  '..............yxuvwvuvxyuuvwvxyedee.............',
+  '.............yedcxvuvxyuvvuvxyecbde.............',
+  '.............edbcdyuvxyuvuvxyecabde.............',
+  '............edabcdvuxyuvuvxyecabde..............',
+  '............ecabcdyvxyvuvxyeccabde..............',
+  '...........edabcdeyvxyvuxyecccde................',
+  '...........ecabcdeyvxyuvxyeccde.................',
+  '...........edbcbdeyvxyvuxyyede..................',
+  '...........edbccdeyvxyuvvxyyy...................',
+  '...........edccdeoyvxyvuvxyyo...................',
+  '...........edbcdeooyvxyvuxyyo...................',
+  '...........edbcdeoooyvxyvxyyo...................',
+  '...........edccdeoooyvxyvxyyo...................',
+  '...........edccdeooyyxxxxxxxxxy.................',
+  '...........edddeoooyxwvACBwDEyy.................',
+  '............eeeoooloyyxxxxxxxxy.................',
+  '..............onklmolijhgghijjo.................',
+  '..............onmloolihggfghijjo................',
+  '.............onmlolijhggfghijjo.................',
+  '.............onmloijhggghghijjo.................',
+  '.............onmloijhgghhghijjo.................',
+  '.............onmloijhgghhghijjo.................',
+  '............onmloijhghijjhgghijo................',
+  '............onmloijhghij.jhgghijo...............',
+  '............onmloijhghij..jhgghijo..............',
+  '............onmloijhghij...jhgghijo.............',
+  '............onmloijhghij....jhgghijo............',
+  '............onmloijhghij....jhgghijo............',
+  '............onmloijhghij....jhgghijo............',
+  '............onml.oijhgij....jhgghijo............',
+  '............onmo..ijhgij....jhgghijo............',
+  '............ono...ijhgij....jhgghijo............',
+  '.............oo...yxxwvxy....yxwvxxy............',
+  '..................yxvuvxy....yxvuvxxy...........',
+  '..................yxuvvxy....yxuvvxxxy..........',
+  '..................yxvuvxy....yxvuvxxxy..........',
+  '..................yxvvxxy....yxvvvxxxy..........',
+  '.................yxvuvvxxy...yxvuuvvxxxy........',
+  '.................yxxvvvxxxy..yxxvvvvxxxxy.......',
+  '.................yyyyyyyyyy..yyyyyyyyyyyy.......',
+  '................................................',
+  '................................................',
+  '................................................'
+]);
+
+function validateMatrix(matrix) {
+  if(matrix.length!==HEIGHT || matrix.some(row=>row.length!==WIDTH)) throw new Error('Sprite must be exactly 48 × 64.');
+  for(const row of matrix) for(const pixel of row) if(!(pixel in PALETTE)) throw new Error('Unknown pixel: '+pixel);
+}
+validateMatrix(SPRITE);
+
+// Independent head and shoulder layers; pelvis and planted boots never move.
+// Four distinct poses: rest, inhale through neck, raised chest, exhale.
+const JOINT_OFFSETS = Object.freeze([
+  {headY:0, shoulderY:0}, {headY:-1, shoulderY:0},
+  {headY:-1, shoulderY:-1}, {headY:0, shoulderY:-1}
+]);
+function createIdleFrame(index) {
+  const result=Array.from({length:HEIGHT},()=>Array(WIDTH).fill('.'));
+  const pose=JOINT_OFFSETS[index % 4];
+  // Neck bridge behind the moving layers prevents disconnected shoulders.
+  for(let y=15;y<=20;y++) for(let x=23;x<=28;x++) result[y][x]='d';
+  // Paint fixed hips/legs first, then connected chest, then head.
+  for(const [from,to,dy] of [[35,63,0],[18,34,pose.shoulderY],[4,17,pose.headY]]) {
+    for(let y=from;y<=to;y++) for(let x=0;x<WIDTH;x++) {
+      const char=SPRITE[y][x],target=y+dy;
+      if(char!=='.' && target>=0 && target<HEIGHT) result[target][x]=char;
+    }
+  }
+  return Object.freeze(result.map(row=>row.join('')));
+}
+const IDLE_FRAMES=Object.freeze(JOINT_OFFSETS.map((_,i)=>createIdleFrame(i)));
+IDLE_FRAMES.forEach(validateMatrix);
+function rasterize(matrix) {
+  const surface=document.createElement('canvas');surface.width=WIDTH;surface.height=HEIGHT;
+  const ctx=surface.getContext('2d');ctx.imageSmoothingEnabled=false;
+  matrix.forEach((row,y)=>{for(let x=0;x<WIDTH;x++){const color=PALETTE[row[x]];if(color){ctx.fillStyle=color;ctx.fillRect(x,y,1,1);}}});
+  return surface;
+}
+const frameSurfaces=IDLE_FRAMES.map(rasterize);
+function drawWarrior(ctx, frame=0) {
+  ctx.imageSmoothingEnabled=false;
+  ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);
+  // Ground shadow only; no filter or blur on the sprite itself.
+  ctx.fillStyle='#17262d66';ctx.beginPath();ctx.ellipse(28*SCALE,61*SCALE,15*SCALE,1.5*SCALE,0,0,Math.PI*2);ctx.fill();
+  ctx.drawImage(frameSurfaces[frame % 4],0,0,WIDTH*SCALE,HEIGHT*SCALE);
+}
+const canvas=document.getElementById('warrior'),ctx=canvas.getContext('2d');
+canvas.width=WIDTH*SCALE;canvas.height=HEIGHT*SCALE;
+let playing=true,selected=0,lastFrame=-1,start=performance.now();
+function animate(now) {
+  const index=playing?Math.floor((now-start)/350)%4:selected;
+  if(index!==lastFrame){drawWarrior(ctx,index);document.getElementById('frame').textContent=`Frame ${index+1} / 4`;lastFrame=index;}
+  requestAnimationFrame(animate);
+}
+document.getElementById('pause').onclick=()=>{playing=!playing;selected=Math.max(0,lastFrame);document.getElementById('pause').textContent=playing?'Tạm dừng':'Phát chuyển động';};
+document.getElementById('next').onclick=()=>{playing=false;selected=(lastFrame+1)%4;document.getElementById('pause').textContent='Phát chuyển động';};
+window.PixelWarrior=Object.freeze({PALETTE,MATERIALS,SPRITE,IDLE_FRAMES,JOINT_OFFSETS,drawWarrior});
+requestAnimationFrame(animate);
+</script></html>

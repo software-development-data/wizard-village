@@ -1,3 +1,4 @@
+import {installSkillArtwork} from './skillArtwork.js';
 const paths={
  basic:'M7 14V8h3V5h3v1h3v2h3v3h2v6l-5 5H9l-4-5v-5h2m3-4v6m3-7v7m3-5v5',
  fireball:'M13 2c2 5 7 7 7 12a8 8 0 0 1-16 0c0-4 3-7 5-9-1 5 2 6 3 7 2-3 0-6 1-10Z',
@@ -33,4 +34,5 @@ export function icon(name,cls='ui-icon'){return `<svg viewBox="0 0 24 24" class=
 export function installIcons(){
  document.querySelectorAll('[data-icon]').forEach(el=>{el.innerHTML=icon(el.dataset.icon)+`<span>${el.textContent.trim()}</span>`;});
  for(const key of ['basic','fireball','icelance','lightning','clones','dash','meteor','blackhole','awaken']){const b=document.getElementById('skill-btn-'+key);if(b){const old=b.querySelector('.sk-ico');if(old)old.outerHTML=icon(key,'sk-ico');}}
+ installSkillArtwork();
 }

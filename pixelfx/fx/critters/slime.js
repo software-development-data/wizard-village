@@ -273,3 +273,6 @@ export function drawBack(p, time, o) {
     for (let j = 0; j < nub; j++) p.px(-1, P.by + j, j === 0 ? C[3] : C[4]);
   }
 }
+
+// Expose the existing animation geometry to the game's dense material renderer.
+export { pose as materialPose, halfW as materialHalfWidth };
