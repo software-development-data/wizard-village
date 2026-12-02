@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <link rel="icon" href="assets/ui/frog.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/ui/human.svg" type="image/svg+xml">
   <title>Làng Phù Thủy Việt Nam — Huyền Tích 34 Linh Tỉnh</title>
-  <link rel="stylesheet" href="css/style.css?v=anime-chibi-11">
+  <link rel="stylesheet" href="css/style.css?v=human-modern-12">
 </head>
 <body>
   <div id="app-root">
@@ -16,18 +16,18 @@
         <div class="title-header">
           <div class="badge-top">WIZARD VILLAGE  -  HÀNH TRÌNH PHÉP THUẬT</div>
           <h1>Làng Phù Thủy</h1>
-          <p class="subtitle">Từ Ếch Linh đến Người Có Sừng  -  Võ thuật & Ma pháp  -  34 tỉnh thành</p>
+          <p class="subtitle">Thức tỉnh ma pháp. Viết nên huyền thoại của bạn.</p>
         </div>
 
         <div class="create-layout">
           <div class="preview-pane">
             <canvas id="preview-mage-canvas" width="72" height="68"></canvas>
-            <div class="preview-caption">Xem trước tiến hóa  -  Nhân vật mới luôn bắt đầu ở Lv.1</div>
+            <div class="preview-caption">Xem trước bậc ma pháp  -  Nhân vật mới luôn bắt đầu ở Lv.1</div>
             <div class="evolution-preview">
-              <button class="active" data-preview-level="1">Lv.1  -  Ếch Linh</button>
-              <button data-preview-level="10">Lv.10  -  Chiến Binh</button>
-              <button data-preview-level="30">Lv.30  -  Bán Nhân</button>
-              <button data-preview-level="60">Lv.60  -  Có Sừng</button>
+              <button class="active" data-preview-level="1">Lv.1  -  Tập Sự</button>
+              <button data-preview-level="10">Lv.10  -  Chiến Pháp Sư</button>
+              <button data-preview-level="30">Lv.30  -  Tinh Anh</button>
+              <button data-preview-level="60">Lv.60  -  Đại Pháp Sư</button>
             </div>
             <div class="hat-selector">
               <span>Phụ kiện:</span>
@@ -43,7 +43,7 @@
               <input type="text" id="inp-char-name" value="Huyền Sư 34" maxlength="18">
             </div>
             <div class="form-row">
-              <label>Máy Chủ (Vũ Trụ)</label>
+              <label>Máy chủ</label>
               <select id="sel-server">
                 <option value="Vũ Trụ 1: Thăng Long">Vũ Trụ 1: Thăng Long</option>
                 <option value="Vũ Trụ 2: Sài Gòn">Vũ Trụ 2: Sài Gòn</option>
@@ -67,8 +67,8 @@
             </div>
 
             <div class="title-actions">
-              <button class="btn-gold hidden" id="btn-continue-game">▶ Tiếp Tục Hành Trình Đã Lưu</button>
-              <button class="btn-primary-big" id="btn-start-game"> Khởi Hành Vào Làng Phù Thủy</button>
+              <button class="btn-gold hidden" id="btn-continue-game">Tiếp tục hành trình</button>
+              <button class="btn-primary-big" id="btn-start-game"> Bắt đầu hành trình</button>
             </div>
           </div>
         </div>
@@ -87,11 +87,11 @@
           <!-- Góc trên trái: Nhân vật + Đệ tử + Pet -->
           <div class="hud-left-col">
             <div class="player-box">
-              <div class="portrait-medallion"><img id="hud-portrait" src="assets/ui/frog.svg" alt="Chân dung nhân vật"></div><div class="player-top-line">
+              <div class="portrait-medallion"><img id="hud-portrait" src="assets/ui/human.svg" alt="Chân dung nhân vật"></div><div class="player-top-line">
                 <b id="hud-name">Phù Thủy</b>
                 <span class="lv-pill" id="hud-level">Lv.1</span>
               </div>
-              <div id="hud-evolution" class="evolution-hud">Ếch Linh  -  Tiến hóa Lv.10</div>
+              <div id="hud-evolution" class="evolution-hud">Pháp Sư Tập Sự  -  Thăng bậc Lv.10</div>
               <div class="bar-wrap"><div class="bar-fill hp" id="hud-hp-fill"></div><span id="hud-hp-text">HP</span></div>
               <div class="bar-wrap"><div class="bar-fill mp" id="hud-mp-fill"></div><span id="hud-mp-text">MP</span></div>
               
@@ -207,6 +207,6 @@
     </div>
   </div>
 
-  <script src="js/bundle.js?v=anime-chibi-11"></script>
+  <script src="js/bundle.js?v=human-modern-12"></script>
 </body>
 </html>

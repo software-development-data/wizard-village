@@ -25,7 +25,7 @@ Cảnh 2D ban ngày có nền núi nhiều lớp, cây phủ tán màu, đảo �
 
 ## Tiến hóa
 
-Nhân vật mới bắt đầu là **Ếch Linh (Lv.1)**, tiến hóa tự động thành **Ếch Chiến Binh (Lv.10)**, **Bán Nhân Có Sừng (Lv.30)** và **Người Có Sừng (Lv.60)**. Đánh thường dùng liên hoàn quyền, không cần đũa phép. Cấp đã lưu quyết định hình thái nên tiến trình cũ được giữ nguyên. Nút xem trước hình thái ở màn tạo nhân vật không đổi cấp khởi đầu.
+Nhân vật là **người ở mọi cấp độ**. Các bậc gồm **Pháp Sư Tập Sự (Lv.1)**, **Chiến Pháp Sư (Lv.10)**, **Pháp Sư Tinh Anh (Lv.30)** và **Đại Pháp Sư (Lv.60)**, phân biệt bằng trang phục và ấn ma pháp. Đánh thường dùng liên hoàn quyền. Ngoại hình được tính từ cấp đã lưu nên tiến trình cũ được giữ nguyên. Xem trước bậc ma pháp không đổi cấp khởi đầu.
 
 Bản đồ có nền hình dáng Việt Nam từ Natural Earth (public domain), 34 điểm đến đánh số và nhãn không chồng nhau. Đây là sơ đồ hành trình, không phải bản đồ ranh giới hành chính. Mỗi điểm đến có tên tỉnh/thành hiện tại, màu cảnh, địa danh và cảnh nền đặc trưng; nhiều tỉnh cùng nhóm địa hình vẫn chia sẻ một số mô-típ đồ họa.
 
@@ -71,3 +71,8 @@ Static landscape layers are cached per province. The main canvas follows physica
 `js/animeFighter.js` now draws the active player, disciple, clones and evolution previews. Original layered contours, cel shadows, expressive eyes, academy palettes, a magical headband, cloth folds and secondary scarf motion replace the previous slender fighter. `js/animeVillage.js` draws the dojo and village skyline; dense procedural cloud samples complete the bright 2D landscape. The supplied promotional artwork is a style reference, not a background image or sprite sheet.
 
 Run `node tests/browser/anime.cjs` to check 56 sprite states and four visually distinct evolution forms, and produce an artwork contact sheet.
+
+
+### Human characters and modern UI
+
+All active player, disciple, clone and creation-preview artwork is human from level 1. Rank IDs are `novice`, `adept`, `mage`, `archmage`; existing saves derive the new rank from their unchanged level. Human portraits are rendered from the same Canvas artwork. The HUD and creation screen use a consistent navy/cyan surface system, compact status cards, legible action tiles and modern modal panels.

@@ -22,7 +22,7 @@ const {chromium}=require('playwright');
  await p.screenshot({path:path.join(ART,'wizard-village-fantasy-tested.png')});
  // Exercise destination rebuilding and old save compatibility through the normal Continue flow.
  await p.evaluate(async()=>{const {createInitialState,saveState}=await import('/js/state.js');const {PROVINCES}=await import('/js/data/provinces.js');const s=createInitialState();s.level=120;s.visitedProvinces=PROVINCES.map(p=>p.id);saveState(s);});
- await p.reload();await p.locator('#btn-continue-game').click();await p.waitForFunction(()=>document.querySelector('#game-canvas').dataset.form==='horned');
+ await p.reload();await p.locator('#btn-continue-game').click();await p.waitForFunction(()=>document.querySelector('#game-canvas').dataset.form==='archmage');
  await p.keyboard.press('m');await p.locator('[data-prov="caobang"]').first().click();await p.waitForFunction(()=>document.querySelector('#game-canvas').dataset.province==='caobang');
  await p.setViewportSize({width:390,height:844});await p.waitForTimeout(250);
  for(const id of ['joystick-base','skill-btn-basic','skill-btn-fireball','btn-menu-tray']){

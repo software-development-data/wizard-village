@@ -17,6 +17,12 @@ const DISCIPLE_MODES = [
   { id: "rest", label: " Nghỉ Ngơi" }
 ];
 
+const portraitCache=new Map();
+function characterPortrait(level,academy){
+ const key=getEvolution(level).id+academy;if(portraitCache.has(key))return portraitCache.get(key);
+ const cv=document.createElement('canvas');cv.width=cv.height=128;const c=cv.getContext('2d'),g=c.createLinearGradient(0,0,128,128);g.addColorStop(0,'#31536d');g.addColorStop(1,'#17253c');c.fillStyle=g;c.fillRect(0,0,128,128);c.translate(64,232);c.scale(4.4,4.4);drawPixelFighter(c,0,0,{level,academy,hat:'witch',animState:'idle',animTime:0});const data=cv.toDataURL();portraitCache.set(key,data);return data;
+}
+
 export class UIManager {
   constructor(callbacks) {
     this.cb = callbacks;
@@ -82,14 +88,14 @@ export class UIManager {
 
   updateHud(state, world, player, combat) {
     const d = state.derived;
-    const portrait=document.getElementById('hud-portrait'),portraitSrc=state.level>=30?'assets/ui/frog-horns.svg':'assets/ui/frog.svg';
-    if(portrait && portrait.getAttribute('src')!==portraitSrc)portrait.src=portraitSrc;
+    const portrait=document.getElementById('hud-portrait'),portraitKey=getEvolution(state.level).id+state.academy;
+    if(portrait && portrait.dataset.key!==portraitKey){portrait.src=characterPortrait(state.level,state.academy);portrait.dataset.key=portraitKey;}
     const journey=document.getElementById('hud-journey');
     if(journey)journey.textContent=`Đã hạ ${state.kills} quái - Khám phá ${state.visitedProvinces.length}/34 linh tỉnh`;
     const evolutionText = document.getElementById('hud-evolution');
     if (evolutionText) {
       const form = getEvolution(state.level), next = nextEvolution(state.level);
-      evolutionText.textContent = `${form.name}  -  ${next ? `Tiến hóa Lv.${next.level}` : 'Tiến hóa hoàn chỉnh'}`;
+      evolutionText.textContent = `${form.name}  -  ${next ? `Thăng bậc Lv.${next.level}` : 'Bậc ma pháp tối cao'}`;
     }
     const needExp = expForNextLevel(state.level);
 

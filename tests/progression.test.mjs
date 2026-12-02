@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getEvolution } from '../js/evolution.js';
+import { getEvolution, EVOLUTIONS } from '../js/evolution.js';
 import { createInitialState, grantExp, expForNextLevel, saveState, loadState } from '../js/state.js';
 import { PROVINCES } from '../js/data/provinces.js';
 import { PROVINCE_VISUALS } from '../js/data/provinceVisuals.js';
@@ -8,17 +8,20 @@ import { mapPins } from '../js/mapView.js';
 import { CombatManager } from '../js/combat.js';
 import { WorldManager, GROUND_Y } from '../js/world.js';
 
-test('evolution changes exactly at the selected milestones', () => {
- for(const [level,id] of [[1,'frog'],[9,'frog'],[10,'warrior'],[29,'warrior'],[30,'hybrid'],[59,'hybrid'],[60,'horned'],[120,'horned']]) assert.equal(getEvolution(level).id,id);
+test('human ranks change exactly at the selected milestones', () => {
+ assert.ok(EVOLUTIONS.every(e=>e.species==='human'));
+ assert.ok(EVOLUTIONS.every(e=>!/[Ếế]ch|[Ss]ừng|[Bb]án [Nn]hân/.test(e.name)));
+
+ for(const [level,id] of [[1,'novice'],[9,'novice'],[10,'adept'],[29,'adept'],[30,'mage'],[59,'mage'],[60,'archmage'],[120,'archmage']]) assert.equal(getEvolution(level).id,id);
 });
 test('earning XP evolves an existing character and survives saving', () => {
  const state=createInitialState();
  for(const target of [10,30,60]){
   while(state.level<target)grantExp(state,expForNextLevel(state.level));
-  assert.equal(getEvolution(state.level).id,{10:'warrior',30:'hybrid',60:'horned'}[target]);
+  assert.equal(getEvolution(state.level).id,{10:'adept',30:'mage',60:'archmage'}[target]);
  }
  const memory=new Map();globalThis.localStorage={getItem:k=>memory.get(k),setItem:(k,v)=>memory.set(k,v)};
- saveState(state);const loaded=loadState();assert.equal(loaded.tampered,false);assert.equal(getEvolution(loaded.state.level).id,'horned');
+ saveState(state);const loaded=loadState();assert.equal(loaded.tampered,false);assert.equal(getEvolution(loaded.state.level).id,'archmage');
  delete globalThis.localStorage;
 });
 test('a free hand attack damages nearby enemies and preserves MP on the first hit', () => {

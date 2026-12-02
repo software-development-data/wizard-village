@@ -3757,10 +3757,10 @@
 
   // js/evolution.js
   var EVOLUTIONS = [
-    { id: "frog", level: 1, name: "\u1EBEch Linh", description: "\u1EBEch nh\u1ECF th\u1EE9c t\u1EC9nh linh l\u1EF1c, chi\u1EBFn \u0111\u1EA5u b\u1EB1ng \u0111\xF4i tay." },
-    { id: "warrior", level: 10, name: "\u1EBEch Chi\u1EBFn Binh", description: "\u0110\u1EE9ng th\u1EB3ng, kho\xE1c v\xF5 ph\u1EE5c v\xE0 tung li\xEAn ho\xE0n quy\u1EC1n." },
-    { id: "hybrid", level: 30, name: "B\xE1n Nh\xE2n C\xF3 S\u1EEBng", description: "Gi\u1EEF l\xE0n da \u1EBFch, m\u1ECDc s\u1EEBng v\xE0 l\xE0m ch\u1EE7 ma ph\xE1p." },
-    { id: "horned", level: 60, name: "Ng\u01B0\u1EDDi C\xF3 S\u1EEBng", description: "H\xECnh th\xE1i tr\u01B0\u1EDFng th\xE0nh: v\xF5 thu\u1EADt k\u1EBFt h\u1EE3p linh l\u1EF1c." }
+    { species: "human", id: "novice", level: 1, name: "Ph\xE1p S\u01B0 T\u1EADp S\u1EF1", description: "Nh\xE2n v\u1EADt ng\u01B0\u1EDDi, r\xE8n luy\u1EC7n v\xF5 thu\u1EADt v\xE0 ph\xE9p thu\u1EADt \u0111\u1EA7u ti\xEAn." },
+    { species: "human", id: "adept", level: 10, name: "Chi\u1EBFn Ph\xE1p S\u01B0", description: "M\u1EDF v\xF5 ph\u1EE5c chi\u1EBFn \u0111\u1EA5u, gi\xE1p vai v\xE0 ma ph\xE1p m\u1EA1nh h\u01A1n." },
+    { species: "human", id: "mage", level: 30, name: "Ph\xE1p S\u01B0 Tinh Anh", description: "\xC1o cho\xE0ng kh\u1EAFc \u1EA5n, b\u1EA3o th\u1EA1ch v\xE0 kh\u1EA3 n\u0103ng l\xE0m ch\u1EE7 nguy\xEAn t\u1ED1." },
+    { species: "human", id: "archmage", level: 60, name: "\u0110\u1EA1i Ph\xE1p S\u01B0", description: "B\u1EADc th\u1EA7y ma ph\xE1p v\u1EDBi linh ph\u1EE5c v\xE0 h\xE0o quang nguy\xEAn t\u1ED1." }
   ];
   function getEvolution(level3 = 1) {
     return [...EVOLUTIONS].reverse().find((e) => level3 >= e.level) || EVOLUTIONS[0];
@@ -10393,9 +10393,9 @@
     loi: ["#eee0ff", "#c19df3", "#9164cb", "#573f91", "#303253"]
   };
   function drawAnimeFighter(c, x, y, o = {}) {
-    const p2 = mixedFighterPose(o), form = getEvolution(o.level || 1).id, frog2 = form === "frog" || form === "warrior", horned = form === "hybrid" || form === "horned", human = form === "horned";
+    const p2 = mixedFighterPose(o), form = getEvolution(o.level || 1).id, elite = form === "mage" || form === "archmage", master = form === "archmage";
     const cloth = o.disciple ? ["#d7f8bb", "#91d4a7", "#4d9f98", "#326177", "#293e5b"] : ANIME_COLORS[o.academy] || ANIME_COLORS.hoa;
-    const skin = human ? ["#fff0db", "#ffdcbd", "#eab18d", "#bf7b72", "#754858"] : ["#e7edb4", "#c3d987", "#8fb667", "#587c59", "#365343"];
+    const skin = ["#fff0db", "#ffdcbd", "#eab18d", "#bf7b72", "#754858"];
     const pants = ["#b6c4e5", "#7c91bc", "#4d638c", "#344567", "#242f49"];
     c.save();
     c.globalAlpha *= o.alpha ?? 1;
@@ -10434,10 +10434,32 @@
     path(c, [[-6, -15], [6, -15], [6, -12], [-6, -12]], "#ead9b8");
     path(c, [[-1, -15], [2, -15], [3, -9], [1, -10], [0, -8]], cloth[3]);
     line(c, [[-5, -13.5], [5, -13.5]], "#ae8d78", 0.35);
-    if (form !== "frog") {
+    if (form !== "novice") {
       path(c, [[-7, -28], [-4, -29], [-2, -25], [-6, -23], [-9, -25]], "#d7b46e", INK4, 0.4);
       path(c, [[5, -28], [8, -27], [10, -24], [7, -22], [4, -25]], "#b9945c", INK4, 0.4);
       line(c, [[-6, -27], [-4, -27], [-3, -25]], "#fff0bd", 0.5);
+    }
+    if (elite) {
+      path(c, [[-6, -13], [-2, -12], [-5, -3], [-10, -1], [-8, -7]], cloth[3]);
+      path(c, [[3, -13], [6, -13], [9, -3], [5, -4]], cloth[2]);
+      line(c, [[-5, -10], [-7, -4], [-9, -3]], cloth[0], 0.4);
+      line(c, [[5, -10], [7, -4]], cloth[0], 0.4);
+      path(c, [[-1.5, -22], [0, -24], [1.5, -22], [0, -19.7]], "#80dfe9", INK4, 0.3);
+      oval2(c, -0.3, -22.2, 0.3, 0.5, "#eaffff");
+    }
+    if (master) {
+      c.save();
+      c.globalAlpha = 0.3;
+      c.strokeStyle = cloth[1];
+      c.lineWidth = 0.4;
+      c.beginPath();
+      c.ellipse(0, -27, 15, 20, 0, 0, TAU5);
+      c.stroke();
+      for (let i = 0; i < 6; i++) {
+        const a = i * TAU5 / 6;
+        oval2(c, Math.cos(a) * 15, -27 + Math.sin(a) * 20, 0.5, 0.5, cloth[0]);
+      }
+      c.restore();
     }
     path(c, [[-2.6, -31], [3, -31], [3, -27], [0, -25.5], [-2.5, -27]], skin[2]);
     const hy = -36;
@@ -10449,31 +10471,15 @@
     c.restore();
     oval2(c, -8.2, hy + 1, 1.6, 2.6, skin[2], INK4, 0.45);
     line(c, [[-8.5, hy], [-7.8, hy + 1], [-8.4, hy + 2]], skin[3], 0.4);
-    if (frog2) {
-      for (const [xx, yy, rx] of [[-3.8, hy - 3, 3.1], [4.6, hy - 2.5, 3.2]]) {
-        oval2(c, xx, yy, rx + 1.1, 3.8, skin[2], INK4, 0.55);
-        if (p2.blink) {
-          line(c, [[xx - rx, yy + 0.7], [xx, yy + 1.4], [xx + rx, yy + 0.4]], skin[4], 0.7);
-          continue;
-        }
-        oval2(c, xx + 0.2, yy + 0.3, rx, 2.5, "#edca70", INK4, 0.45);
-        path(c, [[xx - rx, yy], [xx + rx, yy - 0.2], [xx + rx - 0.8, yy + 1], [xx - rx + 0.5, yy + 1]], "#394638", null);
-        oval2(c, xx - 1, yy - 0.8, 0.65, 0.5, "#fff5bd");
-        line(c, [[xx - rx, yy - 1.3], [xx, yy - 2], [xx + rx, yy - 1]], skin[4], 0.75);
-      }
-      path(c, [[-6.5, hy + 3], [-1, hy + 1, 5.8, hy + 2.8], [9.3, hy + 4, 6.7, hy + 6.8], [2, hy + 9, -4.5, hy + 6.8], [-7, hy + 6, -6.5, hy + 3]], skin[1], skin[4], 0.35);
-      line(c, [[-4.6, hy + 5], [1.2, hy + 6], [6.6, hy + 4.8]], skin[4], 0.5);
-      oval2(c, 5.8, hy + 2, 0.45, 0.25, skin[4]);
-      for (const [xx, yy] of [[-5, 1], [-2, 2], [4, 1], [-6, 3]]) oval2(c, xx, hy + yy, 0.35, 0.25, skin[3]);
-    } else {
+    {
       for (const [xx, yy, rx] of [[-2.7, hy + 1, 2.7], [5, hy + 0.8, 2.15]]) {
         if (p2.blink) {
           line(c, [[xx - rx, yy + 0.5], [xx, yy + 1.2], [xx + rx, yy + 0.4]], INK4, 0.7);
           continue;
         }
         path(c, [[xx - rx, yy - 1.6], [xx, yy - 2.1, xx + rx, yy - 1], [xx + rx - 0.1, yy + 2, xx, yy + 2.5], [xx - rx + 0.4, yy + 1.9, xx - rx, yy - 1.6]], "#fff9ed", INK4, 0.45);
-        oval2(c, xx + 0.4, yy + 0.5, rx * 0.68, 2, human ? "#b97537" : "#469a91");
-        oval2(c, xx + 0.6, yy + 0.9, rx * 0.4, 1.45, human ? "#69413a" : "#27555d");
+        oval2(c, xx + 0.4, yy + 0.5, rx * 0.68, 2, o.academy === "thuy" ? "#368eaa" : o.academy === "loi" ? "#8d63b4" : "#b97537");
+        oval2(c, xx + 0.6, yy + 0.9, rx * 0.4, 1.45, "#69413a");
         oval2(c, xx + 0.6, yy + 0.4, 0.55, 1.3, INK4);
         oval2(c, xx - 0.3, yy - 0.5, 0.65, 0.7, "#ffffff");
         oval2(c, xx + 1, yy + 1.3, 0.28, 0.3, "#fff0cb");
@@ -10487,17 +10493,18 @@
       c.moveTo(-0.5, hy + 6.2);
       c.quadraticCurveTo(2, hy + 7.7, 4.3, hy + 5.7);
       c.stroke();
-      oval2(c, -4.5, hy + 4, 1.2, 0.5, human ? "#e7a4a0" : "#9aaf7a");
+      oval2(c, -4.5, hy + 4, 1.2, 0.5, "#e7a4a0");
     }
-    if (!frog2) {
-      const spikes = [[-9, hy], [-12, hy - 6], [-8, hy - 5], [-11, hy - 11], [-6, hy - 9], [-7, hy - 16], [-2, hy - 12], [2, hy - 17], [3, hy - 12], [10, hy - 14], [8, hy - 9], [13, hy - 7], [9, hy - 4], [10, hy + 1], [6, hy - 3], [3, hy - 6], [0, hy - 1], [-2, hy - 5], [-5, hy - 2], [-7, hy + 2]];
-      path(c, spikes, "#283b5b", INK4, 0.7);
-      for (const pts of [[[-9, hy - 10], [-5, hy - 9], [-5, hy - 5]], [[-6, hy - 14], [-2, hy - 11], [-2, hy - 6]], [[2, hy - 14], [1, hy - 8], [0.5, hy - 3]], [[9, hy - 12], [5, hy - 7], [4, hy - 4]], [[10, hy - 7], [7, hy - 5], [7, hy - 2]]]) path(c, pts, "#536ca0", null);
-      if (horned) for (const side of [-1, 1]) path(c, [[side * 6, hy - 10], [side * 9, hy - 15], [side * 10, hy - 20], [side * 11, hy - 15], [side * 9, hy - 9]], "#ead8a9", INK4, 0.45);
+    {
+      const spikes = [[-9, hy + 1], [-12, hy - 4], [-9, hy - 5], [-12, hy - 9, -10, hy - 12], [-7, hy - 10, -6, hy - 9], [-7, hy - 17], [-2, hy - 15, -1, hy - 12], [3, hy - 18], [4, hy - 13, 3, hy - 11], [10, hy - 15], [10, hy - 10, 7, hy - 8], [13, hy - 10], [12, hy - 5, 9, hy - 4], [11, hy + 1], [7, hy, 5, hy - 4], [3, hy - 6, 1, hy - 1], [-1, hy - 5], [-2, hy - 2, -5, hy + 1], [-5, hy - 3], [-8, hy - 1, -8, hy + 3]];
+      path(c, spikes, master ? "#bacddd" : o.academy === "hoa" ? "#39324b" : o.academy === "loi" ? "#403557" : "#283b5b", INK4, 0.7);
+      for (const pts of [[[-9, hy - 10], [-5, hy - 9], [-5, hy - 5]], [[-6, hy - 14], [-2, hy - 11], [-2, hy - 6]], [[2, hy - 14], [1, hy - 8], [0.5, hy - 3]], [[9, hy - 12], [5, hy - 7], [4, hy - 4]], [[10, hy - 7], [7, hy - 5], [7, hy - 2]]]) path(c, pts, master ? "#f1f2df" : o.academy === "hoa" ? "#766680" : "#536ca0", null);
     }
-    path(c, [[-8, hy - 6], [8.5, hy - 5], [8.5, hy - 2.8], [-8.3, hy - 3.8]], cloth[3], INK4, 0.4);
-    path(c, [[-3, hy - 6], [3.7, hy - 5.6], [3.5, hy - 2.9], [-3.1, hy - 3.4]], "#a8bdce", INK4, 0.35);
-    line(c, [[-0.3, hy - 5.3], [1.5, hy - 4.3], [-0.3, hy - 3.6], [-1.2, hy - 4.5], [-0.3, hy - 5.3]], "#f5edc9", 0.35);
+    if (o.hat !== "none") {
+      path(c, [[-8, hy - 6], [8.5, hy - 5], [8.5, hy - 2.8], [-8.3, hy - 3.8]], cloth[3], INK4, 0.4);
+      path(c, [[-3, hy - 6], [3.7, hy - 5.6], [3.5, hy - 2.9], [-3.1, hy - 3.4]], "#a8bdce", INK4, 0.35);
+      line(c, [[-0.3, hy - 5.3], [1.5, hy - 4.3], [-0.3, hy - 3.6], [-1.2, hy - 4.5], [-0.3, hy - 5.3]], "#f5edc9", 0.35);
+    }
     const H = hand(p2.nearHand), E2 = elbow(p2.nearElbow);
     limb(c, [6, -25], E2, H, 2.7, skin);
     path(c, [[4, -27], [7, -26], [E2[0] + 1, E2[1] - 1], [E2[0] - 0.8, E2[1] + 1], [4, -22]], cloth[2], INK4, 0.45);
@@ -10757,7 +10764,8 @@
       this.canvas.dataset.playerX = player2.x.toFixed(1);
       this.canvas.dataset.effects = String(combat2.fxList.length + combat2.projectiles.length + combat2.blackHoles.length);
       this.canvas.dataset.province = world2.province.id;
-      this.canvas.dataset.form = state2.level >= 60 ? "horned" : state2.level >= 30 ? "hybrid" : state2.level >= 10 ? "warrior" : "frog";
+      this.canvas.dataset.form = getEvolution(state2.level).id;
+      this.canvas.dataset.species = "human";
       this.drawCrispLabels(ox, state2, world2, player2, disciple2);
     }
     drawPlatform2D(ctx, plat, gndCols, accentCol) {
@@ -11134,6 +11142,24 @@
     { id: "follow", label: " \u0110i Theo" },
     { id: "rest", label: " Ngh\u1EC9 Ng\u01A1i" }
   ];
+  var portraitCache = /* @__PURE__ */ new Map();
+  function characterPortrait(level3, academy) {
+    const key = getEvolution(level3).id + academy;
+    if (portraitCache.has(key)) return portraitCache.get(key);
+    const cv = document.createElement("canvas");
+    cv.width = cv.height = 128;
+    const c = cv.getContext("2d"), g = c.createLinearGradient(0, 0, 128, 128);
+    g.addColorStop(0, "#31536d");
+    g.addColorStop(1, "#17253c");
+    c.fillStyle = g;
+    c.fillRect(0, 0, 128, 128);
+    c.translate(64, 232);
+    c.scale(4.4, 4.4);
+    drawAnimeFighter(c, 0, 0, { level: level3, academy, hat: "witch", animState: "idle", animTime: 0 });
+    const data = cv.toDataURL();
+    portraitCache.set(key, data);
+    return data;
+  }
   var UIManager = class {
     constructor(callbacks) {
       this.cb = callbacks;
@@ -11198,14 +11224,17 @@
     }
     updateHud(state2, world2, player2, combat2) {
       const d = state2.derived;
-      const portrait = document.getElementById("hud-portrait"), portraitSrc = state2.level >= 30 ? "assets/ui/frog-horns.svg" : "assets/ui/frog.svg";
-      if (portrait && portrait.getAttribute("src") !== portraitSrc) portrait.src = portraitSrc;
+      const portrait = document.getElementById("hud-portrait"), portraitKey = getEvolution(state2.level).id + state2.academy;
+      if (portrait && portrait.dataset.key !== portraitKey) {
+        portrait.src = characterPortrait(state2.level, state2.academy);
+        portrait.dataset.key = portraitKey;
+      }
       const journey = document.getElementById("hud-journey");
       if (journey) journey.textContent = `\u0110\xE3 h\u1EA1 ${state2.kills} qu\xE1i - Kh\xE1m ph\xE1 ${state2.visitedProvinces.length}/34 linh t\u1EC9nh`;
       const evolutionText = document.getElementById("hud-evolution");
       if (evolutionText) {
         const form = getEvolution(state2.level), next = nextEvolution(state2.level);
-        evolutionText.textContent = `${form.name}  -  ${next ? `Ti\u1EBFn h\xF3a Lv.${next.level}` : "Ti\u1EBFn h\xF3a ho\xE0n ch\u1EC9nh"}`;
+        evolutionText.textContent = `${form.name}  -  ${next ? `Th\u0103ng b\u1EADc Lv.${next.level}` : "B\u1EADc ma ph\xE1p t\u1ED1i cao"}`;
       }
       const needExp = expForNextLevel(state2.level);
       document.getElementById("hud-name").textContent = state2.playerName;

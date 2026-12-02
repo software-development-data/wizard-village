@@ -15,9 +15,9 @@ export const ANIME_COLORS={
  loi:['#eee0ff','#c19df3','#9164cb','#573f91','#303253']
 };
 export function drawAnimeFighter(c,x,y,o={}){
- const p=mixedFighterPose(o),form=getEvolution(o.level||1).id,frog=form==='frog'||form==='warrior',horned=form==='hybrid'||form==='horned',human=form==='horned';
+ const p=mixedFighterPose(o),form=getEvolution(o.level||1).id,elite=form==='mage'||form==='archmage',master=form==='archmage';
  const cloth=o.disciple?['#d7f8bb','#91d4a7','#4d9f98','#326177','#293e5b']:ANIME_COLORS[o.academy]||ANIME_COLORS.hoa;
- const skin=human?['#fff0db','#ffdcbd','#eab18d','#bf7b72','#754858']:['#e7edb4','#c3d987','#8fb667','#587c59','#365343'];
+ const skin=['#fff0db','#ffdcbd','#eab18d','#bf7b72','#754858'];
  const pants=['#b6c4e5','#7c91bc','#4d638c','#344567','#242f49'];
  c.save();c.globalAlpha*=o.alpha??1;c.translate(x,y);if(o.disciple)c.scale(.82,.82);c.scale(o.flip?-1:1,1);c.translate(p.lean*.65,-p.bob*.6);c.scale(1+p.squash*.6,1-p.squash*.6);c.lineJoin='round';c.lineCap='round';if(o.hitFlash>0)c.filter='brightness(1.5)';
  // Scarf tails carry delayed motion; the silhouette stays readable behind the arms.
@@ -41,43 +41,43 @@ export function drawAnimeFighter(c,x,y,o={}){
  for(let i=0;i<3;i++){const yy=-23+i*2.1;line(c,[[-5.5,yy],[-4.6,yy+.8],[-5.5,yy+1.4]],cloth[0],.24);}line(c,[[5.2,-23],[3.8,-18],[5.2,-17]],cloth[0],.25);line(c,[[3,-21],[5,-20],[3,-19]],cloth[1],.5);
  path(c,[[-6,-15],[6,-15],[6,-12],[-6,-12]],'#ead9b8');path(c,[[-1,-15],[2,-15],[3,-9],[1,-10],[0,-8]],cloth[3]);
  line(c,[[-5,-13.5],[5,-13.5]],'#ae8d78',.35);
- if(form!=='frog'){path(c,[[-7,-28],[-4,-29],[-2,-25],[-6,-23],[-9,-25]],'#d7b46e',INK,.4);path(c,[[5,-28],[8,-27],[10,-24],[7,-22],[4,-25]],'#b9945c',INK,.4);line(c,[[-6,-27],[-4,-27],[-3,-25]],'#fff0bd',.5);}
+ if(form!=='novice'){path(c,[[-7,-28],[-4,-29],[-2,-25],[-6,-23],[-9,-25]],'#d7b46e',INK,.4);path(c,[[5,-28],[8,-27],[10,-24],[7,-22],[4,-25]],'#b9945c',INK,.4);line(c,[[-6,-27],[-4,-27],[-3,-25]],'#fff0bd',.5);}
+ if(elite){
+  path(c,[[-6,-13],[-2,-12],[-5,-3],[-10,-1],[-8,-7]],cloth[3]);path(c,[[3,-13],[6,-13],[9,-3],[5,-4]],cloth[2]);
+  line(c,[[-5,-10],[-7,-4],[-9,-3]],cloth[0],.4);line(c,[[5,-10],[7,-4]],cloth[0],.4);
+  path(c,[[-1.5,-22],[0,-24],[1.5,-22],[0,-19.7]],'#80dfe9',INK,.3);oval(c,-.3,-22.2,.3,.5,'#eaffff');
+ }
+ if(master){
+  c.save();c.globalAlpha=.30;c.strokeStyle=cloth[1];c.lineWidth=.4;c.beginPath();c.ellipse(0,-27,15,20,0,0,TAU);c.stroke();for(let i=0;i<6;i++){const a=i*TAU/6;oval(c,Math.cos(a)*15,-27+Math.sin(a)*20,.5,.5,cloth[0]);}c.restore();
+ }
  // Neck is visible between scarf and jaw.
  path(c,[[-2.6,-31],[3,-31],[3,-27],[0,-25.5],[-2.5,-27]],skin[2]);
  const hy=-36;
  path(c,[[-8,hy-6],[-5,hy-10,0,hy-10],[7,hy-10,9,hy-5],[10,hy-1,8.7,hy+4],[6,hy+9,1.5,hy+10],[-3,hy+10,-6.7,hy+6],[-10,hy+2,-8,hy-6]],skin[2],INK,.72);
  c.save();c.clip();path(c,[[4,hy-10],[11,hy-5],[11,hy+8],[2,hy+11],[-5,hy+7],[2,hy+8],[6,hy+4]],skin[3],null);oval(c,-3,hy-2,5,6,skin[1]);c.restore();
  oval(c,-8.2,hy+1,1.6,2.6,skin[2],INK,.45);line(c,[[-8.5,hy],[-7.8,hy+1],[-8.4,hy+2]],skin[3],.4);
- if(frog){
-  // Amphibian brow and muzzle retain the hero's frog identity in the anime style.
-  for(const [xx,yy,rx]of [[-3.8,hy-3,3.1],[4.6,hy-2.5,3.2]]){
-   oval(c,xx,yy,rx+1.1,3.8,skin[2],INK,.55);if(p.blink){line(c,[[xx-rx,yy+.7],[xx,yy+1.4],[xx+rx,yy+.4]],skin[4],.7);continue;}oval(c,xx+.2,yy+.3,rx,2.5,'#edca70',INK,.45);
-   path(c,[[xx-rx,yy],[xx+rx,yy-.2],[xx+rx-.8,yy+1],[xx-rx+.5,yy+1]],'#394638',null);oval(c,xx-1,yy-.8,.65,.5,'#fff5bd');
-   line(c,[[xx-rx,yy-1.3],[xx,yy-2],[xx+rx,yy-1]],skin[4],.75);
-  }
-  path(c,[[-6.5,hy+3],[-1,hy+1,5.8,hy+2.8],[9.3,hy+4,6.7,hy+6.8],[2,hy+9,-4.5,hy+6.8],[-7,hy+6,-6.5,hy+3]],skin[1],skin[4],.35);
-  line(c,[[-4.6,hy+5],[1.2,hy+6],[6.6,hy+4.8]],skin[4],.5);oval(c,5.8,hy+2,.45,.25,skin[4]);
-  for(const [xx,yy]of [[-5,1],[-2,2],[4,1],[-6,3]])oval(c,xx,hy+yy,.35,.25,skin[3]);
- }else{
+ {
   // Three-quarter almond eyes: dark upper lash, shaded iris, pupil and two glints.
   for(const [xx,yy,rx]of [[-2.7,hy+1,2.7],[5,hy+.8,2.15]]){
    if(p.blink){line(c,[[xx-rx,yy+.5],[xx,yy+1.2],[xx+rx,yy+.4]],INK,.7);continue;}
    path(c,[[xx-rx,yy-1.6],[xx,yy-2.1,xx+rx,yy-1],[xx+rx-.1,yy+2,xx,yy+2.5],[xx-rx+.4,yy+1.9,xx-rx,yy-1.6]],'#fff9ed',INK,.45);
-   oval(c,xx+.4,yy+.5,rx*.68,2.0,human?'#b97537':'#469a91');oval(c,xx+.6,yy+.9,rx*.4,1.45,human?'#69413a':'#27555d');oval(c,xx+.6,yy+.4,.55,1.3,INK);oval(c,xx-.3,yy-.5,.65,.7,'#ffffff');oval(c,xx+1,yy+1.3,.28,.3,'#fff0cb');
+   oval(c,xx+.4,yy+.5,rx*.68,2.0,o.academy==='thuy'?'#368eaa':o.academy==='loi'?'#8d63b4':'#b97537');oval(c,xx+.6,yy+.9,rx*.4,1.45,'#69413a');oval(c,xx+.6,yy+.4,.55,1.3,INK);oval(c,xx-.3,yy-.5,.65,.7,'#ffffff');oval(c,xx+1,yy+1.3,.28,.3,'#fff0cb');
    line(c,[[xx-rx-.2,yy-1.8],[xx-.6,yy-2.4],[xx+rx+.2,yy-1.7]],INK,.85);line(c,[[xx-rx+.2,yy-3.4],[xx+rx,yy-3]],'#43404e',.7);
   }
   path(c,[[2,hy+3],[2.7,hy+4.5],[1.5,hy+4.5]],skin[3],null);c.strokeStyle=skin[4];c.lineWidth=.45;c.beginPath();c.moveTo(-.5,hy+6.2);c.quadraticCurveTo(2,hy+7.7,4.3,hy+5.7);c.stroke();
-  oval(c,-4.5,hy+4,1.2,.5,human?'#e7a4a0':'#9aaf7a');
+  oval(c,-4.5,hy+4,1.2,.5,'#e7a4a0');
  }
- if(!frog){
-  const spikes=[[-9,hy],[-12,hy-6],[-8,hy-5],[-11,hy-11],[-6,hy-9],[-7,hy-16],[-2,hy-12],[2,hy-17],[3,hy-12],[10,hy-14],[8,hy-9],[13,hy-7],[9,hy-4],[10,hy+1],[6,hy-3],[3,hy-6],[0,hy-1],[-2,hy-5],[-5,hy-2],[-7,hy+2]];
-  path(c,spikes,'#283b5b',INK,.7);
-  for(const pts of [[[ -9,hy-10],[-5,hy-9],[-5,hy-5]], [[-6,hy-14],[-2,hy-11],[-2,hy-6]], [[2,hy-14],[1,hy-8],[.5,hy-3]], [[9,hy-12],[5,hy-7],[4,hy-4]], [[10,hy-7],[7,hy-5],[7,hy-2]]])path(c,pts,'#536ca0',null);
-  if(horned)for(const side of [-1,1])path(c,[[side*6,hy-10],[side*9,hy-15],[side*10,hy-20],[side*11,hy-15],[side*9,hy-9]],'#ead8a9',INK,.45);
+ {
+  const spikes=[[-9,hy+1],[-12,hy-4],[-9,hy-5],[-12,hy-9,-10,hy-12],[-7,hy-10,-6,hy-9],[-7,hy-17],[-2,hy-15,-1,hy-12],[3,hy-18],[4,hy-13,3,hy-11],[10,hy-15],[10,hy-10,7,hy-8],[13,hy-10],[12,hy-5,9,hy-4],[11,hy+1],[7,hy,5,hy-4],[3,hy-6,1,hy-1],[-1,hy-5],[-2,hy-2,-5,hy+1],[-5,hy-3],[-8,hy-1,-8,hy+3]];
+
+  path(c,spikes,master?'#bacddd':o.academy==='hoa'?'#39324b':o.academy==='loi'?'#403557':'#283b5b',INK,.7);
+  for(const pts of [[[ -9,hy-10],[-5,hy-9],[-5,hy-5]], [[-6,hy-14],[-2,hy-11],[-2,hy-6]], [[2,hy-14],[1,hy-8],[.5,hy-3]], [[9,hy-12],[5,hy-7],[4,hy-4]], [[10,hy-7],[7,hy-5],[7,hy-2]]])path(c,pts,master?'#f1f2df':o.academy==='hoa'?'#766680':'#536ca0',null);
+
  }
  // Original magical headband emblem, not a symbol copied from the reference.
+ if(o.hat!=='none'){
  path(c,[[-8,hy-6],[8.5,hy-5],[8.5,hy-2.8],[-8.3,hy-3.8]],cloth[3],INK,.4);
- path(c,[[-3,hy-6],[3.7,hy-5.6],[3.5,hy-2.9],[-3.1,hy-3.4]],'#a8bdce',INK,.35);line(c,[[-.3,hy-5.3],[1.5,hy-4.3],[-.3,hy-3.6],[-1.2,hy-4.5],[-.3,hy-5.3]],'#f5edc9',.35);
+ path(c,[[-3,hy-6],[3.7,hy-5.6],[3.5,hy-2.9],[-3.1,hy-3.4]],'#a8bdce',INK,.35);line(c,[[-.3,hy-5.3],[1.5,hy-4.3],[-.3,hy-3.6],[-1.2,hy-4.5],[-.3,hy-5.3]],'#f5edc9',.35);}
  const H=hand(p.nearHand),E=elbow(p.nearElbow);limb(c,[6,-25],E,H,2.7,skin);
  // Sleeve cap and wrist binding frame a rounded fist, with thumb and knuckles.
  path(c,[[4,-27],[7,-26],[E[0]+1,E[1]-1],[E[0]-.8,E[1]+1],[4,-22]],cloth[2],INK,.45);

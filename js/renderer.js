@@ -1,3 +1,4 @@
+import {getEvolution} from './evolution.js';
 import { drawHDCreature, petSpecies } from "./hdCreatures.js";
 import { drawLushBackdrop, drawLushGround, drawFloatingIsland, drawForegroundGrove, drawPlatformWater } from "./lushLandscape.js";
 import { provinceVisual } from "./data/provinceVisuals.js";
@@ -246,7 +247,8 @@ export class PixelRenderer {
     this.canvas.dataset.playerX=player.x.toFixed(1);
     this.canvas.dataset.effects=String(combat.fxList.length+combat.projectiles.length+combat.blackHoles.length);
     this.canvas.dataset.province=world.province.id;
-    this.canvas.dataset.form=state.level>=60?'horned':state.level>=30?'hybrid':state.level>=10?'warrior':'frog';
+    this.canvas.dataset.form=getEvolution(state.level).id;
+    this.canvas.dataset.species="human";
 
     // 12. Lớp chữ HD sắc nét tuyệt đối
     this.drawCrispLabels(ox, state, world, player, disciple);
