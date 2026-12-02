@@ -1,9 +1,11 @@
+import { drawPixelBeast, beastAlias, BEASTS } from './pixelBeasts.js';
 const TAU=Math.PI*2;
 function material(c,x,y,r,light,base,dark){const g=c.createRadialGradient(x-r*.35,y-r*.45,.1,x,y,r);g.addColorStop(0,light);g.addColorStop(.65,base);g.addColorStop(1,dark);return g;}
 function ellipse(c,x,y,rx,ry,fill,stroke='#243b43',w=.7){c.beginPath();c.ellipse(x,y,rx,ry,0,0,TAU);c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=w;c.stroke();}}
 function shape(c,fill,fn,stroke='#243b43',w=.7){c.beginPath();fn();c.closePath();c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=w;c.stroke();}}
 function eyes(c,x,y,color='#e7d390',gap=4,blink=false){for(const dx of [-gap,gap]){ellipse(c,x+dx,y,2.0,blink?.4:2.7,'#fff6dc','#324844',.4);if(!blink){ellipse(c,x+dx+.6,y+.2,1,1.9,color,null);ellipse(c,x+dx+.8,y+.3,.45,1.4,'#173139',null);ellipse(c,x+dx+.2,y-.7,.5,.7,'#ffffff',null);}}}
 export function drawHDCreature(c,x,y,type,t=0,o={}){
+ if(beastAlias[type] || BEASTS.includes(type)) return drawPixelBeast(c,x,y,beastAlias[type]||type,t,o);
  const boss=!!o.isBoss,s=o.scale??(boss?1.8:1),phase=t*3+(o.seed||0)*.2,bob=Math.sin(phase)*1.5;
  c.save();c.globalAlpha*=o.alpha??1;c.translate(x,y);c.scale(o.flip?-s:s,s);c.translate(0,bob);c.lineCap='round';c.lineJoin='round';
  if(o.hitFlash>0)c.filter='brightness(1.6)';

@@ -1857,15 +1857,15 @@
     sprite(rows, pal, x, y, opts = {}) {
       let s = sprites.get(rows);
       if (!s) sprites.set(rows, s = rows.map((r) => [...r]));
-      const k = opts.scale ?? 1, a = opts.a ?? 1, W2 = s[0]?.length ?? 0, cache = {};
+      const k = opts.scale ?? 1, a = opts.a ?? 1, W2 = s[0]?.length ?? 0, cache2 = {};
       for (let r = 0; r < s.length; r++)
         for (let q = 0; q < s[r].length; q++) {
           const ch = s[r][q];
           if (ch === "." || ch === " ") continue;
           let c = opts.tint;
           if (c === void 0) {
-            c = cache[ch];
-            if (c === void 0) c = cache[ch] = pal[ch] === void 0 ? 0 : hex(pal[ch]);
+            c = cache2[ch];
+            if (c === void 0) c = cache2[ch] = pal[ch] === void 0 ? 0 : hex(pal[ch]);
           }
           if (!c) continue;
           const col = opts.flip ? W2 - 1 - q : q, row = opts.flipY ? s.length - 1 - r : r;
@@ -6893,6 +6893,172 @@
     }
   };
 
+  // js/pixelBeasts.js
+  var BEASTS = ["dien_thu", "ha_mo", "da_lang", "da_tru", "hac_bao", "thiet_hung", "thach_te", "huyet_doi", "kim_hat", "hac_ngac", "kiem_ho", "u_ho", "huyet_lang", "hoa_su", "thanh_loan", "loi_ung", "loi_long"];
+  var colors = ["#986247", "#58ae47", "#647080", "#423846", "#252938", "#89563c", "#89939a", "#bb2336", "#dda638", "#344e59", "#e5e9ef", "#9863d0", "#bd3544", "#eeb04e", "#2788d8", "#343d74", "#9255d1"];
+  function beastFrame(id, frame2 = 0, action = "walk") {
+    const n = BEASTS.indexOf(id);
+    if (n < 0) throw new Error("Unknown beast " + id);
+    const w = 96, h = 80, p = new Uint8Array(w * h), f = (frame2 % 4 + 4) % 4;
+    const dot2 = (x, y, k) => {
+      x = Math.round(x);
+      y = Math.round(y);
+      if (x >= 0 && x < w && y >= 0 && y < h) p[y * w + x] = k;
+    };
+    const disk2 = (x, y, rx, ry, k) => {
+      for (let b = Math.floor(y - ry); b <= y + ry; b++) for (let a = Math.floor(x - rx); a <= x + rx; a++) if (((a - x) / rx) ** 2 + ((b - y) / ry) ** 2 <= 1) dot2(a, b, k);
+    };
+    const line = (x, y, a, b, r, k) => {
+      const d = Math.max(Math.abs(a - x), Math.abs(b - y), 1);
+      for (let i = 0; i <= d; i++) disk2(x + (a - x) * i / d, y + (b - y) * i / d, r, r, k);
+    };
+    const poly2 = (v, k) => {
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        let inside = false;
+        for (let i = 0, j = v.length - 1; i < v.length; j = i++) {
+          const a = v[i], b = v[j];
+          if (a[1] > y != b[1] > y && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) inside = !inside;
+        }
+        if (inside) dot2(x, y, k);
+      }
+    };
+    const flying = [7, 14, 15].includes(n), frog = n === 1, scorpion = n === 8, bear = n === 5, dragon = [7, 16].includes(n), bird = [14, 15].includes(n);
+    const step = action === "idle" ? 0 : [-3, 1, 3, -1][f], bob = action === "walk" ? [0, -1, 0, 1][f] : 0, attack = action === "attack" ? [0, -3, 5, 1][f] : 0;
+    const by = 49 + bob - (flying ? 8 : 0), head2 = by - 13, hx = 67 + attack;
+    if (scorpion) {
+      for (let i = 0; i < 10; i++) {
+        const a = i * 0.22;
+        disk2(29 - Math.sin(a) * 19, by - 4 - i * 3, 4, 4, 2);
+        disk2(28 - Math.sin(a) * 19, by - 5 - i * 3, 2, 2, 4);
+      }
+      disk2(13, 17, 5, 4, 2);
+      dot2(14, 19, 6);
+      disk2(46, by, 20, 8, 2);
+      for (let i = 0; i < 4; i++) for (const s of [-1, 1]) {
+        line(34 + i * 7, by, 30 + i * 9, by + s * 13, 1, 2);
+        line(30 + i * 9, by + s * 13, 34 + i * 9, by + s * 18, 1, 3);
+      }
+      for (const y of [-10, 10]) {
+        line(61, by, 72, by + y, 2, 2);
+        disk2(78, by + y, 8, 5, 2);
+        line(77, by + y, 84, by + y - 3, 2, 4);
+      }
+      dot2(62, by - 3, 5);
+    } else {
+      const tails = n === 11 ? 7 : 1;
+      for (let i = 0; i < tails; i++) {
+        const ty = by - 7 - i * 4;
+        line(31, by - 1, 17 - i, ty, n === 0 ? 1 : 3, 2);
+        line(17 - i, ty, 13 + i * 2, ty - 13 + (f - 1) * 2, n === 0 ? 1 : 3, 2);
+        if (n === 11) line(13 + i * 2, ty - 13, 23 + i * 3, ty - 23, 3, 4);
+      }
+      if (flying || dragon) {
+        for (const s of [-1, 1]) {
+          const lift = [0, 7, 13, 5][f];
+          poly2([[43, by - 7], [43 + s * 29, by - 39 + lift], [43 + s * 23, by - 13 + lift], [43 + s * 10, by - 7]], 2);
+          line(43, by - 7, 43 + s * 29, by - 39 + lift, 1, 3);
+          for (let j = 0; j < 4; j++) line(44 + s * j * 5, by - 14 - j * 3 + lift / 2, 43 + s * (14 + j * 5), by - 8 + lift, 1, 4);
+        }
+      }
+      for (let i = 0; i < 4; i++) {
+        const x = [31, 41, 57, 66][i], d = i % 2 ? step : -step;
+        line(x, by + 4, x + d, by + 17, 3, i % 2 ? 2 : 3);
+        line(x + d, by + 17, x + d + 5, by + 18, 2, 4);
+      }
+      disk2(45, by - 1, frog ? 20 : 23, frog ? 12 : 13, 2);
+      disk2(51, by + 3, 16, 7, 4);
+      if (bear) {
+        disk2(47, by - 16, 16, 20, 2);
+        line(55, by - 13, 67 + step, by + 1, 5, 2);
+      }
+      if (n === 13) {
+        disk2(hx - 3, head2, 16, 18, 6);
+        for (let i = 0; i < 13; i++) {
+          const a = i * 6.28 / 13;
+          poly2([[hx - 3 + Math.cos(a) * 12, head2 + Math.sin(a) * 14], [hx - 3 + Math.cos(a + 0.2) * 21, head2 + Math.sin(a + 0.2) * 21], [hx - 3 + Math.cos(a + 0.4) * 12, head2 + Math.sin(a + 0.4) * 14]], 2);
+        }
+      }
+      disk2(hx, head2, frog ? 16 : 12, frog ? 10 : 12, 2);
+      disk2(hx + 9, head2 + 5, n === 9 ? 16 : 8, 5, 4);
+      if (!frog && !bird) {
+        poly2([[hx - 10, head2 - 7], [hx - 9, head2 - 22], [hx, head2 - 10]], 2);
+        poly2([[hx + 1, head2 - 10], [hx + 5, head2 - 20], [hx + 9, head2 - 7]], 2);
+        dot2(hx - 7, head2 - 14, 6);
+      }
+      if (frog) {
+        disk2(hx - 7, head2 - 9, 5, 6, 2);
+        disk2(hx + 6, head2 - 9, 5, 6, 2);
+        disk2(hx + 6, head2 - 10, 3, 4, 7);
+        dot2(hx + 7, head2 - 10, 1);
+        disk2(31, by + 7, 11, 8, 2);
+      }
+      if (bird) poly2([[hx + 7, head2], [hx + 19, head2 + 5], [hx + 7, head2 + 7]], 4);
+      if ([3, 6, 7, 16].includes(n)) poly2([[hx + 7, head2 + 3], [hx + 15, head2 - 11], [hx + 14, head2 + 4]], 7);
+      if ([3, 7].includes(n)) poly2([[hx + 8, head2 + 8], [hx + 10, head2 + 1], [hx + 13, head2 + 8]], 7);
+      if ([2, 4, 12].includes(n)) for (let i = 0; i < 6; i++) poly2([[49 + i * 2, by - 13], [51 + i * 2, by - 21 + i], [53 + i * 2, by - 11]], 3);
+      if ([5, 6].includes(n)) for (let i = 0; i < 3; i++) {
+        poly2([[27 + i * 10, by - 15], [34 + i * 10, by - 20], [41 + i * 10, by - 12], [36 + i * 10, by - 2], [27 + i * 10, by - 4]], 3);
+        line(29 + i * 10, by - 13, 35 + i * 10, by - 16, 1, 7);
+      }
+      if (n === 4) line(31, by - 5, 57, by - 3, 1, 3);
+      if (n === 12) for (let i = 0; i < 4; i++) poly2([[28 + i * 6, by - 12], [30 + i * 6, by - 23], [34 + i * 6, by - 10]], 2);
+      if (n === 15) for (let i = 0; i < 4; i++) line(27 + i * 6, by - 28, 32 + i * 5, by - 15, 1, 7);
+      if (n === 16) for (let i = 0; i < 5; i++) poly2([[28 + i * 6, by - 12], [30 + i * 6, by - 22], [34 + i * 6, by - 12]], 4);
+      if (n === 10) for (let i = 0; i < 6; i++) line(28 + i * 6, by - 11, 32 + i * 5, by - 1, 1, 3);
+      if (n === 0) {
+        disk2(hx - 8, head2 - 9, 5, 6, 6);
+        line(25, by, 17, by - 8, 1, 3);
+      }
+      if ([1, 9, 16].includes(n)) for (let i = 0; i < 12; i++) dot2(29 + i * 13 % 35, by - 10 + i * 7 % 16, 3);
+      disk2(hx + 5, head2 - 3, 3, 2, 7);
+      dot2(hx + 6, head2 - 3, 1);
+      dot2(hx + 12, head2 + 4, 1);
+      line(hx + 5, head2 + 9, hx + 12, head2 + 9, 0.6, 1);
+    }
+    const source = p.slice();
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+      const i = y * w + x;
+      if (source[i] === 2) {
+        if (!source[i - w] || !source[i - 2 * w]) p[i] = 4;
+        else if (y > by + 3) p[i] = 3;
+        else if ((x * 17 + y * 31) % 29 === 0) p[i] = 3;
+      }
+      if (!source[i] && [source[i - 1], source[i + 1], source[i - w], source[i + w]].some(Boolean)) p[i] = 1;
+    }
+    const tint = (hex2, f2) => "#" + hex2.slice(1).match(/../g).map((v) => Math.min(255, Math.round(parseInt(v, 16) * f2)).toString(16).padStart(2, "0")).join("");
+    return { width: w, height: h, pixels: p, palette: ["transparent", "#20212d", colors[n], tint(colors[n], 0.63), tint(colors[n], 1.35), "#78e8b7", "#d86a78", "#f5f1d6"] };
+  }
+  var cache = /* @__PURE__ */ new Map();
+  function drawPixelBeast(ctx, x, y, id, t = 0, o = {}) {
+    const action = o.hitFlash > 0 ? "hurt" : o.attackTimer > 0 ? "attack" : "walk", frame2 = Math.floor(t * 10 + (o.seed || 0)) % 4, key = id + action + frame2;
+    let canvas2 = cache.get(key);
+    if (!canvas2) {
+      const s = beastFrame(id, frame2, action);
+      canvas2 = document.createElement("canvas");
+      canvas2.width = s.width;
+      canvas2.height = s.height;
+      const c = canvas2.getContext("2d");
+      for (let y2 = 0; y2 < s.height; y2++) for (let x2 = 0; x2 < s.width; x2++) {
+        const k = s.pixels[y2 * s.width + x2];
+        if (k) {
+          c.fillStyle = s.palette[k];
+          c.fillRect(x2, y2, 1, 1);
+        }
+      }
+      cache.set(key, canvas2);
+    }
+    ctx.save();
+    ctx.globalAlpha *= o.alpha ?? 1;
+    ctx.translate(x, y);
+    const scale2 = (o.scale ?? (o.isBoss ? 1.8 : 1)) * 0.58;
+    ctx.scale(o.flip ? -scale2 : scale2, scale2);
+    ctx.imageSmoothingEnabled = false;
+    if (o.hitFlash > 0) ctx.filter = "brightness(1.7)";
+    ctx.drawImage(canvas2, -48, -69);
+    ctx.restore();
+  }
+  var beastAlias = { cat: "hac_bao", frog: "ha_mo", hound: "da_lang", fox: "u_ho", dragon: "loi_long", lion: "hoa_su", eagle: "loi_ung", phoenix: "thanh_loan", bird: "thanh_loan", snake: "hac_ngac", shark: "hac_ngac", whale: "thach_te" };
+
   // js/hdCreatures.js
   var TAU2 = Math.PI * 2;
   function material(c, x, y, r, light, base, dark) {
@@ -6936,6 +7102,7 @@
     }
   }
   function drawHDCreature(c, x, y, type, t = 0, o = {}) {
+    if (beastAlias[type] || BEASTS.includes(type)) return drawPixelBeast(c, x, y, beastAlias[type] || type, t, o);
     const boss = !!o.isBoss, s = o.scale ?? (boss ? 1.8 : 1), phase = t * 3 + (o.seed || 0) * 0.2, bob = Math.sin(phase) * 1.5;
     c.save();
     c.globalAlpha *= o.alpha ?? 1;
@@ -7665,7 +7832,7 @@
   }
   var MonsterRenderer = class {
     draw(ctx, enemy, time) {
-      const type = enemy.isBoss && enemy.name.includes("C\xF3c") ? "frog" : enemy.fx;
+      const type = enemy.spriteId || (enemy.isBoss && enemy.name.includes("C\xF3c") ? "ha_mo" : { bat: "huyet_doi", bird: "thanh_loan", butterfly: "thanh_loan", "flying-skull": "loi_ung", wisp: "loi_ung", ghost: "u_ho", eyeball: "loi_ung", jellyfish: "huyet_doi", "spirit-flame": "thanh_loan", "arcane-orb": "loi_ung" }[enemy.fx] || ["dien_thu", "da_lang", "da_tru", "thiet_hung", "thach_te", "kim_hat", "hac_ngac", "kiem_ho", "huyet_lang", "hoa_su", "loi_long"][Math.abs(Math.floor(enemy.seed || 0)) % 11]);
       drawHDCreature(ctx, enemy.x, enemy.y, type, time, enemy);
       if (enemy.slowTimer > 0) {
         ctx.save();
