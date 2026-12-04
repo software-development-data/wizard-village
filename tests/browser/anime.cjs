@@ -1,6 +1,6 @@
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox']});const p=await b.newPage({viewport:{width:1440,height:900}});await p.goto(process.env.GAME_URL||'http://127.0.0.1:3000');const result=await p.evaluate(async()=>{
- const {drawAnimeFighter}=await import('/js/animeFighter.js');const sample=document.createElement('canvas');sample.width=sample.height=160;const s=sample.getContext('2d'),hashes=[];let states=0;
+ const {drawPixelFighter:drawAnimeFighter}=await import('/js/pixelCharacter.js');const sample=document.createElement('canvas');sample.width=sample.height=160;const s=sample.getContext('2d'),hashes=[];let states=0;
  const hash=()=>{const a=s.getImageData(0,0,160,160).data;let h=2166136261;for(const x of a)h=Math.imul(h^x,16777619);if(!a.some((v,i)=>i%4===3&&v))throw Error('Empty sprite');return h;};
  for(const level of [1,10,30,60])for(const animState of ['idle','walk','attack','cast','jump','fly','dash'])for(const flip of [false,true]){s.clearRect(0,0,160,160);s.save();s.translate(80,143);s.scale(2,2);drawAnimeFighter(s,0,0,{level,animState,flip,animTime:.13,actionTime:.13});s.restore();hash();states++;}
  for(const level of [1,10,30,60]){s.clearRect(0,0,160,160);s.save();s.translate(80,143);s.scale(2,2);drawAnimeFighter(s,0,0,{level,animState:'idle',animTime:0});s.restore();hashes.push(hash());}if(new Set(hashes).size!==4)throw Error('Evolution looks identical');

@@ -1584,7 +1584,7 @@
         T2(i + 0.8, k, STEEL.woodD);
       }
       const tipA = T2.at(-1, -17), tipB = T2.at(-1, 17), mid = q.pull ? off2 : T2.at(-1, 0);
-      const line2 = (A, B2, c) => {
+      const line = (A, B2, c) => {
         const n = Math.max(2, Math.ceil(len(sub(B2, A)) / 0.4)), Z = STEEL.a;
         for (let k = 0; k <= n; k++) {
           const P2 = add(A, mul(sub(B2, A), k / n)), wx = Math.round(P2[0]), wy = Math.round(P2[1]), idx = (OY - wy) * BW + (OX + wx);
@@ -1592,11 +1592,11 @@
           plot(idx, P2[2] + 0.05, 2, PART.weapon, 2, wx, wy, c ?? Z);
         }
       };
-      line2(tipA, mid);
-      line2(tipB, mid);
+      line(tipA, mid);
+      line(tipB, mid);
       if (q.nocked) {
         const nock = mid, tip = T2.at(13, 0);
-        line2(nock, tip, STEEL.wood);
+        line(nock, tip, STEEL.wood);
         for (let i = 9; i <= 13; i += 0.4) for (let k = -(13 - i) * 0.45; k <= (13 - i) * 0.45; k += 0.4) T2(i, k, STEEL.hi);
       }
     } },
@@ -2451,7 +2451,7 @@
     const pts = [HAND, ...HOPS], hit = HOPS.map(() => false), popped = HOPS.map(() => false);
     const ground = HOPS.map(([x]) => x + R5.range(-5, 5));
     let t = 0;
-    const shape3 = (i, f, salt = 0) => {
+    const shape4 = (i, f, salt = 0) => {
       const r = rng(o.seed, 31 + salt, i, f), [x0, y0] = pts[i], [x1, y1] = pts[i + 1], L = Math.hypot(x1 - x0, y1 - y0);
       return bowed(r, x0, y0, x1, y1, -L * r.range(0.05, 0.15), 0.2, 0.08);
     };
@@ -2526,7 +2526,7 @@
         for (const [i, [x, y]] of HOPS.entries()) {
           const t0 = WIND + i * GAP, [x0, y0] = pts[i];
           if (t >= t0 && t < on(i)) {
-            const u = ease.outQuad((t - t0) / LEAP), b = shape3(i, -1), trunk = { paths: [b.paths[0]] };
+            const u = ease.outQuad((t - t0) / LEAP), b = shape4(i, -1), trunk = { paths: [b.paths[0]] };
             stroke(p2, trunk, 1, C, 0.75, { upTo: u });
             const tp = b.paths[0].pts, [hx, hy] = tp[Math.min(tp.length - 1, Math.floor(u * (tp.length - 1)))];
             p2.circle(hx, hy, 2, WHITE);
@@ -2534,9 +2534,9 @@
           }
           const k = level(i, t);
           if (k > 0) {
-            stroke(p2, shape3(i, f2), k, C, 0.75);
+            stroke(p2, shape4(i, f2), k, C, 0.75);
           } else if (t >= off(i) + BREAK && t < off(i) + BREAK + 0.35) {
-            const g = 1 - (t - off(i) - BREAK) / 0.35, b = shape3(i, Math.floor((off(i) + BREAK) * 15));
+            const g = 1 - (t - off(i) - BREAK) / 0.35, b = shape4(i, Math.floor((off(i) + BREAK) * 15));
             trace(p2, b.paths[0].pts, g > 0.5 ? C[4] : C[2], g * 0.9);
           }
           const a = t - on(i);
@@ -9024,25 +9024,25 @@
     g.addColorStop(1, dark);
     return g;
   }
-  function ellipse(c, x, y, rx, ry, fill, stroke3 = "#243b43", w = 0.7) {
+  function ellipse(c, x, y, rx, ry, fill, stroke4 = "#243b43", w = 0.7) {
     c.beginPath();
     c.ellipse(x, y, rx, ry, 0, 0, TAU2);
     c.fillStyle = fill;
     c.fill();
-    if (stroke3) {
-      c.strokeStyle = stroke3;
+    if (stroke4) {
+      c.strokeStyle = stroke4;
       c.lineWidth = w;
       c.stroke();
     }
   }
-  function shape(c, fill, fn, stroke3 = "#243b43", w = 0.7) {
+  function shape(c, fill, fn, stroke4 = "#243b43", w = 0.7) {
     c.beginPath();
     fn();
     c.closePath();
     c.fillStyle = fill;
     c.fill();
-    if (stroke3) {
-      c.strokeStyle = stroke3;
+    if (stroke4) {
+      c.strokeStyle = stroke4;
       c.lineWidth = w;
       c.stroke();
     }
@@ -9363,7 +9363,7 @@
   // js/animeVillage.js
   var INK3 = "#39465b";
   var TAU3 = Math.PI * 2;
-  function p(c, pts, col, line2 = INK3, w = 0.55) {
+  function p(c, pts, col, line = INK3, w = 0.55) {
     c.beginPath();
     pts.forEach((a, i) => {
       if (!i) c.moveTo(a[0], a[1]);
@@ -9374,8 +9374,8 @@
     c.closePath();
     c.fillStyle = col;
     c.fill();
-    if (line2) {
-      c.strokeStyle = line2;
+    if (line) {
+      c.strokeStyle = line;
       c.lineWidth = w;
       c.stroke();
     }
@@ -10070,14 +10070,14 @@
 
   // js/scenery2d.js
   var TAU4 = Math.PI * 2;
-  function shape2(c, points, fill, stroke3 = "#253749") {
+  function shape2(c, points, fill, stroke4 = "#253749") {
     c.beginPath();
     points.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y));
     c.closePath();
     c.fillStyle = fill;
     c.fill();
-    if (stroke3) {
-      c.strokeStyle = stroke3;
+    if (stroke4) {
+      c.strokeStyle = stroke4;
       c.lineWidth = 0.7;
       c.stroke();
     }
@@ -10402,68 +10402,199 @@
     return out;
   }
 
-  // js/animeFighter.js
+  // js/illustratedFighter.js
   var TAU5 = Math.PI * 2;
-  var INK4 = "#252e47";
-  function path(c, pts, fill, line2 = INK4, w = 0.6) {
+  var INK4 = "#263044";
+  var heads = /* @__PURE__ */ new Map();
+  var COLORS = { hoa: ["#f9dcac", "#dba076", "#a95350", "#653c50", "#e7bf79"], thuy: ["#c9e9e8", "#7cb8c5", "#3b6a90", "#2b3c64", "#c7c5a0"], loi: ["#e7d7f0", "#b6a4cd", "#6b558c", "#383653", "#d5bb87"] };
+  function shape3(c, p2, fill, outline = INK4, w = 0.42) {
     c.beginPath();
-    pts.forEach((p2, i) => {
-      if (!i) c.moveTo(p2[0], p2[1]);
-      else if (p2.length === 4) c.quadraticCurveTo(...p2);
-      else if (p2.length === 6) c.bezierCurveTo(...p2);
-      else c.lineTo(...p2);
+    p2.forEach((a, i) => {
+      if (!i) c.moveTo(a[0], a[1]);
+      else if (a.length === 4) c.quadraticCurveTo(...a);
+      else if (a.length === 6) c.bezierCurveTo(...a);
+      else c.lineTo(...a);
     });
     c.closePath();
     c.fillStyle = fill;
     c.fill();
-    if (line2) {
+    if (outline) {
       c.lineWidth = w;
-      c.strokeStyle = line2;
+      c.strokeStyle = outline;
       c.stroke();
     }
   }
-  function oval2(c, x, y, rx, ry, col, line2 = null, w = 0.4) {
+  function ellipse2(c, x, y, rx, ry, col, outline = null, w = 0.3) {
     c.beginPath();
     c.ellipse(x, y, rx, ry, 0, 0, TAU5);
     c.fillStyle = col;
     c.fill();
-    if (line2) {
-      c.strokeStyle = line2;
+    if (outline) {
+      c.strokeStyle = outline;
       c.lineWidth = w;
       c.stroke();
     }
   }
-  function line(c, pts, col = INK4, w = 0.4) {
+  function stroke3(c, p2, col, w = 0.3) {
     c.beginPath();
-    pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y));
+    p2.forEach((a, i) => {
+      if (!i) c.moveTo(...a);
+      else if (a.length === 4) c.quadraticCurveTo(...a);
+      else if (a.length === 6) c.bezierCurveTo(...a);
+      else c.lineTo(...a);
+    });
     c.strokeStyle = col;
     c.lineWidth = w;
     c.stroke();
   }
-  function limb(c, a, b, d, r, pal) {
-    const vs = [a, b, d], L = [], R5 = [];
-    vs.forEach(([x, y], i) => {
-      const p2 = vs[Math.max(0, i - 1)], n = vs[Math.min(2, i + 1)], dx = n[0] - p2[0], dy = n[1] - p2[1], len2 = Math.hypot(dx, dy) || 1, rr = r * [1, 0.87, 0.68][i];
-      L.push([x - dy / len2 * rr, y + dx / len2 * rr]);
-      R5.push([x + dy / len2 * rr, y - dx / len2 * rr]);
-    });
-    path(c, [L[0], [L[1][0], L[1][1], L[2][0], L[2][1]], R5[2], [R5[1][0], R5[1][1], R5[0][0], R5[0][1]]], pal[2]);
+  function linear(c, x, y, xx, yy, colors) {
+    const g = c.createLinearGradient(x, y, xx, yy);
+    colors.forEach((v, i) => g.addColorStop(i / (colors.length - 1), v));
+    return g;
+  }
+  function radial(c, x, y, r, colors) {
+    const g = c.createRadialGradient(x - r * 0.25, y - r * 0.25, 0.1, x, y, r);
+    colors.forEach((v, i) => g.addColorStop(i / (colors.length - 1), v));
+    return g;
+  }
+  function headSurface(form, academy, hat, blink, focus) {
+    const key2 = [form, academy, hat, blink, focus].join(":");
+    if (heads.has(key2)) return heads.get(key2);
+    const cv = document.createElement("canvas");
+    cv.width = 240;
+    cv.height = 248;
+    const c = cv.getContext("2d");
+    c.scale(8, 8);
+    c.translate(15, 23);
+    c.lineCap = "round";
+    c.lineJoin = "round";
+    const master = form === "archmage", hair = master ? ["#f5e9d1", "#c4cbd2", "#8697b0", "#4c5b78"] : academy === "hoa" ? ["#a19ca9", "#685d75", "#38354d", "#202b40"] : academy === "loi" ? ["#aaa3bf", "#71688c", "#403c5c", "#272c44"] : ["#9caecc", "#5c779d", "#304762", "#202e45"];
+    shape3(c, [[-8.8, 1], [-11, -3, -9.8, -8.8], [-10.5, -13, -6.3, -16], [-3, -20, 2, -18], [6.5, -20, 10, -15], [13, -11, 10.3, -6], [12, -2, 9, 2], [7, 5, 5.5, 7], [-4, 8, -8.8, 1]], linear(c, -8, -17, 8, 4, [hair[1], hair[2], hair[3]]), INK4, 0.55);
+    shape3(c, [[-7.9, -7], [-5, -11, 1, -10.1], [6.7, -10.3, 8.7, -5.6], [9.8, -1.9, 8.3, 3.3], [7, 7, 2.1, 9.2], [-1.2, 10, -5.4, 6.3], [-8.5, 3, -7.9, -7]], radial(c, -2, -2, 14, ["#fff0d7", "#f0c4a2", "#d49680", "#ad7070"]), "#624c51", 0.44);
     c.save();
     c.clip();
-    path(c, [[a[0], a[1] - r], [b[0] + r * 0.5, b[1]], [d[0] + r, d[1]], [d[0] - r, d[1]], [b[0] - r, b[1]], [a[0] - r, a[1] + r]], pal[3], null);
-    line(c, [[a[0] - r * 0.4, a[1]], [b[0] - r * 0.5, b[1]], [d[0] - r * 0.3, d[1]]], pal[1], 0.65);
+    shape3(c, [[5, -10], [11, -6], [10, 6], [3, 10], [-2, 8.6], [3.7, 6.4, 5.9, 2], [6.8, -3, 5, -10]], "#bd7b7950", null);
+    shape3(c, [[-6, 3], [-2, 6, 0.7, 7.1], [4.1, 7.8, 5.9, 5], [3.8, 9, -0.3, 8.9], [-5, 7, -6, 3]], "#fff0c933", null);
+    c.restore();
+    ellipse2(c, -8, 1, 1.7, 2.7, linear(c, -10, -1, -7, 3, ["#f2c6a0", "#c58b7a"]), "#695354");
+    stroke3(c, [[-8.6, -0.2], [-7.4, 0.2, -8.1, 2]], "#a46f6b", 0.35);
+    for (const [x, y, rx] of [[-2.55, 0.8, 2.9], [4.6, 0.65, 2.3]]) {
+      if (blink) {
+        stroke3(c, [[x - rx, y], [x, y + 1.1, x + rx, y - 0.2]], "#3c354a", 0.65);
+        continue;
+      }
+      shape3(c, [[x - rx, y - 1.45], [x - 0.7, y - 2.5, x + rx, y - 1.1], [x + rx - 0.1, y + 1.7, x + 0.4, y + 2.3], [x - rx + 0.3, y + 2, x - rx, y - 1.45]], linear(c, x, y - 2, x, y + 3, ["#d5d9dc", "#fffaf0", "#efe5d3"]), "#5f4d58", 0.34);
+      const eye2 = academy === "thuy" ? ["#b8f1e3", "#4f9cb6", "#315c82"] : academy === "loi" ? ["#dcb6ef", "#9876b6", "#55456d"] : ["#f7d498", "#b98c50", "#674d4f"];
+      c.save();
+      c.beginPath();
+      c.ellipse(x + 0.45, y + 0.4, rx * 0.64, 2.05, 0, 0, TAU5);
+      c.clip();
+      c.fillStyle = linear(c, 0, y - 2, 0, y + 2.6, [eye2[2], eye2[1], eye2[0]]);
+      c.fillRect(x - rx, y - 2.3, rx * 2, 5);
+      for (let i = 0; i < 12; i++) {
+        const a = i * TAU5 / 12;
+        stroke3(c, [[x + 0.45 + Math.cos(a) * 0.7, y + 0.4 + Math.sin(a) * 0.9], [x + 0.45 + Math.cos(a) * rx * 0.61, y + 0.4 + Math.sin(a) * 1.9]], i % 2 ? eye2[2] : eye2[0], 0.1);
+      }
+      ellipse2(c, x + 0.5, y + 0.25, 0.56, 1.45, "#283140");
+      c.restore();
+      ellipse2(c, x - 0.3, y - 0.6, 0.75, 0.68, "#fffdf4");
+      ellipse2(c, x + 1.1, y + 1.2, 0.29, 0.32, "#fbefd4");
+      stroke3(c, [[x - rx - 0.15, y - 1.4], [x - 0.5, y - 2.35, x + rx + 0.15, y - 1.1]], "#303047", 0.72);
+      stroke3(c, [[x - rx + 0.1, y - (focus ? x < 0 ? 3.4 : 2.5 : 3.3)], [x + 0.2, y - 3.6, x + rx, y - (focus ? x < 0 ? 2.5 : 3.4 : 3.1)]], hair[3], 0.55);
+    }
+    stroke3(c, [[1.9, 2.9], [2.8, 4.4], [1.7, 4.65]], "#ba8275", 0.24);
+    stroke3(c, [[-0.6, 6.1], [1.9, 7.4, 4.4, 5.9]], "#995f64", 0.36);
+    stroke3(c, [[0.3, 7.3], [2.1, 7.8, 3.2, 7]], "#ffe6c0", 0.26);
+    ellipse2(c, -4.8, 4.1, 1.3, 0.7, "#e9999333");
+    const locks = [
+      [[-9.3, -2], [-11.8, -8, -7.5, -13], [-6.4, -16, -4.4, -18.1], [-5.6, -10, -3.8, -7], [-5.5, -2.6, -7.4, 1.8], [-7.7, -2, -9.3, -2]],
+      [[-8, -9], [-6.9, -17, -1.4, -19.6], [-3.5, -14, -1, -12.4], [-0.7, -7.3, -4.8, -3.8], [-4.8, -8.2, -8, -9]],
+      [[-3.3, -13], [-0.6, -21.2, 5, -20.1], [1.6, -17.5, 3.6, -14.5], [3.2, -8.2, -1, -4.6], [-0.9, -9.5, -3.3, -13]],
+      [[1.3, -13.8], [6, -20, 10.7, -17], [8.8, -16.4, 8, -12.2], [6.4, -8.2, 3.3, -6.2], [5, -11.5, 1.3, -13.8]],
+      [[6.7, -12.8], [11, -16.5, 13, -12.2], [10.4, -12.8, 9.9, -8.4], [9.9, -5.6, 7.2, -3.1], [7.9, -8, 6.7, -12.8]],
+      [[-4, -8], [-3.5, -13, 0.4, -13], [2.3, -9.3, -0.2, -5.2], [-1.6, -2.4, -3.1, -1.1], [-2.8, -5.6, -4, -8]],
+      [[2, -9.5], [5.1, -13.6, 7.8, -10.6], [8.2, -6.5, 5, -2.7], [4.9, -6.7, 2, -9.5]],
+      [[8, -6], [11.7, -7.1, 10.2, -1.2], [9.9, 1.6, 8.4, 3.9], [8.7, -0.3, 7.5, -1.5], [8, -6]]
+    ];
+    locks.forEach((pts, i) => {
+      shape3(c, pts, linear(c, -6, -19, 8, 1, [hair[0], hair[1], hair[2], hair[3]]), "#273147", 0.36);
+      c.save();
+      c.clip();
+      const bx = -8 + i * 2.6;
+      stroke3(c, [[bx, -18], [bx - 3, -12, bx + 0.5, -7], [bx + 1, -4, bx - 1, -1]], hair[0] + "88", 0.25);
+      stroke3(c, [[bx + 1, -17], [bx - 1, -10, bx + 2, -5]], hair[3] + "88", 0.19);
+      c.restore();
+    });
+    if (hat !== "none") {
+      const band2 = COLORS[academy] || COLORS.hoa;
+      shape3(c, [[-8.5, -5.8], [-0.5, -6.4, 8.4, -4.7], [8.8, -2.8], [0, -4.2, -8.3, -3.8]], linear(c, 0, -6, 0, -3, [band2[1], band2[2], band2[3]]), "#344052", 0.33);
+      shape3(c, [[-3, -5.9], [3.8, -5.3], [3.7, -3.1], [-3.2, -3.6]], linear(c, -2, -6, 2, -3, ["#e2ebea", "#94afc1", "#5f7d96"]), "#455169", 0.28);
+      stroke3(c, [[-0.3, -5.1], [1.1, -4.1], [-0.3, -3.7], [-1, -4.5], [-0.3, -5.1]], "#fff1c6", 0.22);
+    }
+    heads.set(key2, cv);
+    return cv;
+  }
+  function limb(c, a, b, d, width, colors, kind = "arm") {
+    const nodes = [], left = [], right = [], profile = kind === "leg" ? [1, 1.14, 0.8, 0.72, 0.91, 0.7, 0.52] : [0.82, 0.98, 0.72, 0.63, 0.82, 0.6, 0.43];
+    for (let i = 0; i <= 32; i++) {
+      const t = i / 32, u = t < 0.5 ? t * 2 : (t - 0.5) * 2, A = t < 0.5 ? a : b, B2 = t < 0.5 ? b : d;
+      nodes.push([A[0] + (B2[0] - A[0]) * u, A[1] + (B2[1] - A[1]) * u]);
+    }
+    nodes.forEach(([x, y], i) => {
+      const prev = nodes[Math.max(0, i - 1)], next = nodes[Math.min(32, i + 1)], dx2 = next[0] - prev[0], dy2 = next[1] - prev[1], len3 = Math.hypot(dx2, dy2) || 1, at7 = i / 32 * 6, k = Math.min(5, Math.floor(at7)), r = width * (profile[k] + (profile[k + 1] - profile[k]) * (at7 - k));
+      left.push([x - dy2 / len3 * r, y + dx2 / len3 * r]);
+      right.push([x + dy2 / len3 * r, y - dx2 / len3 * r]);
+    });
+    shape3(c, [...left, ...right.reverse()], linear(c, a[0] - width, a[1], d[0] + width, d[1], colors), "#414052", 0.27);
+    c.save();
+    c.clip();
+    stroke3(c, [[a[0] - width * 0.35, a[1]], [b[0] - width * 0.35, b[1], d[0] - width * 0.2, d[1]]], colors[0] + "66", 0.4);
+    stroke3(c, [[a[0] + width * 0.5, a[1] + 0.5], [b[0] + width * 0.45, b[1] + 0.3, d[0] + width * 0.25, d[1] - 0.5]], colors[3] + "88", 0.45);
+    c.restore();
+    const dx = d[0] - a[0], dy = d[1] - a[1], len2 = Math.hypot(dx, dy) || 1, nx = -dy / len2, ny = dx / len2;
+    stroke3(c, [[b[0] - nx * width * 0.4, b[1] - ny * width * 0.4], [b[0] - 0.2, b[1] + 0.3], [b[0] + nx * width * 0.4, b[1] + ny * width * 0.4]], colors[3] + "77", 0.2);
+  }
+  function fist(c, wrist, elbow, colors) {
+    const angle = Math.atan2(wrist[1] - elbow[1], wrist[0] - elbow[0]);
+    c.save();
+    c.translate(...wrist);
+    c.rotate(angle);
+    shape3(c, [[-0.8, -1.1], [0.3, -1.7, 1.5, -1.25], [2.2, -0.8, 2.05, 0.2], [2, 1.2, 1.1, 1.45], [-0.6, 1.3], [-1.2, 0.6, -0.8, -1.1]], linear(c, -1, -1.4, 2, 1.5, colors), "#775d66", 0.26);
+    shape3(c, [[-0.6, -1], [0.6, -1.6, 1, -0.6], [0.7, 0.2, -0.25, 0.25], [-1, 0.05, -0.6, -1]], colors[1], null);
+    for (const yy of [-0.72, -0.12, 0.47]) stroke3(c, [[1.3, yy], [1.8, yy + 0.1]], colors[3], 0.15);
+    stroke3(c, [[-1.15, -1], [-1.15, 1]], "#738198", 0.65);
     c.restore();
   }
-  var ANIME_COLORS = {
-    hoa: ["#ffe8bf", "#ffb467", "#f17b32", "#b84239", "#64283f"],
-    thuy: ["#c7faff", "#73d5fa", "#3299d2", "#245598", "#243458"],
-    loi: ["#eee0ff", "#c19df3", "#9164cb", "#573f91", "#303253"]
-  };
-  function drawAnimeFighter(c, x, y, o = {}) {
-    const p2 = mixedFighterPose(o), form = getEvolution(o.level || 1).id, elite = form === "mage" || form === "archmage", master = form === "archmage";
-    const cloth = o.disciple ? ["#d7f8bb", "#91d4a7", "#4d9f98", "#326177", "#293e5b"] : ANIME_COLORS[o.academy] || ANIME_COLORS.hoa;
-    const skin = ["#fff0db", "#ffdcbd", "#eab18d", "#bf7b72", "#754858"];
-    const pants = ["#b6c4e5", "#7c91bc", "#4d638c", "#344567", "#242f49"];
+  function castingHand(c, wrist, elbow, colors) {
+    c.save();
+    c.translate(...wrist);
+    c.rotate(Math.atan2(wrist[1] - elbow[1], wrist[0] - elbow[0]));
+    const fill = linear(c, -1, -2, 3, 2, colors);
+    shape3(c, [[-1, -1.15], [0.5, -1.7, 1.6, -1.3], [2.1, -0.8, 1.9, 0.6], [1.1, 1.6, -0.5, 1.25], [-1, -1.15]], fill, "#775d66", 0.24);
+    const fingers = [[1, -1, 3.8, -2.1], [1.6, -0.5, 4.6, -0.9], [1.7, 0.1, 4.4, 0.35], [1.4, 0.7, 3.7, 1.5]];
+    for (const [x, y, xx, yy] of fingers) {
+      stroke3(c, [[x, y], [(x + xx) * 0.5, y, xx, yy]], "#936c70", 0.7);
+      stroke3(c, [[x, y], [(x + xx) * 0.5, y, xx, yy]], colors[1], 0.43);
+    }
+    stroke3(c, [[0.3, -0.8], [0.1, -2, -0.7, -2.45]], "#936c70", 0.85);
+    stroke3(c, [[0.3, -0.8], [0.1, -2, -0.7, -2.45]], colors[1], 0.56);
+    stroke3(c, [[-1.05, -1.05], [-1.05, 1]], "#738198", 0.65);
+    c.restore();
+  }
+  function boot(c, F, K2, far, air) {
+    if (!air && F[1] > -2.6) ellipse2(c, F[0] + 1, F[1] + 1.7, 4.1, 0.55, "#182b3744");
+    c.save();
+    c.translate(F[0], F[1]);
+    if (air) c.rotate(Math.max(-0.25, Math.min(0.3, (F[0] - K2[0]) * 0.025)));
+    shape3(c, [[-1.8, -4.8], [1.9, -4.8], [2.1, -2.6, 2.8, -1.3], [5.4, -0.6, 5, 0.8], [4.3, 1.45, 2.1, 1.35], [-2.5, 1.2], [-3, -0.1, -2.1, -1.1], [-1.8, -4.8]], linear(c, -2, -4, 4, 1, far ? ["#5c5e6c", "#3c4557", "#273349"] : ["#89818a", "#555766", "#303d53"]), "#313c50", 0.3);
+    stroke3(c, [[-2.2, 0.75], [0.5, 1.1, 4.5, 0.8]], "#a7b6c4", 0.32);
+    for (let j = 0; j < 4; j++) stroke3(c, [[-1.55, -4.4 + j * 0.65], [1.6, -4.05 + j * 0.65]], j % 2 ? "#b3b7bd" : "#ded5c4", 0.23);
+    stroke3(c, [[1.8, -1.6], [3, -1.1, 3.5, -0.4]], "#a6a2a7", 0.22);
+    c.restore();
+  }
+  function drawIllustratedFighter(c, x, y, o = {}) {
+    const p2 = mixedFighterPose(o), form = getEvolution(o.level || 1).id, elite = ["mage", "archmage"].includes(form), master = form === "archmage";
+    const pal = o.disciple ? COLORS.thuy : COLORS[o.academy] || COLORS.hoa, skin = ["#ffe3bf", "#eac0a0", "#cf9987", "#9a6b70"], pants = ["#91a3bb", "#566b87", "#34465e", "#253148"];
     c.save();
     c.globalAlpha *= o.alpha ?? 1;
     c.translate(x, y);
@@ -10474,137 +10605,91 @@
     c.lineJoin = "round";
     c.lineCap = "round";
     if (o.hitFlash > 0) c.filter = "brightness(1.5)";
-    path(c, [[-5, -27], [-13 - p2.scarf, -24], [-18 - p2.scarf, -14], [-12 - p2.scarf, -17], [-10, -15], [-5, -22]], cloth[3]);
-    path(c, [[-5, -26], [-12 - p2.scarf * 0.6, -19], [-15 - p2.scarf * 0.5, -7], [-10, -10], [-8, -8], [-3, -23]], cloth[2]);
-    line(c, [[-7, -25], [-11 - p2.scarf * 0.5, -20], [-13 - p2.scarf * 0.4, -12]], cloth[1], 0.45);
-    const foot = (q) => [q[0] * 0.86, q[1] * 0.88], knee = (q) => [q[0] * 0.8, q[1] * 0.8];
-    for (const [hx, k, f, far] of [[-3, p2.farKnee, p2.farFoot, true], [3, p2.nearKnee, p2.nearFoot, false]]) {
+    shape3(c, [[-4, -28], [-11, -26, -12 - p2.scarf * 0.6, -18], [-14 - p2.scarf * 0.7, -8, -12 - p2.scarf * 0.5, -3], [-10 - p2.scarf * 0.4, -6, -8, -5], [-6, -11, -2, -20]], linear(c, -11, -25, 0, -4, [pal[1], pal[2], pal[3]]));
+    for (let i = 0; i < 5; i++) {
+      const xx = -5 - i * 1.45;
+      stroke3(c, [[xx, -25], [xx - 3 - p2.scarf * 0.4, -16, xx - 2 - p2.scarf * 0.4, -7]], i % 2 ? pal[0] + "66" : pal[3] + "99", i % 2 ? 0.23 : 0.5);
+    }
+    stroke3(c, [[-10, -23], [-14 - p2.scarf * 0.4, -13, -11 - p2.scarf * 0.4, -5]], pal[4], 0.27);
+    const foot = (q) => [q[0] * 0.86, q[1] * 0.88], knee = (q) => [q[0] * 0.8, q[1] * 0.9 - 1];
+    for (const [h, k, f, far] of [[-3, p2.farKnee, p2.farFoot, true], [3, p2.nearKnee, p2.nearFoot, false]]) {
       const K2 = knee(k), F = foot(f);
-      limb(c, [hx, -15], K2, [F[0], F[1] - 3], 3, far ? [pants[2], pants[2], pants[3], pants[4]] : pants);
-      path(c, [[F[0] - 2.6, F[1] - 6], [F[0] + 2.5, F[1] - 6], [F[0] + 2.6, F[1] - 1.5], [F[0] + 5, F[1] - 0.2], [F[0] + 5.1, F[1] + 1.5], [F[0] - 3, F[1] + 1.5]], pants[4]);
-      for (let wrap3 = 0; wrap3 < 4; wrap3++) line(c, [[F[0] - 2, F[1] - 5.6 + wrap3 * 0.7], [F[0] + 1.8, F[1] - 5.1 + wrap3 * 0.7]], wrap3 % 2 ? "#a8b4c6" : "#d2d5d5", 0.4);
-      line(c, [[F[0] - 2.5, F[1] + 0.9], [F[0] + 4.7, F[1] + 0.9]], "#98b2bf", 0.5);
+      limb(c, [h, -15], K2, [F[0], F[1] - 2], 3, far ? [pants[1], pants[2], pants[3], pants[3]] : pants, "leg");
+      stroke3(c, [[h - 1, -13], [K2[0] - 2, K2[1], K2[0] + 1, K2[1] + 1], [F[0] - 0.4, F[1] - 5]], "#b2c4d955", 0.32);
+      stroke3(c, [[K2[0] - 2, K2[1]], [K2[0] + 1, K2[1] + 1], [K2[0] - 1, K2[1] + 2]], "#18283d77", 0.35);
+      boot(c, F, K2, far, p2.air);
     }
-    const hand = (q) => [q[0] * 0.87, q[1] * 0.84 - (q === p2.nearHand ? 4 : 0)], elbow = (q) => [q[0] * 0.87, q[1] * 0.84 - (q === p2.nearElbow ? 1.7 : 0)];
-    limb(c, [-6, -25], elbow(p2.farElbow), hand(p2.farHand), 2.6, [skin[2], skin[2], skin[3], skin[4]]);
-    path(c, [[-6, -28], [-2, -29], [5, -27], [8, -24], [6, -16], [7, -13], [-6, -13], [-7, -20], [-8, -24]], cloth[2]);
-    path(c, [[1, -28], [6, -26], [7, -22], [5, -16], [6, -14], [0, -14], [2, -21]], cloth[3], null);
-    path(c, [[-5, -27], [-2, -28], [0, -24], [-2, -16], [-4, -17]], "#f8e9d1", INK4, 0.3);
-    path(c, [[4, -27], [0, -24], [1, -17], [3, -18]], cloth[1], INK4, 0.3);
-    line(c, [[-6, -19], [-3, -20], [-4, -17]], cloth[4], 0.5);
-    for (let i = 0; i < 3; i++) {
-      const yy = -23 + i * 2.1;
-      line(c, [[-5.5, yy], [-4.6, yy + 0.8], [-5.5, yy + 1.4]], cloth[0], 0.24);
+    const guard = 1 - Math.min(1, (p2.skillEnergy || 0) * 2 + Math.abs(p2.hit || 0) / 4);
+    const hand = (q) => [q[0] * 0.87, q[1] * 0.84 - (q === p2.nearHand ? 4 + guard * 7 : 0)], elbow = (q) => [q[0] * 0.87 + (q === p2.nearElbow ? guard * 2 : 0), q[1] * 0.84 - (q === p2.nearElbow ? 1.7 - guard : 0)];
+    limb(c, [-6, -25], elbow(p2.farElbow), hand(p2.farHand), 2.6, ["#d4aa94", "#bd8c7f", "#9b6f71", "#705867"]);
+    (p2.offhandEnergy > 0.12 ? castingHand : fist)(c, hand(p2.farHand), elbow(p2.farElbow), skin);
+    shape3(c, [[-5.5, -28], [-2, -30, 2, -28.8], [5.8, -28, 7.4, -24.5], [6.4, -20, 5.9, -17], [6, -14.5, 7, -12.8], [-6.5, -12.8], [-6.1, -17, -7.1, -22], [-8.2, -26, -5.5, -28]], linear(c, -6, -27, 6, -13, [pal[0], pal[1], pal[2], pal[3]]));
+    shape3(c, [[1.2, -27], [4.8, -26, 5.7, -23], [4.6, -18, 6, -14], [-0.3, -14], [1.9, -18, 0.5, -21]], pal[3] + "77", null);
+    shape3(c, [[-4.4, -28], [-1.7, -28.7], [0.8, -24.7], [-1.7, -17.2], [-3.7, -18.2]], linear(c, -4, -27, 0, -18, ["#fff1d6", "#d8c9af", "#a89a92"]), INK4, 0.3);
+    shape3(c, [[3.3, -27.8], [0.8, -24.7], [1.7, -18.1], [3.6, -20]], pal[0], INK4, 0.25);
+    for (let i = 0; i < 5; i++) {
+      const yy = -24 + i * 1.8;
+      stroke3(c, [[-5.5, yy], [-4.6, yy + 0.4, -5.3, yy + 1]], pal[4], 0.18);
     }
-    line(c, [[5.2, -23], [3.8, -18], [5.2, -17]], cloth[0], 0.25);
-    line(c, [[3, -21], [5, -20], [3, -19]], cloth[1], 0.5);
-    path(c, [[-6, -15], [6, -15], [6, -12], [-6, -12]], "#ead9b8");
-    path(c, [[-1, -15], [2, -15], [3, -9], [1, -10], [0, -8]], cloth[3]);
-    line(c, [[-5, -13.5], [5, -13.5]], "#ae8d78", 0.35);
-    if (form !== "novice") {
-      path(c, [[-7, -28], [-4, -29], [-2, -25], [-6, -23], [-9, -25]], "#d7b46e", INK4, 0.4);
-      path(c, [[5, -28], [8, -27], [10, -24], [7, -22], [4, -25]], "#b9945c", INK4, 0.4);
-      line(c, [[-6, -27], [-4, -27], [-3, -25]], "#fff0bd", 0.5);
+    stroke3(c, [[-5.7, -26], [-6, -20, -4.8, -15]], pal[0] + "99", 0.22);
+    for (const [yy, dx] of [[-22, -0.5], [-19, 0.3], [-16, -0.2]]) {
+      stroke3(c, [[2.3, yy], [4, yy - 0.6], [5.5 + dx, yy + 0.3]], pal[3], 0.25);
+      stroke3(c, [[-5, yy + 1], [-3.4, yy + 0.4]], pal[0] + "aa", 0.22);
+    }
+    shape3(c, [[-6, -14.8], [6.4, -14.8], [6.4, -12], [-6.3, -12]], linear(c, 0, -15, 0, -12, ["#b69a6a", "#7e6b52", "#4e4950"]), INK4, 0.3);
+    ellipse2(c, 0.8, -13.4, 1.4, 1.25, "#b99f68", "#efdb9f", 0.3);
+    ellipse2(c, 0.8, -13.4, 0.75, 0.7, "#79694f");
+    shape3(c, [[1, -12], [3, -12], [3.6, -7], [2.3, -6.2], [1.6, -8.7]], pal[2], INK4, 0.28);
+    if (form !== "novice") for (const side of [-1, 1]) {
+      shape3(c, [[side * 4.3, -28], [side * 7.2, -28], [side * 9, -25.7], [side * 7.8, -23.7], [side * 4, -25.1]], linear(c, -5, -28, 7, -23, ["#e7d2a5", "#b39b73", "#75687a"]), INK4, 0.32);
+      stroke3(c, [[side * 5, -27], [side * 7, -26.8], [side * 8, -25.5]], "#fff0c4", 0.22);
     }
     if (elite) {
-      path(c, [[-6, -13], [-2, -12], [-5, -3], [-10, -1], [-8, -7]], cloth[3]);
-      path(c, [[3, -13], [6, -13], [9, -3], [5, -4]], cloth[2]);
-      line(c, [[-5, -10], [-7, -4], [-9, -3]], cloth[0], 0.4);
-      line(c, [[5, -10], [7, -4]], cloth[0], 0.4);
-      path(c, [[-1.5, -22], [0, -24], [1.5, -22], [0, -19.7]], "#80dfe9", INK4, 0.3);
-      oval2(c, -0.3, -22.2, 0.3, 0.5, "#eaffff");
+      for (const side of [-1, 1]) {
+        shape3(c, [[side * 3, -13], [side * 6, -13], [side * 8, -6, side * 8.5, -1.5], [side * 4.5, -3], [side * 2.5, -9]], linear(c, -7, -13, 7, 0, [pal[1], pal[2], pal[3]]), INK4, 0.32);
+        stroke3(c, [[side * 5, -11], [side * 7, -4], [side * 7.5, -3]], pal[4], 0.25);
+      }
+      shape3(c, [[-1.3, -22], [0, -24], [1.4, -22], [0, -19.8]], "#8cdee3", "#e1f9f3", 0.25);
     }
+    shape3(c, [[-2.4, -31], [3, -31], [3.2, -27.4], [0.5, -25.9], [-2.4, -27]], linear(c, -2, -31, 3, -26, skin), INK4, 0.35);
+    const head2 = headSurface(form, o.disciple ? "thuy" : o.academy || "hoa", o.hat, p2.blink && p2.skillEnergy < 0.2, p2.skillEnergy > 0.2);
+    c.drawImage(head2, -15, -59, 30, 31);
+    const H = hand(p2.nearHand), E2 = elbow(p2.nearElbow);
+    limb(c, [6, -25], E2, H, 2.55, skin);
+    const shoulder = [6, -25], cuff = [6 + (E2[0] - 6) * 0.42, -25 + (E2[1] + 25) * 0.42];
+    limb(c, shoulder, [(shoulder[0] + cuff[0]) * 0.5, (shoulder[1] + cuff[1]) * 0.5], cuff, 2.8, [pal[0], pal[1], pal[2], pal[3]]);
+    stroke3(c, [[cuff[0] - 0.8, cuff[1] + 0.8], [cuff[0] + 0.8, cuff[1] - 0.8]], pal[4], 0.35);
+    (p2.skillEnergy > 0.12 ? castingHand : fist)(c, H, E2, skin);
     if (master) {
       c.save();
-      c.globalAlpha = 0.3;
-      c.strokeStyle = cloth[1];
-      c.lineWidth = 0.4;
+      c.globalAlpha = 0.32;
+      c.strokeStyle = pal[4];
+      c.lineWidth = 0.27;
       c.beginPath();
       c.ellipse(0, -27, 15, 20, 0, 0, TAU5);
       c.stroke();
-      for (let i = 0; i < 6; i++) {
-        const a = i * TAU5 / 6;
-        oval2(c, Math.cos(a) * 15, -27 + Math.sin(a) * 20, 0.5, 0.5, cloth[0]);
-      }
       c.restore();
     }
-    path(c, [[-2.6, -31], [3, -31], [3, -27], [0, -25.5], [-2.5, -27]], skin[2]);
-    const hy = -36;
-    path(c, [[-8, hy - 6], [-5, hy - 10, 0, hy - 10], [7, hy - 10, 9, hy - 5], [10, hy - 1, 8.7, hy + 4], [6, hy + 9, 1.5, hy + 10], [-3, hy + 10, -6.7, hy + 6], [-10, hy + 2, -8, hy - 6]], skin[2], INK4, 0.72);
-    c.save();
-    c.clip();
-    path(c, [[4, hy - 10], [11, hy - 5], [11, hy + 8], [2, hy + 11], [-5, hy + 7], [2, hy + 8], [6, hy + 4]], skin[3], null);
-    oval2(c, -3, hy - 2, 5, 6, skin[1]);
-    c.restore();
-    oval2(c, -8.2, hy + 1, 1.6, 2.6, skin[2], INK4, 0.45);
-    line(c, [[-8.5, hy], [-7.8, hy + 1], [-8.4, hy + 2]], skin[3], 0.4);
-    {
-      for (const [xx, yy, rx] of [[-2.7, hy + 1, 2.7], [5, hy + 0.8, 2.15]]) {
-        if (p2.blink && p2.skillEnergy < 0.2) {
-          line(c, [[xx - rx, yy + 0.5], [xx, yy + 1.2], [xx + rx, yy + 0.4]], INK4, 0.7);
-          continue;
-        }
-        path(c, [[xx - rx, yy - 1.6], [xx, yy - 2.1, xx + rx, yy - 1], [xx + rx - 0.1, yy + 2, xx, yy + 2.5], [xx - rx + 0.4, yy + 1.9, xx - rx, yy - 1.6]], "#fff9ed", INK4, 0.45);
-        oval2(c, xx + 0.4, yy + 0.5, rx * 0.68, 2, o.academy === "thuy" ? "#368eaa" : o.academy === "loi" ? "#8d63b4" : "#b97537");
-        oval2(c, xx + 0.6, yy + 0.9, rx * 0.4, 1.45, "#69413a");
-        oval2(c, xx + 0.6, yy + 0.4, 0.55, 1.3, INK4);
-        oval2(c, xx - 0.3, yy - 0.5, 0.65, 0.7, "#ffffff");
-        oval2(c, xx + 1, yy + 1.3, 0.28, 0.3, "#fff0cb");
-        line(c, [[xx - rx - 0.2, yy - 1.8], [xx - 0.6, yy - 2.4], [xx + rx + 0.2, yy - 1.7]], INK4, 0.85);
-        line(c, [[xx - rx + 0.2, yy - (p2.skillEnergy > 0.2 ? xx < 0 ? 3.8 : 2.7 : 3.4)], [xx + rx, yy - (p2.skillEnergy > 0.2 ? xx < 0 ? 2.7 : 3.8 : 3)]], "#43404e", 0.7);
-      }
-      path(c, [[2, hy + 3], [2.7, hy + 4.5], [1.5, hy + 4.5]], skin[3], null);
-      c.strokeStyle = skin[4];
-      c.lineWidth = 0.45;
-      c.beginPath();
-      c.moveTo(-0.5, hy + 6.2);
-      c.quadraticCurveTo(2, hy + 7.7, 4.3, hy + 5.7);
-      c.stroke();
-      oval2(c, -4.5, hy + 4, 1.2, 0.5, "#e7a4a0");
-    }
-    {
-      const spikes = [[-9, hy + 1], [-12, hy - 4], [-9, hy - 5], [-12, hy - 9, -10, hy - 12], [-7, hy - 10, -6, hy - 9], [-7, hy - 17], [-2, hy - 15, -1, hy - 12], [3, hy - 18], [4, hy - 13, 3, hy - 11], [10, hy - 15], [10, hy - 10, 7, hy - 8], [13, hy - 10], [12, hy - 5, 9, hy - 4], [11, hy + 1], [7, hy, 5, hy - 4], [3, hy - 6, 1, hy - 1], [-1, hy - 5], [-2, hy - 2, -5, hy + 1], [-5, hy - 3], [-8, hy - 1, -8, hy + 3]];
-      path(c, spikes, master ? "#bacddd" : o.academy === "hoa" ? "#39324b" : o.academy === "loi" ? "#403557" : "#283b5b", INK4, 0.7);
-      for (const pts of [[[-9, hy - 10], [-5, hy - 9], [-5, hy - 5]], [[-6, hy - 14], [-2, hy - 11], [-2, hy - 6]], [[2, hy - 14], [1, hy - 8], [0.5, hy - 3]], [[9, hy - 12], [5, hy - 7], [4, hy - 4]], [[10, hy - 7], [7, hy - 5], [7, hy - 2]]]) path(c, pts, master ? "#f1f2df" : o.academy === "hoa" ? "#766680" : "#536ca0", null);
-    }
-    if (o.hat !== "none") {
-      path(c, [[-8, hy - 6], [8.5, hy - 5], [8.5, hy - 2.8], [-8.3, hy - 3.8]], cloth[3], INK4, 0.4);
-      path(c, [[-3, hy - 6], [3.7, hy - 5.6], [3.5, hy - 2.9], [-3.1, hy - 3.4]], "#a8bdce", INK4, 0.35);
-      line(c, [[-0.3, hy - 5.3], [1.5, hy - 4.3], [-0.3, hy - 3.6], [-1.2, hy - 4.5], [-0.3, hy - 5.3]], "#f5edc9", 0.35);
-    }
-    const H = hand(p2.nearHand), E2 = elbow(p2.nearElbow);
-    limb(c, [6, -25], E2, H, 2.7, skin);
-    path(c, [[4, -27], [7, -26], [E2[0] + 1, E2[1] - 1], [E2[0] - 0.8, E2[1] + 1], [4, -22]], cloth[2], INK4, 0.45);
-    oval2(c, H[0] + 0.4, H[1], 2.6, 2.5, skin[2], INK4, 0.5);
-    oval2(c, H[0] - 0.8, H[1] - 0.7, 1.1, 1.5, skin[1]);
-    for (let i = 0; i < 3; i++) line(c, [[H[0] - 0.3 + i * 0.8, H[1] - 1], [H[0] - 0.2 + i * 0.8, H[1] + 0.4]], skin[3], 0.25);
-    line(c, [[H[0] - 2, H[1] - 1.5], [H[0] - 2, H[1] + 1.5]], cloth[4], 1.2);
-    const handLight = (point, energy) => {
+    const light = (h, energy) => {
       if (energy < 0.02) return;
-      const col = p2.skillColor || "#82d9f4", r = 3 + energy * 5;
       c.save();
       c.globalCompositeOperation = "screen";
-      const g = c.createRadialGradient(point[0] + 2, point[1], 0, point[0] + 2, point[1], r);
+      const col = p2.skillColor || "#9cdef3", r = 3 + energy * 5, g = c.createRadialGradient(h[0] + 2, h[1], 0, h[0] + 2, h[1], r);
       g.addColorStop(0, "#fff6dc");
-      g.addColorStop(0.2, col + "d9");
-      g.addColorStop(0.6, col + "55");
+      g.addColorStop(0.3, col + "bb");
       g.addColorStop(1, col + "00");
       c.globalAlpha = energy;
       c.fillStyle = g;
-      c.fillRect(point[0] + 2 - r, point[1] - r, r * 2, r * 2);
+      c.fillRect(h[0] + 2 - r, h[1] - r, r * 2, r * 2);
       c.strokeStyle = col;
-      c.lineWidth = 0.35;
+      c.lineWidth = 0.3;
       c.beginPath();
-      c.ellipse(point[0] + 2, point[1], r * 0.7, r * 0.4, (o.animTime || 0) * 5, 0, TAU5);
+      c.ellipse(h[0] + 2, h[1], r * 0.7, r * 0.4, (o.animTime || 0) * 5, 0, TAU5);
       c.stroke();
-      for (let i = 0; i < 4; i++) {
-        const a = (o.animTime || 0) * 8 + i * TAU5 / 4;
-        oval2(c, point[0] + 2 + Math.cos(a) * r * 0.8, point[1] + Math.sin(a) * r * 0.6, 0.25, 0.25, "#fff7df");
-      }
       c.restore();
     };
-    handLight(H, p2.skillEnergy || 0);
-    handLight(hand(p2.farHand), p2.offhandEnergy || 0);
+    light(H, p2.skillEnergy || 0);
+    light(hand(p2.farHand), p2.offhandEnergy || 0);
     c.restore();
   }
 
@@ -10737,7 +10822,7 @@
           ctx.ellipse(disciple2.x, GROUND_Y + 1, 8, 2.5, 0, 0, Math.PI * 2);
           ctx.fill();
         }
-        drawAnimeFighter(ctx, disciple2.x, disciple2.y, {
+        drawIllustratedFighter(ctx, disciple2.x, disciple2.y, {
           level: state2.level,
           academy: state2.academy,
           disciple: true,
@@ -10752,7 +10837,7 @@
         });
       }
       for (const c of combat2.clones) {
-        drawAnimeFighter(ctx, c.x, c.y, {
+        drawIllustratedFighter(ctx, c.x, c.y, {
           level: state2.level,
           academy: state2.academy,
           hat: state2.hat,
@@ -10769,7 +10854,7 @@
         ctx.fill();
       }
       for (const g of player2.ghosts) {
-        drawAnimeFighter(ctx, g.x, g.y, {
+        drawIllustratedFighter(ctx, g.x, g.y, {
           level: state2.level,
           academy: state2.academy,
           hat: state2.hat,
@@ -10788,7 +10873,7 @@
         ctx.ellipse(player2.x, player2.y + 1, 11, 3.2, 0, 0, Math.PI * 2);
         ctx.fill();
       }
-      drawAnimeFighter(ctx, player2.x, player2.y + mountOffsetY, {
+      drawIllustratedFighter(ctx, player2.x, player2.y + mountOffsetY, {
         level: state2.level,
         academy: state2.academy,
         hat: state2.hat,
@@ -11242,7 +11327,7 @@
     c.fillRect(0, 0, 128, 128);
     c.translate(64, 232);
     c.scale(4.4, 4.4);
-    drawAnimeFighter(c, 0, 0, { level: level3, academy, hat: "witch", animState: "idle", animTime: 0 });
+    drawIllustratedFighter(c, 0, 0, { level: level3, academy, hat: "witch", animState: "idle", animTime: 0 });
     const data = cv.toDataURL();
     portraitCache.set(key2, data);
     return data;
@@ -11306,7 +11391,7 @@
       ctx.beginPath();
       ctx.ellipse(0, 0, 21, 5, 0, 0, Math.PI * 2);
       ctx.fill();
-      drawAnimeFighter(ctx, 0, 0, { level: this.previewLevel, academy, hat, animState: "idle", animTime: timeSec2 });
+      drawIllustratedFighter(ctx, 0, 0, { level: this.previewLevel, academy, hat, animState: "idle", animTime: timeSec2 });
       ctx.restore();
     }
     updateHud(state2, world2, player2, combat2) {

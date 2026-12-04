@@ -68,7 +68,7 @@ Static landscape layers are cached per province. The main canvas follows physica
 
 ### Anime chibi artwork
 
-`js/animeFighter.js` now draws the active player, disciple, clones and evolution previews. Original layered contours, cel shadows, expressive eyes, academy palettes, a magical headband, cloth folds and secondary scarf motion replace the previous slender fighter. `js/animeVillage.js` draws the dojo and village skyline; dense procedural cloud samples complete the bright 2D landscape. The supplied promotional artwork is a style reference, not a background image or sprite sheet.
+`js/illustratedFighter.js` now draws the active player, disciple, clones and evolution previews. Original layered contours, cel shadows, expressive eyes, academy palettes, a magical headband, cloth folds and secondary scarf motion replace the previous slender fighter. `js/animeVillage.js` draws the dojo and village skyline; dense procedural cloud samples complete the bright 2D landscape. The supplied promotional artwork is a style reference, not a background image or sprite sheet.
 
 Run `node tests/browser/anime.cjs` to check 56 sprite states and four visually distinct evolution forms, and produce an artwork contact sheet.
 
@@ -83,3 +83,5 @@ All active player, disciple, clone and creation-preview artwork is human from le
 The study in `docs/reference-study.md` documents how `bearbbi08/rongthantieuly` uses PNG sprite IDs with frame/action/effect tables. Wizard Village now uses independent data-driven timelines for seven spells (`js/skillChoreography.js`): windup, release and recovery have separate poses, hand lighting and release moments. Gameplay effects are emitted at the release frame, rather than at button-down. Casting can be cancelled by another action, death or travel; auto-fight waits for its current action. Projectiles originate at the animated hand, including mirrored and mounted casting.
 
 Run `node tests/browser/choreography.cjs` for a real-cast check and a 35-pose contact sheet. No reference sprite images or JSON tables were imported into the game.
+
+The illustrated fighter uses tapered upper and lower limbs, articulated elbows and knees, separate casting fingers, wrist wraps and curved grounded boots. Rounded hair locks and layered matte cloth are drawn directly with Canvas paths; no reference image is shipped.
