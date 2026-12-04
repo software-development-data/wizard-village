@@ -1830,12 +1830,12 @@
     });
   }
   function simDraw(p2, ps, H, layer) {
-    const all = ps.list, rest = [], fire = [];
-    for (const q of all) (q.k === P.FIRE ? fire : rest).push(q);
+    const all = ps.list, rest2 = [], fire = [];
+    for (const q of all) (q.k === P.FIRE ? fire : rest2).push(q);
     const puffs = (back) => {
       for (const q of fire) if (q.delay <= 0 && !!(q.flag & PF.BACK) === back) firePuff(p2, q.x, q.y, q.life / q.max, q.size, q.seed % 1, H);
     };
-    ps.list = rest;
+    ps.list = rest2;
     if (layer !== "front") ps.draw(p2, "back"), puffs(true);
     if (layer !== "back") puffs(false), ps.draw(p2, "front");
     ps.list = all;
@@ -3501,8 +3501,8 @@
   };
   var LANDS = /* @__PURE__ */ new Map();
   function landings(o, S) {
-    const key = `${o.seed}:${S.x}:${S.y}`;
-    if (LANDS.has(key)) return LANDS.get(key);
+    const key2 = `${o.seed}:${S.x}:${S.y}`;
+    if (LANDS.has(key2)) return LANDS.get(key2);
     const out = [];
     for (let i = 0; i < 20; i++) {
       const R5 = rng(o.seed, i), q = R5.range(-0.9, 0.9), v = R5.range(22, 34), sway = R5.range(1, 3), ph = R5.range(0, TAU), size = R5.range(0.8, 2.4);
@@ -3516,7 +3516,7 @@
       }
       out.push({ q, v, sway, ph, size, land });
     }
-    LANDS.set(key, out);
+    LANDS.set(key2, out);
     return out;
   }
   function drawBack2(p2, t, o) {
@@ -3745,11 +3745,11 @@
     document.querySelectorAll("[data-icon]").forEach((el) => {
       el.innerHTML = icon(el.dataset.icon) + `<span>${el.textContent.trim()}</span>`;
     });
-    for (const key of ["basic", "fireball", "icelance", "lightning", "clones", "dash", "meteor", "blackhole", "awaken"]) {
-      const b = document.getElementById("skill-btn-" + key);
+    for (const key2 of ["basic", "fireball", "icelance", "lightning", "clones", "dash", "meteor", "blackhole", "awaken"]) {
+      const b = document.getElementById("skill-btn-" + key2);
       if (b) {
         const old = b.querySelector(".sk-ico");
-        if (old) old.outerHTML = icon(key, "sk-ico");
+        if (old) old.outerHTML = icon(key2, "sk-ico");
       }
     }
     installSkillArtwork();
@@ -4620,15 +4620,15 @@
     }
     return d;
   }
-  function allocateStat(state2, key, amount = 1) {
-    if (!(key in state2.stats)) return { ok: false, msg: "Ch\u1EC9 s\u1ED1 kh\xF4ng h\u1EE3p l\u1EC7." };
+  function allocateStat(state2, key2, amount = 1) {
+    if (!(key2 in state2.stats)) return { ok: false, msg: "Ch\u1EC9 s\u1ED1 kh\xF4ng h\u1EE3p l\u1EC7." };
     if (state2.statPoints < amount) return { ok: false, msg: "Kh\xF4ng \u0111\u1EE7 \u0111i\u1EC3m ti\u1EC1m n\u0103ng." };
-    if (state2.stats[key] >= STAT_CAP) return { ok: false, msg: `${key} \u0111\xE3 \u0111\u1EA1t tr\u1EA7n ${STAT_CAP} \u0111i\u1EC3m!` };
-    const addAmt = Math.min(amount, state2.statPoints, STAT_CAP - state2.stats[key]);
-    state2.stats[key] += addAmt;
+    if (state2.stats[key2] >= STAT_CAP) return { ok: false, msg: `${key2} \u0111\xE3 \u0111\u1EA1t tr\u1EA7n ${STAT_CAP} \u0111i\u1EC3m!` };
+    const addAmt = Math.min(amount, state2.statPoints, STAT_CAP - state2.stats[key2]);
+    state2.stats[key2] += addAmt;
     state2.statPoints -= addAmt;
     recalcVitality(state2, false);
-    return { ok: true, msg: `\u0110\xE3 t\u0103ng +${addAmt} ${key} (${state2.stats[key]}/${STAT_CAP}).` };
+    return { ok: true, msg: `\u0110\xE3 t\u0103ng +${addAmt} ${key2} (${state2.stats[key2]}/${STAT_CAP}).` };
   }
   function grantExp(state2, amount) {
     const oldForm = getEvolution(state2.level);
@@ -4893,6 +4893,36 @@
       this.drops = this.drops.filter((d) => d.age < 35);
     }
   };
+
+  // js/skillChoreography.js
+  var idle = { nearHand: [10, -18], farHand: [-10, -18], nearElbow: [11, -24], farElbow: [-11, -24], lean: 0, energy: 0 };
+  var key = (t, nearHand, farHand, nearElbow, farElbow, lean = 0, energy = 0) => ({ t, nearHand, farHand, nearElbow, farElbow, lean, energy });
+  var rest = (t) => ({ t, ...idle });
+  var SKILL_CLIPS = Object.freeze({
+    fireball: { duration: 0.46, release: 0.17, color: "#ffb66f", bothHands: true, frames: [rest(0), key(0.09, [3, -23], [-2, -23], [7, -26], [-5, -26], -1, 0.7), key(0.17, [24, -23], [14, -24], [18, -26], [5, -26], 3, 1), key(0.25, [26, -23], [12, -23], [19, -25], [3, -25], 2, 0.3), key(0.35, [16, -21], [-3, -20], [13, -24], [-6, -24], 1, 0.05), rest(0.46)] },
+    icelance: { duration: 0.5, release: 0.2, color: "#a3edff", frames: [rest(0), key(0.1, [-3, -29], [-10, -21], [5, -29], [-10, -25], -2, 0.65), key(0.2, [24, -27], [-6, -23], [17, -29], [-9, -27], 2, 1), key(0.29, [27, -22], [-4, -21], [18, -25], [-8, -25], 3, 0.25), key(0.39, [17, -20], [-8, -19], [13, -24], [-10, -24], 1, 0.03), rest(0.5)] },
+    lightning: { duration: 0.58, release: 0.24, color: "#ffe5a2", frames: [rest(0), key(0.12, [9, -35], [-12, -23], [12, -29], [-12, -27], -1, 0.7), key(0.24, [5, -44], [-13, -29], [10, -34], [-13, -30], -1, 1), key(0.34, [17, -32], [-10, -26], [15, -29], [-12, -28], 1, 0.5), key(0.46, [14, -24], [-10, -21], [13, -26], [-11, -25], 0, 0.08), rest(0.58)] },
+    clones: { duration: 0.64, release: 0.3, color: "#c6b6ff", bothHands: true, frames: [rest(0), key(0.13, [3, -26], [-3, -26], [9, -25], [-9, -25], 0, 0.5), key(0.3, [1, -31], [-1, -31], [9, -27], [-9, -27], 0, 1), key(0.42, [4, -30], [-4, -30], [10, -27], [-10, -27], 0, 0.65), key(0.53, [8, -23], [-8, -23], [11, -25], [-11, -25], 0, 0.08), rest(0.64)] },
+    meteor: { duration: 0.72, release: 0.32, color: "#ffad78", bothHands: true, frames: [rest(0), key(0.16, [13, -32], [-13, -32], [14, -27], [-14, -27], -1, 0.65), key(0.32, [12, -44], [-12, -44], [15, -34], [-15, -34], -2, 1), key(0.46, [17, -39], [-17, -39], [16, -32], [-16, -32], -1, 0.6), key(0.59, [14, -27], [-14, -27], [13, -26], [-13, -26], 0, 0.1), rest(0.72)] },
+    blackhole: { duration: 0.64, release: 0.26, color: "#bb9dff", frames: [rest(0), key(0.13, [5, -25], [-5, -23], [9, -27], [-8, -26], -1, 0.7), key(0.26, [25, -29], [3, -25], [18, -29], [-2, -27], 2, 1), key(0.38, [26, -27], [1, -25], [18, -28], [-3, -27], 2, 0.65), key(0.52, [16, -22], [-6, -21], [13, -25], [-9, -25], 1, 0.1), rest(0.64)] },
+    awaken: { duration: 0.84, release: 0.36, color: "#e6eeb4", bothHands: true, frames: [rest(0), key(0.16, [3, -28], [-3, -28], [8, -28], [-8, -28], 0, 0.5), key(0.36, [23, -31], [-23, -31], [14, -29], [-14, -29], 0, 1), key(0.54, [25, -28], [-25, -28], [16, -27], [-16, -27], 0, 0.9), key(0.7, [17, -23], [-17, -23], [13, -25], [-13, -25], 0, 0.2), rest(0.84)] }
+  });
+  function sampleSkillClip(id, seconds, duration) {
+    const clip = SKILL_CLIPS[id];
+    if (!clip) return null;
+    const t = Math.max(0, Math.min(clip.duration, seconds * clip.duration / (duration || clip.duration)));
+    let i = clip.frames.findIndex((f) => f.t >= t);
+    if (i < 0) i = clip.frames.length - 1;
+    const a = clip.frames[Math.max(0, i - 1)], b = clip.frames[i], u = a === b ? 1 : (t - a.t) / (b.t - a.t), mix2 = u * u * (3 - 2 * u), out = {};
+    for (const name of ["nearHand", "farHand", "nearElbow", "farElbow", "lean", "energy"]) out[name] = Array.isArray(a[name]) ? a[name].map((v, j) => v + (b[name][j] - v) * mix2) : a[name] + (b[name] - a[name]) * mix2;
+    return { ...out, phase: t < clip.release ? "windup" : t < clip.release + 0.09 ? "release" : "recovery", color: clip.color, bothHands: !!clip.bothHands };
+  }
+  function skillReleaseOrigin(id, player2, mountOffset = 0) {
+    const clip = SKILL_CLIPS[id];
+    if (!clip) return { x: player2.x, y: player2.y - 18 + mountOffset };
+    const pose3 = sampleSkillClip(id, clip.release, clip.duration), dir = player2.flip ? -1 : 1;
+    return { x: player2.x + dir * (pose3.nearHand[0] * 0.87 + pose3.lean * 0.65), y: player2.y + mountOffset + pose3.nearHand[1] * 0.84 - 4 };
+  }
 
   // js/animationTiming.js
   var ANIMATION_TIMING = Object.freeze({
@@ -6373,7 +6403,7 @@
   function create13(o) {
     const C = fit(o.palette, 8), R5 = new Rng(o.seed), A = o.actor, SHADOW = scale(C[0], 0.5);
     const ps = new Particles({ rng: R5, ground: () => 0, sparks: [C[7], C[6], C[5], C[3]] }), lights = new Lights();
-    const spawn = (k, x, y, vx, vy, life, ...rest) => ps.spawn(k, x, y, vx, vy, Math.min(life, meta17.duration - 0.05 - t), ...rest);
+    const spawn = (k, x, y, vx, vy, life, ...rest2) => ps.spawn(k, x, y, vx, vy, Math.min(life, meta17.duration - 0.05 - t), ...rest2);
     const word = spell(o.text), BASE = TY + 14, X02 = -word.w;
     const lets = word.letters.filter((L) => L.g).map((L, i) => ({ g: L.g, w: L.w, cx: X02 + (L.x + L.w / 2) * 2, born: DROP + i * STAG, pop: EXIT + i * 0.04, off: -18, v: 60, sq: 0, flash: 0, on: false, landed: false, rest: false, burst: false }));
     const right = X02 + word.w * 2;
@@ -6592,6 +6622,7 @@
       this.cooldowns = {};
       this.combo = 0;
       this.pendingMelee = [];
+      this.pendingCasts = [];
       this.seedCounter = 1;
     }
     nextSeed() {
@@ -6600,7 +6631,7 @@
     }
     spawnFx(mod, x, y, opts = {}) {
       const inst = createFx(mod, { x, y, seed: this.nextSeed(), ...opts });
-      this.fxList.push({ inst, x, y });
+      this.fxList.push({ inst, x, y, firstStep: this.releaseAge });
       return inst;
     }
     triggerLevelUp(x, y) {
@@ -6628,6 +6659,7 @@
       if ((this.cooldowns[skillId] || 0) > 0) return false;
       if (state2.mp < sk.mp) return false;
       const d = state2.derived;
+      player2.skillId = skillId;
       player2.actionTime = 0;
       player2.actionToken = (player2.actionToken || 0) + 1;
       player2.actionDuration = ANIMATION_TIMING.punch.duration / d.castSpeedMul;
@@ -6658,14 +6690,26 @@
         });
         return true;
       }
-      if (skillId === "fireball") {
+      const clip = SKILL_CLIPS[skillId];
+      if (clip) {
         player2.animState = "cast";
-        player2.animTimer = 0.3;
-        const fxInst = createFx(fireball_exports, { x: player2.x + dir * 14, y: player2.y - 18, flip: player2.flip, seed: this.nextSeed() });
+        player2.actionDuration = clip.duration / d.castSpeedMul;
+        player2.animTimer = player2.actionDuration;
+        this.pendingCasts.push({ remaining: clip.release / d.castSpeedMul, skillId, actionToken: player2.actionToken, provinceId: world2.province.id, derived: { ...d } });
+        return true;
+      }
+      return this.releaseSkill(skillId, player2, state2, world2, d);
+    }
+    releaseSkill(skillId, player2, state2, world2, d = state2.derived) {
+      const dir = player2.flip ? -1 : 1;
+      const origin = skillReleaseOrigin(skillId, player2, state2.activeMount && state2.activeMount !== "none" ? -24 : 0);
+      if (skillId === "fireball") {
+        const fxInst = createFx(fireball_exports, { x: origin.x, y: origin.y, flip: player2.flip, seed: this.nextSeed() });
         this.projectiles.push({
           type: "fireball",
-          x: player2.x + dir * 14,
-          y: player2.y - 18,
+          spawnAge: this.releaseAge,
+          x: origin.x,
+          y: origin.y,
           vx: dir * 215,
           vy: 0,
           dmg: d.spellAtk * 1.65,
@@ -6677,14 +6721,13 @@
         return true;
       }
       if (skillId === "icelance") {
-        player2.animState = "cast";
-        player2.animTimer = 0.32;
         for (const vyOff of [-28, 0, 28]) {
-          const fxInst = createFx(ice_lance_exports, { x: player2.x + dir * 14, y: player2.y - 18, flip: player2.flip, seed: this.nextSeed() });
+          const fxInst = createFx(ice_lance_exports, { x: origin.x, y: origin.y, flip: player2.flip, seed: this.nextSeed() });
           this.projectiles.push({
             type: "icelance",
-            x: player2.x + dir * 14,
-            y: player2.y - 18,
+            spawnAge: this.releaseAge,
+            x: origin.x,
+            y: origin.y,
             vx: dir * 245,
             vy: vyOff,
             dmg: d.spellAtk * 1.15,
@@ -6698,8 +6741,6 @@
         return true;
       }
       if (skillId === "lightning") {
-        player2.animState = "cast";
-        player2.animTimer = 0.38;
         this.spawnFx(chain_lightning_exports, player2.x + dir * 14, player2.y, { flip: player2.flip });
         const targets = world2.enemies.filter((e) => Math.hypot(e.x - player2.x, e.y - player2.y) < 220).sort((a, b) => Math.hypot(a.x - player2.x, a.y - player2.y) - Math.hypot(b.x - player2.x, b.y - player2.y)).slice(0, 4);
         targets.forEach((e, idx) => {
@@ -6708,12 +6749,10 @@
         return true;
       }
       if (skillId === "clones") {
-        player2.animState = "cast";
-        player2.animTimer = 0.4;
         for (const offX of [-26, 26]) {
           const cx = Math.max(24, Math.min(WORLD_W - 24, player2.x + offX));
           this.spawnFx(poof_exports, cx, player2.y, {});
-          this.clones.push({ x: cx, y: player2.y, flip: player2.flip, timer: 15, attackCd: 0.4, animT: 0 });
+          this.clones.push({ x: cx, y: player2.y, flip: player2.flip, timer: 15, attackCd: 0.4, spawnAge: this.releaseAge, animT: 0 });
         }
         addLog(state2, " Tri\u1EC7u h\u1ED3i 2 Ph\xE2n Th\xE2n B\xF9a Gi\u1EA5y bay \u0111\xE1nh qu\xE1i trong 15s!");
         return true;
@@ -6730,28 +6769,22 @@
         return true;
       }
       if (skillId === "meteor") {
-        player2.animState = "cast";
-        player2.animTimer = 0.48;
         this.spawnFx(magic_circle_cast_exports, player2.x, Math.min(GROUND_Y, player2.y), {});
         for (let i = 0; i < 6; i++) {
           const tx = Math.max(80, Math.min(WORLD_W - 80, player2.x + dir * (35 + i * 52) + (Math.random() * 34 - 17)));
           this.spawnFx(meteor_exports, tx, GROUND_Y, {});
-          this.meteorStrikes.push({ x: tx, y: GROUND_Y, delay: 0.62, dmg: d.spellAtk * 2.15, triggered: false });
+          this.meteorStrikes.push({ x: tx, y: GROUND_Y, delay: 0.62, dmg: d.spellAtk * 2.15, triggered: false, spawnAge: this.releaseAge });
         }
         return true;
       }
       if (skillId === "blackhole") {
-        player2.animState = "cast";
-        player2.animTimer = 0.42;
         const bx = Math.max(60, Math.min(WORLD_W - 60, player2.x + dir * 105));
         const by = player2.y;
         const bhFx = createFx(black_hole_exports, { x: bx, y: by, seed: this.nextSeed() });
-        this.blackHoles.push({ x: bx, y: by, timer: 4, tickCd: 0.4, dmg: d.spellAtk * 0.75, fxInst: bhFx });
+        this.blackHoles.push({ x: bx, y: by, timer: 4, spawnAge: this.releaseAge, tickCd: 0.4, dmg: d.spellAtk * 0.75, fxInst: bhFx });
         return true;
       }
       if (skillId === "awaken") {
-        player2.animState = "cast";
-        player2.animTimer = 0.52;
         state2.awakenedTimer = 20;
         recalcVitality(state2, false);
         state2.mp = state2.derived.maxMp;
@@ -6802,6 +6835,15 @@
       this.spawnFx(small_explosion_exports, e.x, e.y - 10, {});
     }
     update(dt, player2, state2, world2) {
+      this.pendingCasts = this.pendingCasts.filter((cast) => {
+        if (cast.provinceId !== world2.province.id || cast.actionToken !== player2.actionToken || state2.hp <= 0) return false;
+        cast.remaining -= dt;
+        if (cast.remaining > 1e-8) return true;
+        this.releaseAge = Math.max(0, -cast.remaining);
+        this.releaseSkill(cast.skillId, player2, state2, world2, cast.derived);
+        this.releaseAge = void 0;
+        return false;
+      });
       this.pendingMelee = this.pendingMelee.filter((hit) => {
         if (hit.provinceId !== world2.province.id || hit.actionToken !== player2.actionToken || state2.hp <= 0) return false;
         hit.remaining -= dt;
@@ -6816,15 +6858,20 @@
       for (const k of Object.keys(this.cooldowns)) {
         if (this.cooldowns[k] > 0) this.cooldowns[k] = Math.max(0, this.cooldowns[k] - dt);
       }
-      for (const item of this.fxList) item.inst.update(dt);
+      for (const item of this.fxList) {
+        item.inst.update(item.firstStep ?? dt);
+        delete item.firstStep;
+      }
       this.fxList = this.fxList.filter((item) => !item.inst.done());
       for (const p2 of this.projectiles) {
-        p2.life -= dt;
-        p2.x += p2.vx * dt;
-        p2.y += p2.vy * dt;
+        const step = p2.spawnAge ?? dt;
+        delete p2.spawnAge;
+        p2.life -= step;
+        p2.x += p2.vx * step;
+        p2.y += p2.vy * step;
         p2.fxInst.options.x = p2.x;
         p2.fxInst.options.y = p2.y;
-        p2.fxInst.update(dt);
+        p2.fxInst.update(step);
         for (const e of [...world2.enemies]) {
           if (p2.hitSet.has(e.uid)) continue;
           if (Math.abs(e.x - p2.x) < 26 && Math.abs(e.y - 16 - p2.y) < 26) {
@@ -6849,7 +6896,8 @@
       }
       this.projectiles = this.projectiles.filter((p2) => p2.life > 0 && p2.x > -40 && p2.x < WORLD_W + 40);
       for (const m of this.meteorStrikes) {
-        m.delay -= dt;
+        m.delay -= m.spawnAge ?? dt;
+        delete m.spawnAge;
         if (!m.triggered && m.delay <= 0) {
           m.triggered = true;
           for (const e of [...world2.enemies]) {
@@ -6861,15 +6909,17 @@
       }
       this.meteorStrikes = this.meteorStrikes.filter((m) => !m.triggered);
       for (const bh of this.blackHoles) {
-        bh.timer -= dt;
-        bh.tickCd -= dt;
-        bh.fxInst.update(dt);
+        const step = bh.spawnAge ?? dt;
+        delete bh.spawnAge;
+        bh.timer -= step;
+        bh.tickCd -= step;
+        bh.fxInst.update(step);
         for (const e of world2.enemies) {
           const dx = bh.x - e.x, dy = bh.y - e.y;
           const dist = Math.hypot(dx, dy);
           if (dist < 165 && dist > 6) {
-            e.x += dx / dist * 85 * dt;
-            e.y += dy / dist * 70 * dt;
+            e.x += dx / dist * 85 * step;
+            e.y += dy / dist * 70 * step;
           }
         }
         if (bh.tickCd <= 0) {
@@ -6891,9 +6941,11 @@
       }
       this.blackHoles = this.blackHoles.filter((bh) => bh.timer > 0);
       for (const c of this.clones) {
-        c.timer -= dt;
-        c.animT += dt;
-        c.attackCd -= dt;
+        const step = c.spawnAge ?? dt;
+        delete c.spawnAge;
+        c.timer -= step;
+        c.animT += step;
+        c.attackCd -= step;
         let nearest = null, bestD = 220;
         for (const e of world2.enemies) {
           const dist = Math.hypot(e.x - c.x, e.y - c.y);
@@ -6906,8 +6958,8 @@
           c.flip = nearest.x < c.x;
           if (bestD > 28) {
             const dx = nearest.x - c.x, dy = nearest.y - c.y;
-            c.x += dx / bestD * 76 * dt;
-            c.y += dy / bestD * 65 * dt;
+            c.x += dx / bestD * 76 * step;
+            c.y += dy / bestD * 65 * step;
           } else if (c.attackCd <= 0) {
             c.attackCd = 0.62;
             this.spawnFx(hit_spark_exports, nearest.x, nearest.y - 12, { flip: c.flip, height: 12 });
@@ -8869,8 +8921,8 @@
   var gelFrames = /* @__PURE__ */ new Map();
   var frame2 = createFrame(160, 160, -80, -140);
   function originalSurface(type, t) {
-    const mod = CREATURE_MODULES[type] || slime_exports, slot = Math.floor(t % mod.meta.duration * 24), key = type + ":" + slot;
-    if (frames.has(key)) return frames.get(key);
+    const mod = CREATURE_MODULES[type] || slime_exports, slot = Math.floor(t % mod.meta.duration * 24), key2 = type + ":" + slot;
+    if (frames.has(key2)) return frames.get(key2);
     clearFrame(frame2);
     const fx = createFx(mod, { seed: 1 });
     fx.update(slot / 24);
@@ -8881,7 +8933,7 @@
     composite(frame2, img.data);
     c.putImageData(img, 0, 0);
     if (frames.size >= 384) frames.delete(frames.keys().next().value);
-    frames.set(key, cv);
+    frames.set(key2, cv);
     return cv;
   }
   var clamp2 = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -8907,8 +8959,8 @@
     return [clamp2(r + grain * 1.2, 0, 255), clamp2(g + grain * 1.2, 0, 255), clamp2(b, 0, 255), Math.round(edge * 242)];
   }
   function gelSurface(t) {
-    const slot = Math.floor(t % meta18.duration * 24), key = slot;
-    if (gelFrames.has(key)) return gelFrames.get(key);
+    const slot = Math.floor(t % meta18.duration * 24), key2 = slot;
+    if (gelFrames.has(key2)) return gelFrames.get(key2);
     const cv = document.createElement("canvas");
     cv.width = 256;
     cv.height = 352;
@@ -8945,7 +8997,7 @@
     c.quadraticCurveTo(0, P2.by + 1 - P2.H * 0.3, 1.4, P2.by - 1 - P2.H * 0.3);
     c.stroke();
     c.restore();
-    gelFrames.set(key, cv);
+    gelFrames.set(key2, cv);
     return cv;
   }
   function drawPixelFXCreature(c, x, y, type, t, o = {}) {
@@ -9459,8 +9511,8 @@
   }
   var foliage = { mystic: ["#153740", "#224b50", "#2f5c5d", "#47736b", "#70958a", "#98b2a0", "#c0cdb0"], green: ["#1c3d42", "#29564b", "#387553", "#529553", "#79b856", "#a3cf68", "#d0e78c"], pink: ["#393c57", "#60516c", "#88638d", "#b17fae", "#d198c9", "#edbadc", "#f9d9e7"], ice: ["#213c54", "#285976", "#2b83a1", "#3ba8c5", "#71cde0", "#a4e7ec", "#dcfcf4"] };
   function treeTexture(theme, seed) {
-    const key = `hd-tree:${theme}:${seed}`;
-    if (textures.has(key)) return textures.get(key);
+    const key2 = `hd-tree:${theme}:${seed}`;
+    if (textures.has(key2)) return textures.get(key2);
     const cv = canvas(576, 624), c = cv.getContext("2d");
     c.scale(4, 4);
     const bark = c.createLinearGradient(56, 0, 88, 0);
@@ -9536,7 +9588,7 @@
       c.quadraticCurveTo(70 + i % 5 * 2, 120 + i, 68 + i % 5 * 2, 139 + i % 8);
       c.stroke();
     }
-    textures.set(key, cv);
+    textures.set(key2, cv);
     return cv;
   }
   function drawTree(c, x, y, size = 1, theme = "green", seed = 1) {
@@ -9544,8 +9596,8 @@
     c.drawImage(tree, Math.round(x - 72 * size), Math.round(y - 154 * size), Math.round(144 * size), Math.round(156 * size));
   }
   function rockTexture(w, h, seed, floating, ice) {
-    const key = `rock:${w}:${h}:${seed}:${floating}:${ice}`;
-    if (textures.has(key)) return textures.get(key);
+    const key2 = `rock:${w}:${h}:${seed}:${floating}:${ice}`;
+    if (textures.has(key2)) return textures.get(key2);
     const cv = canvas((w + 8) * 4, (h + 10) * 4), c = cv.getContext("2d");
     c.scale(4, 4);
     const pal = ice ? ["#273e52", "#3d5363", "#5a6a72", "#82918d", "#a6afa3"] : ["#283c46", "#4b4c49", "#726453", "#94816a", "#bcaa80"];
@@ -9622,7 +9674,7 @@
         }
       }
     }
-    textures.set(key, cv);
+    textures.set(key2, cv);
     return cv;
   }
   function waterfall(c, x, top, bottom, t, width = 11) {
@@ -9686,8 +9738,8 @@
     }
   }
   function mountainMaterial(col, seed) {
-    const key = "mountain-material:" + col + seed;
-    if (textures.has(key)) return textures.get(key);
+    const key2 = "mountain-material:" + col + seed;
+    if (textures.has(key2)) return textures.get(key2);
     const cv = canvas(768, 360), c = cv.getContext("2d"), img = c.createImageData(768, 360), rgb2 = col.slice(1).match(/../g).map((v) => parseInt(v, 16));
     const grids = [48, 17, 5].map((step, k) => {
       const w = Math.ceil(768 / step) + 3, h = Math.ceil(360 / step) + 3, data = new Float32Array(w * h);
@@ -9706,12 +9758,12 @@
       img.data[i + 3] = 255;
     }
     c.putImageData(img, 0, 0);
-    textures.set(key, cv);
+    textures.set(key2, cv);
     return cv;
   }
   function animeCloud(seed) {
-    const key = "anime-cloud:" + seed;
-    if (textures.has(key)) return textures.get(key);
+    const key2 = "anime-cloud:" + seed;
+    if (textures.has(key2)) return textures.get(key2);
     const cv = canvas(512, 224), c = cv.getContext("2d"), img = c.createImageData(512, 224);
     const lobes = [[16, 35, 16, 8], [29, 28, 17, 12], [46, 20, 19, 18], [67, 23, 20, 16], [86, 30, 18, 12], [108, 36, 17, 8]];
     for (let py = 0; py < 224; py++) for (let px = 0; px < 512; px++) {
@@ -9733,7 +9785,7 @@
       img.data[i + 3] = Math.min(255, edge * 255);
     }
     c.putImageData(img, 0, 0);
-    textures.set(key, cv);
+    textures.set(key2, cv);
     return cv;
   }
   function drawLushBackdrop(c, ox, t, reg) {
@@ -10294,10 +10346,10 @@
     const gait = sampleFrames(WALK_FRAMES, t * 18, true), stride = walk2 ? gait[0] : 0;
     const duration = o.actionDuration || ANIMATION_TIMING.punch.duration;
     const strike = sampleFrames(ATTACK_FRAMES, timedFrame(ANIMATION_TIMING.punch.keys, a * ANIMATION_TIMING.punch.duration / duration)), hit = s === "attack" ? strike[0] : 0;
-    const cast = s === "cast" ? smooth2(a / 0.16) : 0, land = clamp3((o.landingTimer || 0) / 0.16), air = jump || fly3 || dash;
+    const cast = s === "cast" ? smooth2(a / 0.16) : 0, land = clamp3((o.landingTimer || 0) / 0.16), air = jump || fly3 || dash || s === "cast" && !!o.inAir;
     const recoil = clamp3((o.hitFlash || 0) / ANIMATION_TIMING.hit.duration);
     const legs = sampleFrames(AIR_FRAMES, clamp3(((o.vy || 0) + 225) / 450) * 5);
-    return {
+    const pose3 = {
       stride: stride * 5,
       bob: walk2 ? gait[3] : fly3 ? Math.sin(t * 5) * 1.4 : Math.sin(t * TAU_IDLE) * 0.6,
       lean: (dash ? 5 : fly3 ? 2 : s === "attack" ? strike[1] : walk2 ? gait[4] : 0) - Math.sin(recoil * Math.PI) * 2.5,
@@ -10316,6 +10368,21 @@
       blink: t % 4.1 > 3.94,
       scarf: Math.sin(t * (walk2 ? 13 : 4) - 0.7) * 2 + (walk2 ? 4 : fly3 ? 7 : 0) + hit * 0.14
     };
+    const clip = s === "cast" ? sampleSkillClip(o.skillId, a, o.actionDuration) : null;
+    if (clip) {
+      for (const name of ["nearHand", "farHand", "nearElbow", "farElbow", "lean"]) pose3[name] = clip[name];
+      pose3.cast = clip.energy;
+      pose3.skillEnergy = clip.energy;
+      pose3.offhandEnergy = clip.bothHands ? clip.energy : 0;
+      pose3.skillColor = clip.color;
+      pose3.skillPhase = clip.phase;
+    } else {
+      pose3.skillEnergy = 0;
+      pose3.offhandEnergy = 0;
+      pose3.skillColor = "#9bdef4";
+      pose3.skillPhase = "none";
+    }
+    return pose3;
   }
   var actors = /* @__PURE__ */ new WeakMap();
   function mixedFighterPose(o = {}) {
@@ -10473,7 +10540,7 @@
     line(c, [[-8.5, hy], [-7.8, hy + 1], [-8.4, hy + 2]], skin[3], 0.4);
     {
       for (const [xx, yy, rx] of [[-2.7, hy + 1, 2.7], [5, hy + 0.8, 2.15]]) {
-        if (p2.blink) {
+        if (p2.blink && p2.skillEnergy < 0.2) {
           line(c, [[xx - rx, yy + 0.5], [xx, yy + 1.2], [xx + rx, yy + 0.4]], INK4, 0.7);
           continue;
         }
@@ -10484,7 +10551,7 @@
         oval2(c, xx - 0.3, yy - 0.5, 0.65, 0.7, "#ffffff");
         oval2(c, xx + 1, yy + 1.3, 0.28, 0.3, "#fff0cb");
         line(c, [[xx - rx - 0.2, yy - 1.8], [xx - 0.6, yy - 2.4], [xx + rx + 0.2, yy - 1.7]], INK4, 0.85);
-        line(c, [[xx - rx + 0.2, yy - 3.4], [xx + rx, yy - 3]], "#43404e", 0.7);
+        line(c, [[xx - rx + 0.2, yy - (p2.skillEnergy > 0.2 ? xx < 0 ? 3.8 : 2.7 : 3.4)], [xx + rx, yy - (p2.skillEnergy > 0.2 ? xx < 0 ? 2.7 : 3.8 : 3)]], "#43404e", 0.7);
       }
       path(c, [[2, hy + 3], [2.7, hy + 4.5], [1.5, hy + 4.5]], skin[3], null);
       c.strokeStyle = skin[4];
@@ -10512,15 +10579,32 @@
     oval2(c, H[0] - 0.8, H[1] - 0.7, 1.1, 1.5, skin[1]);
     for (let i = 0; i < 3; i++) line(c, [[H[0] - 0.3 + i * 0.8, H[1] - 1], [H[0] - 0.2 + i * 0.8, H[1] + 0.4]], skin[3], 0.25);
     line(c, [[H[0] - 2, H[1] - 1.5], [H[0] - 2, H[1] + 1.5]], cloth[4], 1.2);
-    if (p2.cast > 0.3) {
+    const handLight = (point, energy) => {
+      if (energy < 0.02) return;
+      const col = p2.skillColor || "#82d9f4", r = 3 + energy * 5;
+      c.save();
       c.globalCompositeOperation = "screen";
-      const g = c.createRadialGradient(H[0] + 4, H[1], 0, H[0] + 4, H[1], 8);
-      g.addColorStop(0, "#e4ffff");
-      g.addColorStop(0.3, "#58cbed99");
-      g.addColorStop(1, "#52b8fa00");
+      const g = c.createRadialGradient(point[0] + 2, point[1], 0, point[0] + 2, point[1], r);
+      g.addColorStop(0, "#fff6dc");
+      g.addColorStop(0.2, col + "d9");
+      g.addColorStop(0.6, col + "55");
+      g.addColorStop(1, col + "00");
+      c.globalAlpha = energy;
       c.fillStyle = g;
-      c.fillRect(H[0] - 4, H[1] - 8, 16, 16);
-    }
+      c.fillRect(point[0] + 2 - r, point[1] - r, r * 2, r * 2);
+      c.strokeStyle = col;
+      c.lineWidth = 0.35;
+      c.beginPath();
+      c.ellipse(point[0] + 2, point[1], r * 0.7, r * 0.4, (o.animTime || 0) * 5, 0, TAU5);
+      c.stroke();
+      for (let i = 0; i < 4; i++) {
+        const a = (o.animTime || 0) * 8 + i * TAU5 / 4;
+        oval2(c, point[0] + 2 + Math.cos(a) * r * 0.8, point[1] + Math.sin(a) * r * 0.6, 0.25, 0.25, "#fff7df");
+      }
+      c.restore();
+    };
+    handLight(H, p2.skillEnergy || 0);
+    handLight(hand(p2.farHand), p2.offhandEnergy || 0);
     c.restore();
   }
 
@@ -10712,6 +10796,8 @@
         animState: player2.animState,
         animTime: player2.animTime,
         actionTime: player2.actionTime,
+        skillId: player2.skillId,
+        inAir: player2.isFlying || !player2.isGrounded,
         actionDuration: player2.actionDuration,
         hitFlash: player2.hitFlash,
         vy: player2.vy,
@@ -10730,9 +10816,9 @@
       this.portalRight.update(dt);
       const activePet = getActivePet(state2);
       if (activePet) {
-        const key = activePet.uid + "_" + activePet.fx;
-        if (this.petKey !== key) {
-          this.petKey = key;
+        const key2 = activePet.uid + "_" + activePet.fx;
+        if (this.petKey !== key2) {
+          this.petKey = key2;
           this.petVisual = { x: player2.x - 30, y: player2.y - 23 };
         }
         const targetX = player2.x + (player2.flip ? 32 : -32), targetY = player2.y - 25;
@@ -10766,6 +10852,7 @@
       this.canvas.dataset.province = world2.province.id;
       this.canvas.dataset.form = getEvolution(state2.level).id;
       this.canvas.dataset.species = "human";
+      this.canvas.dataset.skill = player2.animState === "cast" ? player2.skillId || "none" : "none";
       this.drawCrispLabels(ox, state2, world2, player2, disciple2);
     }
     drawPlatform2D(ctx, plat, gndCols, accentCol) {
@@ -11144,8 +11231,8 @@
   ];
   var portraitCache = /* @__PURE__ */ new Map();
   function characterPortrait(level3, academy) {
-    const key = getEvolution(level3).id + academy;
-    if (portraitCache.has(key)) return portraitCache.get(key);
+    const key2 = getEvolution(level3).id + academy;
+    if (portraitCache.has(key2)) return portraitCache.get(key2);
     const cv = document.createElement("canvas");
     cv.width = cv.height = 128;
     const c = cv.getContext("2d"), g = c.createLinearGradient(0, 0, 128, 128);
@@ -11157,7 +11244,7 @@
     c.scale(4.4, 4.4);
     drawAnimeFighter(c, 0, 0, { level: level3, academy, hat: "witch", animState: "idle", animTime: 0 });
     const data = cv.toDataURL();
-    portraitCache.set(key, data);
+    portraitCache.set(key2, data);
     return data;
   }
   var UIManager = class {
@@ -11731,11 +11818,11 @@
         </div>
       `;
         document.getElementById("btn-list-market").onclick = () => {
-          const key = document.getElementById("mkt-sell-item").value;
+          const key2 = document.getElementById("mkt-sell-item").value;
           const price = Math.max(1, Math.floor(Number(document.getElementById("mkt-sell-price").value) || 100));
           const curr = document.getElementById("mkt-sell-curr").value;
           let name = "", type = "", amount = 1, herbId = null;
-          if (key === "stone_5") {
+          if (key2 === "stone_5") {
             if (state2.inventory.stones < 5) return addLog(state2, "Kh\xF4ng \u0111\u1EE7 5 \u0110\xE1 C\u01B0\u1EDDng H\xF3a!");
             state2.inventory.stones -= 5;
             name = "5 \u0110\xE1 C\u01B0\u1EDDng H\xF3a Linh Th\u1EA1ch";
@@ -11743,7 +11830,7 @@
             amount = 5;
           } else {
             const map = { herb_hy: "huyet_nguyet", herb_nt: "nam_tim", herb_hb: "hoa_bang" };
-            herbId = map[key];
+            herbId = map[key2];
             if ((state2.inventory.herbs[herbId] || 0) < 1) return addLog(state2, `Kh\xF4ng \u0111\u1EE7 ${HERBS[herbId].name}!`);
             state2.inventory.herbs[herbId] -= 1;
             name = HERBS[herbId].name;
@@ -12029,6 +12116,11 @@
   function startGameWithState(loadedState) {
     state = loadedState;
     combat.pendingMelee = [];
+    combat.pendingCasts = [];
+    player.actionToken = (player.actionToken || 0) + 1;
+    player.actionTime = 0;
+    player.animTimer = 0;
+    player.skillId = null;
     recalcVitality(state, false);
     world.loadProvince(state.provinceId || "hanoi");
     player.x = 165;
@@ -12055,6 +12147,11 @@
     disciple.x = player.x - 28;
     disciple.y = player.y;
     combat.pendingMelee = [];
+    combat.pendingCasts = [];
+    player.actionToken = (player.actionToken || 0) + 1;
+    player.actionTime = 0;
+    player.animTimer = 0;
+    player.skillId = null;
     combat.projectiles = [];
     combat.blackHoles = [];
     combat.clones = [];
@@ -12273,14 +12370,14 @@
         } else if (dy > 24 && !player.isGrounded) {
           player.vy = 135;
         }
-        if (bestD < 130) {
+        if (bestD < 130 && player.animTimer <= 0) {
           if ((combat.cooldowns["fireball"] || 0) <= 0 && state.mp >= 14) {
             combat.castSkill("fireball", player, state, world);
           } else if ((combat.cooldowns["lightning"] || 0) <= 0 && state.mp >= 28) {
             combat.castSkill("lightning", player, state, world);
           }
         }
-        if (bestD < 44 && (combat.cooldowns["basic"] || 0) <= 0) {
+        if (bestD < 44 && player.animTimer <= 0 && (combat.cooldowns["basic"] || 0) <= 0) {
           combat.castSkill("basic", player, state, world);
         }
       }

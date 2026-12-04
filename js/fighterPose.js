@@ -1,3 +1,4 @@
+import {sampleSkillClip} from './skillChoreography.js';
 import { ANIMATION_TIMING, timedFrame } from "./animationTiming.js";
 const TAU_IDLE=Math.PI*2/ANIMATION_TIMING.idle.duration;
 const clamp=x=>Math.max(0,Math.min(1,x));
@@ -23,10 +24,10 @@ export function fighterPose(o={}) {
  const gait=sampleFrames(WALK_FRAMES,t*18,true),stride=walk?gait[0]:0;
  const duration=o.actionDuration||ANIMATION_TIMING.punch.duration;
  const strike=sampleFrames(ATTACK_FRAMES,timedFrame(ANIMATION_TIMING.punch.keys,a*ANIMATION_TIMING.punch.duration/duration)),hit=s==='attack'?strike[0]:0;
- const cast=s==='cast'?smooth(a/.16):0,land=clamp((o.landingTimer||0)/.16),air=jump||fly||dash;
+ const cast=s==='cast'?smooth(a/.16):0,land=clamp((o.landingTimer||0)/.16),air=jump||fly||dash||(s==='cast'&&!!o.inAir);
  const recoil=clamp((o.hitFlash||0)/ANIMATION_TIMING.hit.duration);
  const legs=sampleFrames(AIR_FRAMES,clamp(((o.vy||0)+225)/450)*5);
- return {
+ const pose={
   stride:stride*5,bob:walk?gait[3]:fly?Math.sin(t*5)*1.4:Math.sin(t*TAU_IDLE)*.6,
   lean:(dash?5:fly?2:s==='attack'?strike[1]:walk?gait[4]:0)-Math.sin(recoil*Math.PI)*2.5,squash:land*.12,
   farFoot:[-5-stride*6,air?legs[0]:-2-(walk?gait[2]:0)],
@@ -39,6 +40,10 @@ export function fighterPose(o={}) {
   nearElbow:[11-stride*2+hit*.35,-24+stride*1.5-cast*4],
   hit,cast,air,blink:t%4.1>3.94,scarf:Math.sin(t*(walk?13:4)-.7)*2+(walk?4:fly?7:0)+hit*.14
  };
+ const clip=s==='cast'?sampleSkillClip(o.skillId,a,o.actionDuration):null;
+ if(clip){for(const name of ['nearHand','farHand','nearElbow','farElbow','lean'])pose[name]=clip[name];pose.cast=clip.energy;pose.skillEnergy=clip.energy;pose.offhandEnergy=clip.bothHands?clip.energy:0;pose.skillColor=clip.color;pose.skillPhase=clip.phase;}
+ else{pose.skillEnergy=0;pose.offhandEnergy=0;pose.skillColor='#9bdef4';pose.skillPhase='none';}
+ return pose;
 }
 // Smooth state changes for each live actor while preserving its action-specific clock.
 const actors=new WeakMap();

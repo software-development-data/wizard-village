@@ -185,6 +185,8 @@ export class PixelRenderer {
       animState: player.animState,
       animTime: player.animTime,
       actionTime: player.actionTime,
+      skillId: player.skillId,
+      inAir: player.isFlying||!player.isGrounded,
       actionDuration: player.actionDuration,
       hitFlash: player.hitFlash,
       vy: player.vy,
@@ -249,6 +251,7 @@ export class PixelRenderer {
     this.canvas.dataset.province=world.province.id;
     this.canvas.dataset.form=getEvolution(state.level).id;
     this.canvas.dataset.species="human";
+    this.canvas.dataset.skill=player.animState==='cast'?(player.skillId||'none'):'none';
 
     // 12. Lớp chữ HD sắc nét tuyệt đối
     this.drawCrispLabels(ox, state, world, player, disciple);

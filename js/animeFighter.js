@@ -59,10 +59,10 @@ export function drawAnimeFighter(c,x,y,o={}){
  {
   // Three-quarter almond eyes: dark upper lash, shaded iris, pupil and two glints.
   for(const [xx,yy,rx]of [[-2.7,hy+1,2.7],[5,hy+.8,2.15]]){
-   if(p.blink){line(c,[[xx-rx,yy+.5],[xx,yy+1.2],[xx+rx,yy+.4]],INK,.7);continue;}
+   if(p.blink&&p.skillEnergy<.2){line(c,[[xx-rx,yy+.5],[xx,yy+1.2],[xx+rx,yy+.4]],INK,.7);continue;}
    path(c,[[xx-rx,yy-1.6],[xx,yy-2.1,xx+rx,yy-1],[xx+rx-.1,yy+2,xx,yy+2.5],[xx-rx+.4,yy+1.9,xx-rx,yy-1.6]],'#fff9ed',INK,.45);
    oval(c,xx+.4,yy+.5,rx*.68,2.0,o.academy==='thuy'?'#368eaa':o.academy==='loi'?'#8d63b4':'#b97537');oval(c,xx+.6,yy+.9,rx*.4,1.45,'#69413a');oval(c,xx+.6,yy+.4,.55,1.3,INK);oval(c,xx-.3,yy-.5,.65,.7,'#ffffff');oval(c,xx+1,yy+1.3,.28,.3,'#fff0cb');
-   line(c,[[xx-rx-.2,yy-1.8],[xx-.6,yy-2.4],[xx+rx+.2,yy-1.7]],INK,.85);line(c,[[xx-rx+.2,yy-3.4],[xx+rx,yy-3]],'#43404e',.7);
+   line(c,[[xx-rx-.2,yy-1.8],[xx-.6,yy-2.4],[xx+rx+.2,yy-1.7]],INK,.85);line(c,[[xx-rx+.2,yy-(p.skillEnergy>.2?(xx<0?3.8:2.7):3.4)],[xx+rx,yy-(p.skillEnergy>.2?(xx<0?2.7:3.8):3)]],'#43404e',.7);
   }
   path(c,[[2,hy+3],[2.7,hy+4.5],[1.5,hy+4.5]],skin[3],null);c.strokeStyle=skin[4];c.lineWidth=.45;c.beginPath();c.moveTo(-.5,hy+6.2);c.quadraticCurveTo(2,hy+7.7,4.3,hy+5.7);c.stroke();
   oval(c,-4.5,hy+4,1.2,.5,'#e7a4a0');
@@ -83,6 +83,12 @@ export function drawAnimeFighter(c,x,y,o={}){
  path(c,[[4,-27],[7,-26],[E[0]+1,E[1]-1],[E[0]-.8,E[1]+1],[4,-22]],cloth[2],INK,.45);
  oval(c,H[0]+.4,H[1],2.6,2.5,skin[2],INK,.5);oval(c,H[0]-.8,H[1]-.7,1.1,1.5,skin[1]);for(let i=0;i<3;i++)line(c,[[H[0]-.3+i*.8,H[1]-1],[H[0]-.2+i*.8,H[1]+.4]],skin[3],.25);
  line(c,[[H[0]-2,H[1]-1.5],[H[0]-2,H[1]+1.5]],cloth[4],1.2);
- if(p.cast>.3){c.globalCompositeOperation='screen';const g=c.createRadialGradient(H[0]+4,H[1],0,H[0]+4,H[1],8);g.addColorStop(0,'#e4ffff');g.addColorStop(.3,'#58cbed99');g.addColorStop(1,'#52b8fa00');c.fillStyle=g;c.fillRect(H[0]-4,H[1]-8,16,16);}
+ const handLight=(point,energy)=>{
+  if(energy<.02)return;const col=p.skillColor||'#82d9f4',r=3+energy*5;
+  c.save();c.globalCompositeOperation='screen';const g=c.createRadialGradient(point[0]+2,point[1],0,point[0]+2,point[1],r);g.addColorStop(0,'#fff6dc');g.addColorStop(.20,col+'d9');g.addColorStop(.6,col+'55');g.addColorStop(1,col+'00');c.globalAlpha=energy;c.fillStyle=g;c.fillRect(point[0]+2-r,point[1]-r,r*2,r*2);
+  c.strokeStyle=col;c.lineWidth=.35;c.beginPath();c.ellipse(point[0]+2,point[1],r*.7,r*.40,(o.animTime||0)*5,0,TAU);c.stroke();for(let i=0;i<4;i++){const a=(o.animTime||0)*8+i*TAU/4;oval(c,point[0]+2+Math.cos(a)*r*.8,point[1]+Math.sin(a)*r*.6,.25,.25,'#fff7df');}c.restore();
+ };
+ handLight(H,p.skillEnergy||0);handLight(hand(p.farHand),p.offhandEnergy||0);
+
  c.restore();
 }

@@ -57,6 +57,8 @@ let runningGame = false;
 function startGameWithState(loadedState) {
   state = loadedState;
   combat.pendingMelee = [];
+  combat.pendingCasts = [];
+  player.actionToken=(player.actionToken||0)+1;player.actionTime=0;player.animTimer=0;player.skillId=null;
   recalcVitality(state, false);
   world.loadProvince(state.provinceId || "hanoi");
   player.x = 165;
@@ -85,6 +87,8 @@ function travelToProvince(provinceId, viaPortal) {
   disciple.x = player.x - 28;
   disciple.y = player.y;
   combat.pendingMelee = [];
+  combat.pendingCasts = [];
+  player.actionToken=(player.actionToken||0)+1;player.actionTime=0;player.animTimer=0;player.skillId=null;
   combat.projectiles = [];
   combat.blackHoles = [];
   combat.clones = [];
@@ -323,14 +327,14 @@ function updatePlayer(dt) {
       } else if (dy > 24 && !player.isGrounded) {
         player.vy = 135;
       }
-      if (bestD < 130) {
+      if (bestD < 130 && player.animTimer<=0) {
         if ((combat.cooldowns["fireball"] || 0) <= 0 && state.mp >= 14) {
           combat.castSkill("fireball", player, state, world);
         } else if ((combat.cooldowns["lightning"] || 0) <= 0 && state.mp >= 28) {
           combat.castSkill("lightning", player, state, world);
         }
       }
-      if (bestD < 44 && (combat.cooldowns["basic"] || 0) <= 0) {
+      if (bestD < 44 && player.animTimer<=0 && (combat.cooldowns["basic"] || 0) <= 0) {
         combat.castSkill("basic", player, state, world);
       }
     }

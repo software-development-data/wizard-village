@@ -1,3 +1,4 @@
+import {SKILL_CLIPS,skillReleaseOrigin} from './skillChoreography.js';
 import { ANIMATION_TIMING } from "./animationTiming.js";
 // Hệ Thống Chiến Đấu 2D Platformer & 9 Kỹ Năng PixelFX (Phong Cách Ngọc Rồng Online)
 
@@ -46,6 +47,7 @@ export class CombatManager {
     this.cooldowns = {};
     this.combo = 0;
     this.pendingMelee = [];
+    this.pendingCasts = [];
     this.seedCounter = 1;
   }
 
@@ -56,7 +58,7 @@ export class CombatManager {
 
   spawnFx(mod, x, y, opts = {}) {
     const inst = createFx(mod, { x, y, seed: this.nextSeed(), ...opts });
-    this.fxList.push({ inst, x, y });
+    this.fxList.push({ inst, x, y, firstStep:this.releaseAge });
     return inst;
   }
 
@@ -89,6 +91,7 @@ export class CombatManager {
     if (state.mp < sk.mp) return false;
 
     const d = state.derived;
+    player.skillId = skillId;
     player.actionTime = 0;
     player.actionToken = (player.actionToken || 0) + 1;
     player.actionDuration = ANIMATION_TIMING.punch.duration / d.castSpeedMul;
@@ -121,14 +124,25 @@ export class CombatManager {
       return true;
     }
 
+    const clip=SKILL_CLIPS[skillId];
+    if(clip){
+      player.animState='cast';player.actionDuration=clip.duration/d.castSpeedMul;player.animTimer=player.actionDuration;
+      this.pendingCasts.push({remaining:clip.release/d.castSpeedMul,skillId,actionToken:player.actionToken,provinceId:world.province.id,derived:{...d}});
+      return true;
+    }
+    return this.releaseSkill(skillId,player,state,world,d);
+  }
+
+  releaseSkill(skillId,player,state,world,d=state.derived){
+    const dir=player.flip?-1:1;
+    const origin=skillReleaseOrigin(skillId,player,state.activeMount&&state.activeMount!=='none'?-24:0);
     if (skillId === "fireball") {
-      player.animState = "cast";
-      player.animTimer = 0.3;
-      const fxInst = createFx(fireballFx, { x: player.x + dir * 14, y: player.y - 18, flip: player.flip, seed: this.nextSeed() });
+      const fxInst = createFx(fireballFx, { x: origin.x, y: origin.y, flip: player.flip, seed: this.nextSeed() });
       this.projectiles.push({
         type: "fireball",
-        x: player.x + dir * 14,
-        y: player.y - 18,
+        spawnAge: this.releaseAge,
+        x: origin.x,
+        y: origin.y,
         vx: dir * 215,
         vy: 0,
         dmg: d.spellAtk * 1.65,
@@ -141,14 +155,13 @@ export class CombatManager {
     }
 
     if (skillId === "icelance") {
-      player.animState = "cast";
-      player.animTimer = 0.32;
       for (const vyOff of [-28, 0, 28]) {
-        const fxInst = createFx(iceLanceFx, { x: player.x + dir * 14, y: player.y - 18, flip: player.flip, seed: this.nextSeed() });
+        const fxInst = createFx(iceLanceFx, { x: origin.x, y: origin.y, flip: player.flip, seed: this.nextSeed() });
         this.projectiles.push({
           type: "icelance",
-          x: player.x + dir * 14,
-          y: player.y - 18,
+          spawnAge: this.releaseAge,
+          x: origin.x,
+          y: origin.y,
           vx: dir * 245,
           vy: vyOff,
           dmg: d.spellAtk * 1.15,
@@ -163,8 +176,6 @@ export class CombatManager {
     }
 
     if (skillId === "lightning") {
-      player.animState = "cast";
-      player.animTimer = 0.38;
       this.spawnFx(chainLightFx, player.x + dir * 14, player.y, { flip: player.flip });
       const targets = world.enemies
         .filter(e => Math.hypot(e.x - player.x, e.y - player.y) < 220)
@@ -177,12 +188,10 @@ export class CombatManager {
     }
 
     if (skillId === "clones") {
-      player.animState = "cast";
-      player.animTimer = 0.4;
       for (const offX of [-26, 26]) {
         const cx = Math.max(24, Math.min(WORLD_W - 24, player.x + offX));
         this.spawnFx(poofFx, cx, player.y, {});
-        this.clones.push({ x: cx, y: player.y, flip: player.flip, timer: 15, attackCd: 0.4, animT: 0 });
+        this.clones.push({ x: cx, y: player.y, flip: player.flip, timer: 15, attackCd: 0.4, spawnAge:this.releaseAge, animT: 0 });
       }
       addLog(state, " Triệu hồi 2 Phân Thân Bùa Giấy bay đánh quái trong 15s!");
       return true;
@@ -201,30 +210,24 @@ export class CombatManager {
     }
 
     if (skillId === "meteor") {
-      player.animState = "cast";
-      player.animTimer = 0.48;
       this.spawnFx(magicCircleFx, player.x, Math.min(GROUND_Y, player.y), {});
       for (let i = 0; i < 6; i++) {
         const tx = Math.max(80, Math.min(WORLD_W - 80, player.x + dir * (35 + i * 52) + (Math.random() * 34 - 17)));
         this.spawnFx(meteorFx, tx, GROUND_Y, {});
-        this.meteorStrikes.push({ x: tx, y: GROUND_Y, delay: 0.62, dmg: d.spellAtk * 2.15, triggered: false });
+        this.meteorStrikes.push({ x: tx, y: GROUND_Y, delay: 0.62, dmg: d.spellAtk * 2.15, triggered: false, spawnAge:this.releaseAge });
       }
       return true;
     }
 
     if (skillId === "blackhole") {
-      player.animState = "cast";
-      player.animTimer = 0.42;
       const bx = Math.max(60, Math.min(WORLD_W - 60, player.x + dir * 105));
       const by = player.y;
       const bhFx = createFx(blackHoleFx, { x: bx, y: by, seed: this.nextSeed() });
-      this.blackHoles.push({ x: bx, y: by, timer: 4.0, tickCd: 0.4, dmg: d.spellAtk * 0.75, fxInst: bhFx });
+      this.blackHoles.push({ x: bx, y: by, timer: 4.0, spawnAge:this.releaseAge, tickCd: 0.4, dmg: d.spellAtk * 0.75, fxInst: bhFx });
       return true;
     }
 
     if (skillId === "awaken") {
-      player.animState = "cast";
-      player.animTimer = 0.52;
       state.awakenedTimer = 20.0;
       recalcVitality(state, false);
       state.mp = state.derived.maxMp;
@@ -285,6 +288,13 @@ export class CombatManager {
   }
 
   update(dt, player, state, world) {
+    this.pendingCasts=this.pendingCasts.filter(cast=>{
+      if(cast.provinceId!==world.province.id || cast.actionToken!==player.actionToken || state.hp<=0)return false;
+      cast.remaining-=dt;if(cast.remaining>1e-8)return true;
+      this.releaseAge=Math.max(0,-cast.remaining);
+      this.releaseSkill(cast.skillId,player,state,world,cast.derived);
+      this.releaseAge=undefined;return false;
+    });
     // Resolve the hit at the contact pose, after anticipation. Cancel interrupted/travelled punches.
     this.pendingMelee = this.pendingMelee.filter(hit => {
       if(hit.provinceId !== world.province.id || hit.actionToken !== player.actionToken || state.hp <= 0) return false;
@@ -301,16 +311,17 @@ export class CombatManager {
       if (this.cooldowns[k] > 0) this.cooldowns[k] = Math.max(0, this.cooldowns[k] - dt);
     }
 
-    for (const item of this.fxList) item.inst.update(dt);
+    for(const item of this.fxList){item.inst.update(item.firstStep??dt);delete item.firstStep;}
     this.fxList = this.fxList.filter(item => !item.inst.done());
 
     for (const p of this.projectiles) {
-      p.life -= dt;
-      p.x += p.vx * dt;
-      p.y += p.vy * dt;
+      const step=p.spawnAge??dt;delete p.spawnAge;
+      p.life -= step;
+      p.x += p.vx * step;
+      p.y += p.vy * step;
       p.fxInst.options.x = p.x;
       p.fxInst.options.y = p.y;
-      p.fxInst.update(dt);
+      p.fxInst.update(step);
 
       for (const e of [...world.enemies]) {
         if (p.hitSet.has(e.uid)) continue;
@@ -337,7 +348,7 @@ export class CombatManager {
     this.projectiles = this.projectiles.filter(p => p.life > 0 && p.x > -40 && p.x < WORLD_W + 40);
 
     for (const m of this.meteorStrikes) {
-      m.delay -= dt;
+      m.delay -= m.spawnAge??dt;delete m.spawnAge;
       if (!m.triggered && m.delay <= 0) {
         m.triggered = true;
         for (const e of [...world.enemies]) {
@@ -350,15 +361,16 @@ export class CombatManager {
     this.meteorStrikes = this.meteorStrikes.filter(m => !m.triggered);
 
     for (const bh of this.blackHoles) {
-      bh.timer -= dt;
-      bh.tickCd -= dt;
-      bh.fxInst.update(dt);
+      const step=bh.spawnAge??dt;delete bh.spawnAge;
+      bh.timer -= step;
+      bh.tickCd -= step;
+      bh.fxInst.update(step);
       for (const e of world.enemies) {
         const dx = bh.x - e.x, dy = bh.y - e.y;
         const dist = Math.hypot(dx, dy);
         if (dist < 165 && dist > 6) {
-          e.x += (dx / dist) * 85 * dt;
-          e.y += (dy / dist) * 70 * dt;
+          e.x += (dx / dist) * 85 * step;
+          e.y += (dy / dist) * 70 * step;
         }
       }
       if (bh.tickCd <= 0) {
@@ -381,9 +393,10 @@ export class CombatManager {
     this.blackHoles = this.blackHoles.filter(bh => bh.timer > 0);
 
     for (const c of this.clones) {
-      c.timer -= dt;
-      c.animT += dt;
-      c.attackCd -= dt;
+      const step=c.spawnAge??dt;delete c.spawnAge;
+      c.timer -= step;
+      c.animT += step;
+      c.attackCd -= step;
       let nearest = null, bestD = 220;
       for (const e of world.enemies) {
         const dist = Math.hypot(e.x - c.x, e.y - c.y);
@@ -393,8 +406,8 @@ export class CombatManager {
         c.flip = nearest.x < c.x;
         if (bestD > 28) {
           const dx = nearest.x - c.x, dy = nearest.y - c.y;
-          c.x += (dx / bestD) * 76 * dt;
-          c.y += (dy / bestD) * 65 * dt;
+          c.x += (dx / bestD) * 76 * step;
+          c.y += (dy / bestD) * 65 * step;
         } else if (c.attackCd <= 0) {
           c.attackCd = 0.62;
           this.spawnFx(hitSparkFx, nearest.x, nearest.y - 12, { flip: c.flip, height: 12 });

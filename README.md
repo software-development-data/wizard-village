@@ -76,3 +76,10 @@ Run `node tests/browser/anime.cjs` to check 56 sprite states and four visually d
 ### Human characters and modern UI
 
 All active player, disciple, clone and creation-preview artwork is human from level 1. Rank IDs are `novice`, `adept`, `mage`, `archmage`; existing saves derive the new rank from their unchanged level. Human portraits are rendered from the same Canvas artwork. The HUD and creation screen use a consistent navy/cyan surface system, compact status cards, legible action tiles and modern modal panels.
+
+
+### Reference-based spell timelines
+
+The study in `docs/reference-study.md` documents how `bearbbi08/rongthantieuly` uses PNG sprite IDs with frame/action/effect tables. Wizard Village now uses independent data-driven timelines for seven spells (`js/skillChoreography.js`): windup, release and recovery have separate poses, hand lighting and release moments. Gameplay effects are emitted at the release frame, rather than at button-down. Casting can be cancelled by another action, death or travel; auto-fight waits for its current action. Projectiles originate at the animated hand, including mirrored and mounted casting.
+
+Run `node tests/browser/choreography.cjs` for a real-cast check and a 35-pose contact sheet. No reference sprite images or JSON tables were imported into the game.
